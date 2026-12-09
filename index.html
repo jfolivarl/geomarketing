@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geomarketing · Estudios</title>
+<meta name="claude:search" content="Cuadro de mando de estudios de geomarketing con una ficha por sector. La ficha de agencias de viajes abre el visor, una memoria en tarjetas deslizables con mapas, un mapa conceptual interactivo de la metodología y las conclusiones. Estilo oscuro y plano en azul, turquesa y dorado. Funciona con datos de demostración.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cuadro de mando de consultora, sobrio, mismo lenguaje que «Mi Ruta» y «Mis viajes».
+   IDEA: cada estudio es una ficha; la ficha se despliega en hojas con tarjetas deslizables.
+   PICTURE: la ciudad en rejilla hexagonal y un mapa conceptual que se ilumina al tocarlo.
+   COLOUR and TYPE: azul #172D43, turquesa #1DA0AB, dorado #D6AD55, siempre oscuro y plano; Roboto.
+   LAYOUT: cabecera con logo, rejilla de fichas; hoja a pantalla completa con carrusel. */
+:root{color-scheme:dark;--bg:#0f1e2d;--surface:#13263a;--card:#172D43;--head:#0b1722;--mar:#0c1925;--titulo:#e8eef4;--texto:#dbe3ea;--muted:#9fb0c0;--line:#27405a;--turq:#1DA0AB;--tturq:#3CC0CA;--oro:#D6AD55;--acento:#14808A;--suave:#123B47;--rojo:#F28B82}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--texto);font:16px/1.55 'Roboto',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{color:var(--titulo);margin:0;line-height:1.15;text-wrap:balance}
+p{margin:0}
+:focus{outline:2px solid var(--tturq);outline-offset:2px}:focus:not(:focus-visible){outline:none}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--titulo);font:500 15px 'Roboto',Arial,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.pill:hover{border-color:var(--tturq)}
+.pill.pri{background:var(--acento);border-color:var(--acento);color:#fff}.pill.pri:hover{background:var(--turq);border-color:var(--turq)}
+.pill[disabled]{opacity:.6;cursor:default}
+.pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* Tablet y tele: en pantallas grandes todo crece en proporción para verse desde lejos */
+@media(min-width:1600px){body{zoom:1.3}}
+@media(min-width:2400px){body{zoom:1.9}}
+@media(min-width:761px) and (max-width:1100px){.tarjeta.activa{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tj{width:min(70vw,460px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.caja{max-width:1100px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 40px;display:grid;gap:22px}
+.cab{display:flex;align-items:center;gap:16px}
+.cab img{width:84px;height:84px;flex:none;border-radius:50%}
+.cab h1{font-size:clamp(32px,7vw,46px)}
+.cab p{color:var(--muted);font-size:16px;margin-top:6px;max-width:52ch}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
+.tarjeta{display:grid;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.tarjeta.activa{grid-column:1/-1;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.tarjeta-ilu{position:relative;min-height:170px;background:var(--mar);border-bottom:1px solid var(--line)}
+.tarjeta.activa .tarjeta-ilu{border-bottom:0;border-right:1px solid var(--line)}
+.tarjeta-ilu svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chip{position:absolute;left:12px;top:12px;padding:4px 12px;border-radius:999px;background:var(--head);border:1px solid var(--line);font-size:13px;color:var(--tturq);font-weight:500}
+.tarjeta-c{display:grid;gap:10px;padding:18px 20px 20px;align-content:start}
+.tarjeta-c h3{font-size:24px}
+.tarjeta.pronto h3{font-size:21px}
+.fecha{color:var(--oro);font-size:14px}
+.lugares{display:flex;flex-wrap:wrap;gap:6px}
+.lugares span{padding:2px 11px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--titulo)}
+.tarjeta-c>p{color:var(--texto)}
+.tarjeta-c>p b{color:var(--oro);font-weight:500}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.acciones .grande{flex:1 1 100%;min-height:52px;font-size:16px}
+.acciones .pill:not(.grande){flex:1 1 auto;padding:0 14px}
+.tarjeta.pronto .tarjeta-ilu{opacity:.7}
+@media(max-width:760px){.tarjeta.activa{grid-template-columns:minmax(0,1fr)}.tarjeta.activa .tarjeta-ilu{border-right:0;border-bottom:1px solid var(--line);min-height:220px}}
+.pie{color:var(--muted);font-size:13px;text-align:center}
+</style>
+<main class="caja">
+  <header class="cab">
+    <img src="logo.png" alt="Logotipo Geomarketing" width="84" height="84">
+    <div><h1>Geomarketing</h1><p>Estudios de localización y mercado con datos abiertos y análisis espacial. Cada ficha es un estudio completo.</p></div>
+  </header>
+  <section class="tarjetas" aria-label="Estudios">
+    <article class="tarjeta activa">
+      <div class="tarjeta-ilu" id="iluAg"><span class="chip">Estudio completo</span></div>
+      <div class="tarjeta-c">
+        <h3>Agencias de viajes en Zaragoza</h3>
+        <p class="fecha">Diciembre de 2026 · Juan Felipe Olivar Londoño</p>
+        <p class="lugares"><span>Zaragoza</span><span>Sección censal</span><span>7 fuentes oficiales</span><span>5 modelos</span></p>
+        <p id="leadAg"></p>
+        <div class="acciones">
+          <a class="pill pri grande" href="visor.html"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Abrir el visor</a>
+          <a class="pill" href="#memoria">Memoria</a><a class="pill" href="#metodologia">Metodología</a><a class="pill" href="#conclusiones">Conclusiones</a>
+        </div>
+      </div>
+    </article>
+    <article class="tarjeta">
+      <div class="tarjeta-ilu" id="iluPelu"><span class="chip">Ejemplo</span></div>
+      <div class="tarjeta-c"><h3>Peluquería infantil</h3><p class="fecha">Negocio de barrio · Zaragoza</p><p class="lugares"><span>Niños de 0 a 12</span><span>Cortes al año</span></p><p>Dónde abrir una peluquería para niños: familias con hijos, renta y las peluquerías infantiles que ya existen.</p><div class="acciones"><a class="pill pri grande" href="visor-peluqueria.html"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Abrir el visor</a></div></div>
+    </article>
+    <article class="tarjeta pronto">
+      <div class="tarjeta-ilu" id="iluDent"><span class="chip">En preparación</span></div>
+      <div class="tarjeta-c"><h3>Clínicas dentales</h3><p class="fecha">Negocio profesional</p><p>Población mayor con renta alta y pocas clínicas en su área de influencia.</p><div class="acciones"><button class="pill grande" disabled>Próximamente</button></div></div>
+    </article>
+  </section>
+  <p class="pie">Versión con datos de demostración · El flujo automático del repositorio carga las secciones censales reales.</p>
+</main>
+
+<style>
+.hoja{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+.hoja[hidden]{display:none}
+.hoja-cab{flex:none;background:var(--head);border-bottom:1px solid var(--line);padding:max(10px,env(safe-area-inset-top)) 14px 10px}
+.hoja-fila{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.hoja-fila img{width:40px;height:40px;border-radius:50%;flex:none}
+.hoja-fila div{margin-right:auto}
+.hoja-fila h2{font-size:19px}
+.hoja-fila small{display:block;color:var(--muted);font-size:13px}
+.ib{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--titulo);cursor:pointer;font-size:22px;line-height:1}
+.ib:hover{border-color:var(--tturq)}
+.tabs{max-width:1100px;margin:10px auto 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;padding:8px 16px;border-radius:999px;border:1px solid var(--line);color:var(--texto);text-decoration:none;font-size:14.5px;font-weight:500}
+.tabs a[aria-current=page]{background:var(--card);border-color:var(--acento);color:#fff}
+.tabs a.vis{margin-left:auto;background:var(--acento);border-color:var(--acento);color:#fff}
+.hoja-cuerpo{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.hoja-in{max-width:1100px;margin:0 auto;padding:20px 16px max(28px,env(safe-area-inset-bottom))}
+.intro{color:var(--muted);max-width:68ch;margin-bottom:14px}
+</style>
+<div class="hoja" id="hoja" hidden role="dialog" aria-modal="true" aria-labelledby="hojaT">
+  <div class="hoja-cab">
+    <div class="hoja-fila"><img src="logo.png" alt=""><div><h2 id="hojaT"></h2><small>Agencias de viajes en Zaragoza</small></div><a class="ib" href="#" aria-label="Cerrar y volver a las fichas" id="cerrar">×</a></div>
+    <nav class="tabs" aria-label="Partes del estudio"><a href="#memoria" data-h="memoria">Memoria</a><a href="#metodologia" data-h="metodologia">Metodología</a><a href="#conclusiones" data-h="conclusiones">Conclusiones</a><a class="vis" href="visor.html">Abrir el visor</a></nav>
+  </div>
+  <div class="hoja-cuerpo" id="hojaCuerpo"><div class="hoja-in" id="hojaC"></div></div>
+</div>
+
+<style>
+.carr{position:relative}
+.carril{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 2px 6px;scrollbar-width:none}
+.carril::-webkit-scrollbar{display:none}
+.tj{flex:none;width:min(86vw,460px);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.tj.ancha{width:min(92vw,640px)}
+.tj-c{padding:16px 18px 18px;display:grid;gap:10px;align-content:start}
+.kick{color:var(--oro);font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
+.kick::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--oro)}
+.tj h3{font-size:21px}
+.tj p{font-size:15.5px;line-height:1.6}
+.tj p b{color:var(--titulo);font-weight:500}
+.tj .map{background:var(--mar);border-bottom:1px solid var(--line)}
+.tj .map svg{display:block;width:100%;height:auto}
+.leg{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12.5px;color:var(--muted)}
+.sw{display:inline-flex;align-items:center;gap:6px}
+.sw i{display:inline-block;width:20px;height:11px;border-radius:999px;border:1px solid rgba(255,255,255,.14)}
+.fuente{color:var(--muted);font-size:12px;margin-top:auto;padding:0 18px 14px}
+.carr-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px}
+.carr-nav span{min-width:64px;text-align:center;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{padding:7px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:13.5px;line-height:1.3}
+.chips span b{display:block;color:var(--titulo);font-weight:500}
+.chips span small{color:var(--muted);font-size:12px}
+.bar{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px}
+.bar div{height:11px;border-radius:999px;background:var(--rojo)}
+.bar em{font-style:normal;color:var(--titulo);font-variant-numeric:tabular-nums}
+.mini{border-collapse:collapse;width:100%;font-size:14px}
+.mini td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.mini td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--oro)}
+.mini b{color:var(--titulo);font-weight:500}
+</style>
+
+<style>
+.cmap-wrap{background:var(--mar);border:1px solid var(--line);border-radius:20px;overflow-x:auto;scrollbar-width:thin}
+.cmap{display:block;min-width:900px;width:100%;height:auto}
+.cmap .nd{cursor:pointer}
+.cmap .nd rect{fill:var(--card);stroke:var(--line);stroke-width:1.2;transition:fill .2s,stroke .2s,opacity .2s}
+.cmap .nd text{fill:var(--titulo);font:500 13px 'Roboto',Arial,sans-serif;pointer-events:none;transition:opacity .2s}
+.cmap .nd.on rect{stroke:var(--tturq);stroke-width:2}
+.cmap .nd.sel rect{fill:var(--acento);stroke:var(--tturq)}
+.cmap .nd.off rect,.cmap .nd.off text{opacity:.28}
+.cmap path.ed{fill:none;stroke:#2f4d6b;stroke-width:1.6;transition:stroke .2s,opacity .2s}
+.cmap path.ed.on{stroke:var(--oro);stroke-width:2.4}
+.cmap path.ed.off{opacity:.18}
+.cmap .col{fill:var(--oro);font:700 13px 'Roboto',Arial,sans-serif;letter-spacing:.02em}
+.desliza{display:none;color:var(--muted);font-size:13px;margin:8px 0 0}
+@media(max-width:900px){.desliza{display:block}}
+.detalle{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.detalle>div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+.detalle h3{font-size:22px;margin:4px 0 8px}
+.formula{background:var(--mar);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:10px;font:500 17px/1.5 Georgia,'Times New Roman',serif;color:var(--titulo);overflow-x:auto;white-space:nowrap}
+.formula sub,.formula sup{font-size:.7em}
+.ruta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ruta button{padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--texto);font:13px 'Roboto',Arial,sans-serif;cursor:pointer;min-height:34px}
+.ruta button:hover{border-color:var(--tturq)}
+@media(max-width:760px){.detalle{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+/* Tarjetas del carrusel: misma altura; «Ver más» despliega y se recoge al pasar a otra */
+.carril{align-items:flex-start}
+.tj{position:relative;height:var(--tjh,640px)}
+.tj.abierta{height:auto}
+@media(max-width:760px){.tj{--tjh:min(calc(100dvh - 250px),620px)}}
+.tj .mas{display:none;position:absolute;left:0;right:0;bottom:0;padding:34px 18px 14px;background:linear-gradient(rgba(23,45,67,0),var(--card) 55%);justify-content:center}
+.tj.corta .mas{display:flex}
+.tj.abierta .mas{position:static;background:none;padding:4px 18px 16px}
+.tj .mas button{min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--acento);background:var(--surface);color:#fff;font:500 14px Roboto,Arial,sans-serif;cursor:pointer}
+.perf{display:grid;gap:8px}
+.perf div{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.perf b{color:var(--titulo);font-weight:500;font-size:14.5px}
+.perf span{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-size:14px}
+.perf em{font-style:normal;color:var(--oro);font-variant-numeric:tabular-nums}
+</style>
+<script src="modelo.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+/* ============ Dibujo de mapas (mismos datos que el visor) ============ */
+const VB = {x0:-7700, y1:5300, w:15400, h:10600};
+const P = (x, y) => [Math.round(x - VB.x0), Math.round(VB.y1 - y)];
+const hexPath = c => { let d = ''; for (let i = 0; i < 6; i++){ const a = Math.PI / 180 * (60 * i + 30), [px, py] = P(c.x + R * Math.cos(a), c.y + R * Math.sin(a)); d += (i ? 'L' : 'M') + px + ' ' + py; } return d + 'Z'; };
+const river = (() => { let d = ''; for (let x = VB.x0; x <= -VB.x0; x += 200){ const [px, py] = P(x, riverY(x)); d += (d ? 'L' : 'M') + px + ' ' + py; } return `<path d="${d}" fill="none" stroke="#24507a" stroke-width="150" stroke-linecap="round"/>`; })();
+const furniture = `<g fill="none" stroke="#aab6c2" stroke-width="40"><path d="M500 10050v-160M500 10050h2000v-160"/></g><text x="2620" y="10070" fill="#aab6c2" font-size="320" font-family="Roboto,Arial">2 km</text><g transform="translate(14700 650)"><path d="M0-420L180 0 0-90-180 0z" fill="#aab6c2"/><text y="360" text-anchor="middle" fill="#aab6c2" font-size="320" font-family="Roboto,Arial">N</text></g>`;
+const txt = (x, y, t, s = 420, fill = '#fff', halo = true) => { const [px, py] = P(x, y); return `<text x="${px}" y="${py}" text-anchor="middle" dominant-baseline="middle" font-size="${s}" font-weight="700" font-family="Roboto,Arial" fill="${fill}"${halo ? ` stroke="#0b1722" stroke-width="${s / 4}" paint-order="stroke"` : ''}>${esc(t)}</text>`; };
+const lab = (x, y, t, s = 380) => { const [px, py] = P(x, y), w = String(t).length * s * .58 + s * .9, hh = s * 1.55; return `<g><rect x="${px - w / 2}" y="${py - hh / 2}" width="${w}" height="${hh}" rx="${s * .45}" fill="#0b1722" fill-opacity=".68" stroke="#fff" stroke-opacity=".22" stroke-width="${s / 14}"/><text x="${px}" y="${py + s * .05}" text-anchor="middle" dominant-baseline="middle" font-size="${s}" font-weight="600" font-family="Roboto,Arial" fill="#fff">${esc(t)}</text></g>`; };
+const dot = (x, y, r, fill, sw = 40) => { const [px, py] = P(x, y); return `<circle cx="${px}" cy="${py}" r="${r}" fill="${fill}" stroke="#0b1722" stroke-width="${sw}"/>`; };
+const mapSVG = (fill, over = '', label = '', furn = true, ar = 'xMidYMid meet') => `<svg viewBox="0 0 ${VB.w} ${VB.h}" preserveAspectRatio="${ar}" role="img" aria-label="${esc(label)}">${cells.map(c => `<path d="${hexPath(c)}" fill="${fill(c)}" stroke="#0c1925" stroke-width="45"/>`).join('')}${river}${over}${furn ? furniture : ''}</svg>`;
+const sw = (c, t) => `<span class="sw"><i style="background:${c}"></i>${esc(t)}</span>`;
+const qb = v => { const s = [...v].sort((a, b) => a - b); return [.2, .4, .6, .8].map(q => s[Math.floor(q * (s.length - 1))]); };
+const cl = (v, br) => { const i = br.findIndex(b => v <= b); return i < 0 ? br.length : i; };
+const brL = (br, f) => [`Hasta ${f(br[0])}`, `${f(br[0])} – ${f(br[1])}`, `${f(br[1])} – ${f(br[2])}`, `${f(br[2])} – ${f(br[3])}`, `Más de ${f(br[3])}`];
+const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+const PAL = {ren:['#1b3048','#3a4747','#76683f','#b8924a','#ecd08a'], dem:['#1b3048','#1d5560','#14808A','#7fb98a','#D6AD55'], huf:['#1f3449','#3d3a52','#7a4e6b','#c2697a','#F28B82'], cl:['#3CC0CA','#D6AD55','#F28B82','#a99af2','#7fd18b']};
+const GIC = [[2.58,'#F28B82','Caliente 99 %'],[1.96,'#b9646c','Caliente 95 %'],[1.65,'#6e4556','Caliente 90 %'],[-1.65,'#22384f','Sin patrón'],[-1.96,'#1b5560','Frío 90 %'],[-2.58,'#14808A','Frío 95 %'],[-1e9,'#3CC0CA','Frío 99 %']];
+const COVC = [[400,'#5b9cc4','< 5 min'],[800,'#2f6d94','5 – 10 min'],[1200,'#24496a','10 – 15 min'],[1e9,'#D6AD55','Más de 15 min']];
+
+/* ============ Cálculos ============ */
+const segTop = Object.keys(SEG).map(k => { S.seg = k; cells.forEach(c => { c.v = viaj(c); }); return {t:SEG[k].t, top:ranking()[0]}; });
+S.seg = 'todos'; cells.forEach(c => { c.v = viaj(c); });
+const TOT = sum(cells, c => c.v), POP = sum(cells, c => c.pop), RK = ranking(), top3 = RK.slice(0, 3);
+getisOrd(); const hot = cells.filter(c => c.gi >= 1.96);
+S.k = 3; cells.forEach(c => { c.site = 0; }); const SITES = bestSites();
+const sinAg = cells.filter(c => c.dist > 1200), unc800 = sum(cells.filter(c => c.dist > 800), c => c.v);
+const base = STORES(), before = huff(base), after = huff([...base, {...SITES[0], A:1}]);
+cells.forEach(c => { c.pn = c.p[c.p.length - 1]; });
+const cap = after[after.length - 1], loss = base.map((s, j) => ({name:s.name, d:before[j] - after[j], pc:(before[j] - after[j]) / before[j]})).sort((a, b) => b.d - a.d);
+const rentaMed = sum(cells, c => c.renta * c.pop) / POP, s1 = SITES[0], z1 = zonas[s1.z].name;
+const prof = PERF.map(p => ({...p, pop:sum(p.cs, c => c.pop)})).sort((a, b) => b.pop - a.pop);
+const brD = qb(cells.map(c => c.v)), agDots = '<defs><radialGradient id="esfOro" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#d9f4f5"/><stop offset=".45" stop-color="#5ccdd5"/><stop offset="1" stop-color="#14808A"/></radialGradient></defs>' + agencias.map(a => dot(a.x, a.y, 150, 'url(#esfOro)', 0).replace('stroke="#0b1722" stroke-width="0"', 'stroke="#fff" stroke-width="30" fill-opacity=".85"')).join('');
+
+/* ============ Fichas de inicio ============ */
+$('iluAg').insertAdjacentHTML('afterbegin', mapSVG(c => PAL.dem[cl(c.v, brD)], top3.map((z, i) => lab(z.cx, z.cy, `${i + 1}. ${z.name}`, 420)).join(''), 'Mapa de demanda de viajes', false, 'xMidYMid slice'));
+$('leadAg').innerHTML = `Tres zonas reúnen el <b>${nf(sum(top3, z => z.v) / TOT * 100, 0)} %</b> de los viajeros estimados, y la mejor ubicación para abrir está en <b>${esc(z1)}</b>.`;
+const hexBg = (accent, icon) => `<svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({length:60}, (_, i) => { const r = i / 10 | 0, c = i % 10, x = c * 34 + (r & 1) * 17, y = r * 30; return `<path d="M${x} ${y - 18}l15 9v18l-15 9-15-9v-18z" fill="${(i * 7) % 5 ? '#172D43' : '#1d4a5c'}" stroke="#0c1925" stroke-width="2"/>`; }).join('')}<circle cx="160" cy="88" r="44" fill="#0b1722" stroke="${accent}" stroke-width="2"/><g transform="translate(136 64) scale(2)" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${icon}</g></svg>`;
+$('iluPelu').insertAdjacentHTML('afterbegin', hexBg('#3CC0CA', '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/>'));
+$('iluDent').insertAdjacentHTML('afterbegin', hexBg('#3CC0CA', '<path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.5 4.5 2 7 .5 3 1 6.5 2.5 6.5s1.5-3 2.5-5 1.5-2 2-2 1 0 2 2 1 5 2.5 5 2-3.5 2.5-6.5c.5-2.5 2-4 2-7C21 5 19.5 3 17 3c-2 0-3 1-5 1S9 3 7 3z"/>'));
+
+/* ============ Piezas de las hojas ============ */
+const SRC = 'Fuente: elaboración propia con datos del INE, Ayuntamiento de Zaragoza y Gobierno de Aragón (demostración).';
+const card = (kick, title, body, extra = '', wide = false) => `<article class="tj${wide ? ' ancha' : ''}">${extra}<div class="tj-c"><span class="kick">${kick}</span><h3>${title}</h3>${body}</div></article>`;
+const figCard = (n, title, svg, leg, text, more = '') => `<article class="tj">${'<div class="map">' + svg + '</div>'}<div class="tj-c"><span class="kick">Figura ${n}</span><h3>${title}</h3><div class="leg">${leg}</div><p>${text}</p>${more}</div><p class="fuente">${SRC}</p></article>`;
+const carrusel = (id, items) => `<div class="carr"><div class="carril" id="${id}" tabindex="0" aria-label="Tarjetas: desliza o usa las flechas">${items.join('')}</div><div class="carr-nav"><button class="ib" data-c="${id}" data-d="-1" aria-label="Anterior">‹</button><span id="${id}-n">1 / ${items.length}</span><button class="ib" data-c="${id}" data-d="1" aria-label="Siguiente">›</button></div></div>`;
+
+const MEMORIA = () => `<p class="intro">Desliza las tarjetas: el planteamiento, las fuentes y, después, los resultados mapa a mapa.</p>` + carrusel('carMem', [
+  card('Objeto', 'El reto', `<p>Una agencia de viajes ya no compite solo con la de la esquina: compite con internet. Para decidir bien hay que saber <b>dónde vive quien viaja</b>, cuánto gana y qué tiene cerca.</p><p>Este estudio cruza la población, la renta y la probabilidad de viajar de cada sección censal con la red de agencias existente, y lo convierte en tres decisiones: <b>dónde abrir</b>, <b>dónde anunciarse</b> y <b>qué vender en cada barrio</b>.</p>`),
+  card('Ámbito', 'Zaragoza, sección a sección', `<p>El análisis cubre el término municipal de Zaragoza con la sección censal como unidad, la escala más fina con datos oficiales de renta y población. Los datos se reúnen en una rejilla de <b>${nf(cells.length)} teselas hexagonales</b> de 450 m de lado (0,53 km² cada una): todas iguales y comparables, con seis vecinas a la misma distancia, lo que da cálculos de vecindad y distancia más fiables que con secciones de tamaños muy distintos.</p><p>Sirve igual para elegir un local que para segmentar campañas digitales por código postal.</p>`, `<div class="map">${mapSVG(c => '#1d3a55', '', 'Ámbito de estudio')}</div>`),
+  card('Fuentes', 'Siete fuentes oficiales y abiertas', `<p>Todas públicas y gratuitas; el repositorio las descarga y actualiza solo, una vez al mes.</p><div class="chips">${[['Renta de los hogares','INE · sección censal'],['Edad y hogares','Ayuntamiento de Zaragoza'],['Turismo de residentes','INE · probabilidad de viajar'],['Agencias de viaje','Gobierno de Aragón'],['Direcciones y CP','CartoCiudad · IGN'],['Secciones censales','INE · cartografía'],['Bus y tranvía','Ministerio de Transportes']].map(([b, s]) => `<span><b>${b}</b><small>${s}</small></span>`).join('')}</div>`),
+  figCard(1, 'Renta por persona', mapSVG(c => PAL.ren[cl(c.renta, [12000, 14000, 16000, 18000])], '', 'Mapa de renta'), brL([12000, 14000, 16000, 18000], v => nf(v / 1000) + ' mil €').map((t, i) => sw(PAL.ren[i], t)).join(''), `La renta media ponderada es de <b>${nf(rentaMed)} €</b> por persona. Es el factor que más cambia la probabilidad de viajar.`),
+  figCard(2, 'Perfiles de barrio', mapSVG(c => PAL.cl[c.k], '', 'Mapa de perfiles'), PERF.map(p => sw(PAL.cl[p.k], p.name)).join(''), `La segmentación agrupa los barrios en cinco tipos. El más extendido es <b>${esc(prof[0].name)}</b>, con el ${nf(prof[0].pop / POP * 100, 0)} % de la población.`),
+  figCard(3, 'Demanda estimada de viajes', mapSVG(c => PAL.dem[cl(c.v, brD)], RK.slice(0, 5).map((z, i) => lab(z.cx, z.cy, `${i + 1}. ${z.name}`, 380)).join(''), 'Mapa de demanda'), brL(brD, v => nf(v)).map((t, i) => sw(PAL.dem[i], t)).join(''), `<b>${esc(RK[0].name)}</b> encabeza la demanda. Las etiquetas marcan las cinco zonas con más viajeros estimados.`),
+  figCard(4, 'Puntos calientes', mapSVG(c => GIC.find(g => c.gi >= g[0])[1], '', 'Mapa de puntos calientes'), GIC.map(g => sw(g[1], g[2])).join(''), `<b>${nf(hot.length)} celdas</b> forman núcleos de demanda alta con un 95 % de confianza: no son celdas sueltas, sino barrios enteros.`),
+  figCard(5, 'Cobertura de las agencias', mapSVG(c => COVC.find(k => c.dist <= k[0])[1], agDots, 'Mapa de cobertura'), COVC.map(k => sw(k[1], k[2])).join('') + sw('#3CC0CA', 'Agencia de viajes'), `En dorado, los barrios a más de 15 minutos a pie de una agencia. Ahí viven unos <b>${nf(sum(sinAg, c => c.v))}</b> viajeros que hoy compran por internet.`),
+  figCard(6, 'Ubicaciones propuestas', mapSVG(c => c.site ? '#D6AD55' : c.dist <= 800 ? '#2b4258' : PAL.dem[cl(c.v, brD)], agDots + SITES.map(s => dot(s.x, s.y, 300, '#fff', 60) + txt(s.x, s.y, s.n, 340, '#0b1722', false)).join(''), 'Mapa de ubicaciones'), sw('#D6AD55', 'Cubierto por un local nuevo') + sw('#fff', 'Ubicación propuesta') + sw('#2b4258', 'Ya cubierto') + sw(PAL.dem[3], 'Demanda sin cubrir'), `Tres locales bien situados cubrirían el <b>${nf(sum(SITES, s => s.gain) / unc800 * 100, 0)} %</b> de la demanda que hoy no tiene agencia a 10 minutos.`),
+  figCard(7, `Simulación de apertura`, mapSVG(c => PAL.huf[[.1, .25, .5, .75, 1.01].findIndex(h => c.pn < h)], agDots + dot(s1.x, s1.y, 300, '#fff', 60) + txt(s1.x, s1.y, 1, 360, '#0b1722', false), 'Mapa del modelo de Huff'), ['< 10 %', '10 – 25 %', '25 – 50 %', '50 – 75 %', '> 75 %'].map((t, i) => sw(PAL.huf[i], t)).join(''), `Una agencia en ${esc(z1)} se quedaría con el <b>${nf(cap / TOT * 100, 1)} %</b> del mercado. Las que más clientes perderían:`, `<div>${loss.slice(0, 3).map(l => `<div class="bar"><span>${esc(l.name)}</span><div style="width:${(l.d / loss[0].d * 100).toFixed(0)}%"></div><em>−${nf(l.pc * 100, 1)} %</em></div>`).join('')}</div>`),
+  card('Limitaciones', 'Lo que el estudio no dice', `<p>La probabilidad de viajar es una media nacional por edad e ingresos, y el tramo más alto de ingresos usa un valor supuesto porque no se publica. La renta oficial llega con unos dos años de retraso.</p><p>Las distancias se miden en línea recta y todas las agencias pesan igual; la siguiente fase usará la red de calles, el transporte público y datos de ventas para calibrar el modelo.</p>`)
+]);
+
+/* ============ Mapa conceptual de la metodología ============ */
+const COLS = ['Fuentes', 'Variables', 'Modelos', 'Resultados', 'Decisiones'];
+const N = {
+  ine:[0, 'Renta de los hogares', 'Atlas de Distribución de Renta de los Hogares (INE). Renta neta por persona y por hogar en cada sección censal, a partir de datos fiscales.'],
+  pad:[0, 'Padrón por sección', 'Indicadores sociodemográficos del Ayuntamiento de Zaragoza: edad, hogares y personas por hogar.'],
+  etr:[0, 'Turismo de residentes', 'Encuesta de Turismo de Residentes (INE): qué parte de cada grupo de edad y de ingresos viaja al año.'],
+  age:[0, 'Agencias de viaje', 'Registro de agencias del Gobierno de Aragón (Aragón Open Data), geocodificado.'],
+  cc:[0, 'CartoCiudad', 'Direcciones del Instituto Geográfico Nacional: coordenadas y código postal de cada portal.'],
+  vr:[1, 'Renta del hogar', 'Ingresos mensuales del hogar: renta por persona × personas por hogar ÷ 12.'],
+  ve:[1, 'Estructura de edad', 'Peso de menores de 16, jóvenes de 16 a 34, adultos y mayores de 65 en cada sección.'],
+  vh:[1, 'Tamaño del hogar', 'Personas por hogar: distingue barrios de familias de barrios de hogares unipersonales.'],
+  vd:[1, 'Distancia a agencias', 'Distancia de cada sección a la agencia más cercana; base de la cobertura y del modelo de Huff.'],
+  vc:[1, 'Código postal', 'Cada sección se asigna al código postal de la mayoría de sus portales.'],
+  md:[2, 'Demanda estimada', 'Población de cada grupo de edad × su probabilidad de viajar, corregida por los ingresos del hogar.', 'V<sub>i</sub> = Σ<sub>g</sub> P<sub>ig</sub> · p<sub>g</sub> · f(I<sub>i</sub>)'],
+  mk:[2, 'Segmentación k-means', 'Agrupa las secciones en cinco tipos según edad, renta y hogar, con variables tipificadas.', 'min Σ<sub>k</sub> Σ<sub>i∈k</sub> ‖z<sub>i</sub> − μ<sub>k</sub>‖²'],
+  mg:[2, 'Getis-Ord Gi*', 'Detecta dónde la demanda alta se agrupa con significación estadística (vecindad de 1 km).', 'G<sub>i</sub>* = (Σ w<sub>ij</sub> x<sub>j</sub> − x̄ Σ w<sub>ij</sub>) / S·√[…]'],
+  mc:[2, 'Máxima cobertura', 'Modelo de Church y ReVelle: elige los locales que cubren más viajeros sin agencia a 800 m.', 'max Σ<sub>i</sub> V<sub>i</sub> y<sub>i</sub> · sujeto a Σ x<sub>j</sub> = k'],
+  mh:[2, 'Modelo de Huff', 'Probabilidad de elegir cada agencia según su atractivo y la distancia.', 'P<sub>ij</sub> = A<sub>j</sub> d<sub>ij</sub><sup>−β</sup> / Σ<sub>k</sub> A<sub>k</sub> d<sub>ik</sub><sup>−β</sup>'],
+  rp:[3, 'Perfiles de barrio', 'Cinco tipos de barrio, cada uno con su producto turístico recomendado.'],
+  rh:[3, 'Puntos calientes', 'Núcleos de demanda significativa: dónde la publicidad exterior rinde más.'],
+  ru:[3, 'Ubicaciones óptimas', 'Las celdas que cubren más demanda desatendida.'],
+  rs:[3, 'Cuota y canibalización', 'Clientes que captaría un local nuevo y a qué agencias se los quitaría.'],
+  rr:[3, 'Ranking de zonas', 'Viajeros e índice de potencial por zona (100 = media), equivalente a código postal.', 'IP<sub>z</sub> = 100 · (V<sub>z</sub>/P<sub>z</sub>) / (V/P)'],
+  dv:[4, 'Qué vender', 'Producto y escaparate adaptados al perfil de cada barrio.'],
+  da:[4, 'Dónde anunciarse', 'Campañas por código postal en las zonas líderes y publicidad exterior en los puntos calientes.'],
+  db:[4, 'Dónde abrir', 'Local en la ubicación que más demanda desatendida cubre y mejor cuota obtiene.']
+};
+const E = [['ine','vr'],['pad','ve'],['pad','vh'],['etr','md'],['age','vd'],['cc','vd'],['cc','vc'],['vr','md'],['ve','md'],['vh','md'],['vr','mk'],['ve','mk'],['vh','mk'],['vd','mc'],['vd','mh'],['md','mg'],['md','mc'],['md','mh'],['md','rr'],['vc','rr'],['mk','rp'],['mg','rh'],['mc','ru'],['mh','rs'],['rp','dv'],['rh','da'],['rr','da'],['ru','db'],['rs','db']];
+const NW = 172, NH = 40, CX = [20, 222, 424, 626, 828], VH = 420;
+const pos = {}; COLS.forEach((_, ci) => { const ids = Object.keys(N).filter(k => N[k][0] === ci), gap = (VH - 50 - ids.length * NH) / (ids.length + 1); ids.forEach((k, i) => { pos[k] = {x:CX[ci], y:50 + gap * (i + 1) + NH * i}; }); });
+const reach = (k, dir) => { const out = new Set([k]), st = [k]; while (st.length){ const n = st.pop(); E.forEach(([a, b]) => { const [f, t] = dir > 0 ? [a, b] : [b, a]; if (f === n && !out.has(t)){ out.add(t); st.push(t); } }); } return out; };
+const METODO = () => `<p class="intro">Toca cualquier elemento: se ilumina su camino, desde los datos de origen hasta la decisión de negocio a la que lleva.</p><div class="cmap-wrap"><svg class="cmap" id="cmap" viewBox="0 0 1020 ${VH}" role="group" aria-label="Mapa conceptual de la metodología">
+  ${COLS.map((c, i) => `<text class="col" x="${CX[i]}" y="28">${c}</text>`).join('')}
+  ${E.map(([a, b], i) => { const A = pos[a], B = pos[b], x1 = A.x + NW, y1 = A.y + NH / 2, x2 = B.x, y2 = B.y + NH / 2, m = (x1 + x2) / 2; return `<path class="ed" data-e="${i}" d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}"/>`; }).join('')}
+  ${Object.entries(N).map(([k, n]) => `<g class="nd" data-k="${k}" tabindex="0" role="button" aria-label="${esc(n[1])}"><rect x="${pos[k].x}" y="${pos[k].y}" width="${NW}" height="${NH}" rx="20"/><text x="${pos[k].x + NW / 2}" y="${pos[k].y + NH / 2 + 4.5}" text-anchor="middle">${esc(n[1])}</text></g>`).join('')}
+</svg></div><p class="desliza">Desliza el mapa hacia los lados para verlo entero.</p><div class="detalle"><div id="det"></div><div id="det2"></div></div>`;
+function pick(k){
+  const up = reach(k, -1), down = reach(k, 1), on = new Set([...up, ...down]);
+  document.querySelectorAll('#cmap .nd').forEach(g => { const x = g.dataset.k; g.classList.toggle('sel', x === k); g.classList.toggle('on', on.has(x) && x !== k); g.classList.toggle('off', !on.has(x)); });
+  document.querySelectorAll('#cmap path.ed').forEach(p => { const [a, b] = E[+p.dataset.e], lit = (up.has(a) && up.has(b)) || (down.has(a) && down.has(b)); p.classList.toggle('on', lit); p.classList.toggle('off', !lit); });
+  const n = N[k];
+  $('det').innerHTML = `<span class="kick">${COLS[n[0]]}</span><h3>${esc(n[1])}</h3><p>${esc(n[2])}</p>${n[3] ? `<div class="formula">${n[3]}</div>` : ''}`;
+  const btn = s => [...s].filter(x => x !== k).sort((a, b) => N[a][0] - N[b][0]).map(x => `<button data-k="${x}">${esc(N[x][1])}</button>`).join('');
+  $('det2').innerHTML = `<span class="kick">Camino</span><h3>De dónde viene y a qué lleva</h3>${up.size > 1 ? `<p>Se alimenta de:</p><div class="ruta">${btn(up)}</div>` : '<p>Es un dato de partida.</p>'}${down.size > 1 ? `<p style="margin-top:12px">Lleva a:</p><div class="ruta">${btn(down)}</div>` : '<p style="margin-top:12px">Es una decisión final del estudio.</p>'}`;
+}
+
+/* ============ Conclusiones ============ */
+const CONC = () => `<p class="intro">Tres decisiones, cada una con el mapa que la justifica.</p>` + carrusel('carCon', [
+  card('Decisión 1', '¿Dónde abrir?', `<p>La mejor ubicación está en <b>${esc(z1)}</b>: cubre la mayor bolsa de viajeros sin agencia a 10 minutos y se quedaría con el <b>${nf(cap / TOT * 100, 1)} %</b> del mercado, por encima de una agencia media.</p><p>Como alternativas, ${SITES.slice(1).map(s => `${esc(zonas[s.z].name)} (celda ${s.id})`).join(' y ')}.</p>`, `<div class="map">${mapSVG(c => c.site === 1 ? '#D6AD55' : c.site ? '#7a6635' : '#1b3048', agDots + SITES.map(s => dot(s.x, s.y, 300, '#fff', 60) + txt(s.x, s.y, s.n, 360, '#0b1722', false)).join(''), 'Ubicación recomendada')}</div><div class="tj-c" style="padding-bottom:0"><div class="leg">${sw('#D6AD55', 'Área de la ubicación 1')}${sw('#7a6635', 'Alternativas 2 y 3')}${sw('#3CC0CA', 'Agencias actuales')}</div></div>`),
+  card('Decisión 2', '¿Dónde anunciarse?', `<p>Las campañas por código postal deben empezar por <b>${esc(top3.map(z => z.name).join(', '))}</b>, que concentran más viajeros. La publicidad exterior rinde más en los puntos calientes.</p>`, `<div class="map">${mapSVG(c => c.gi >= 1.96 ? '#b9646c' : top3.some(z => z.i === c.z) ? '#14808A' : '#1d3a55', top3.map((z, i) => lab(z.cx, z.cy, `${i + 1}. ${z.name}`, 400)).join(''), 'Zonas para campañas')}</div><div class="tj-c" style="padding-bottom:0"><div class="leg">${sw('#14808A', 'Zonas prioritarias')}${sw('#b9646c', 'Puntos calientes')}</div></div>`),
+  card('Decisión 3', '¿Qué vender en cada barrio?', `<table class="mini">${prof.map(p => `<tr><td>${sw(PAL.cl[p.k], '')}</td><td><b>${esc(p.name)}</b><br>${esc(p.prod)}</td></tr>`).join('')}</table>`, `<div class="map">${mapSVG(c => PAL.cl[c.k], '', 'Perfiles de barrio')}</div>`),
+  card('Por perfil', 'La mejor zona para cada viajero', `<div class="perf">${segTop.map(s => `<div><b>${esc(s.t)}</b><span>${esc(s.top.name)}<em>índice ${nf(s.top.idx)}</em></span></div>`).join('')}</div><p style="font-size:13px;color:var(--muted)">Índice de potencial: 100 = media de la ciudad.</p>`),
+  card('Siguiente paso', 'De la demostración al estudio real', `<p>Con el repositorio en marcha, el flujo automático sustituye la rejilla por las secciones censales reales y todas las tarjetas se recalculan.</p><p>Después llegan las isócronas por calles y transporte público, la calibración del modelo de Huff y un informe por zona para presentar a clientes.</p>`)
+]);
+
+/* ============ Navegación entre ficha y hojas ============ */
+const HOJAS = {memoria:['Memoria', MEMORIA], metodologia:['Metodología', METODO], conclusiones:['Conclusiones', CONC]};
+let last = null;
+function route(){
+  const h = location.hash.slice(1), hj = HOJAS[h];
+  $('hoja').hidden = !hj; document.body.style.overflow = hj ? 'hidden' : '';
+  if (!hj) return;
+  $('hojaT').textContent = hj[0];
+  document.querySelectorAll('.tabs a[data-h]').forEach(a => a.dataset.h === h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (last !== h){ $('hojaC').innerHTML = hj[1](); $('hojaCuerpo').scrollTop = 0; last = h; bindCar(); if (h === 'metodologia') pick('db'); }
+  $('cerrar').focus({preventScroll:true});
+}
+function bindCar(){
+  document.querySelectorAll('.carril').forEach(c => {
+    [...c.children].forEach(t => { if (!t.querySelector('.mas')) t.insertAdjacentHTML('beforeend', '<div class="mas"><button type="button" data-mas>Ver más</button></div>'); t.classList.toggle('corta', t.scrollHeight > t.clientHeight + 6); });
+    let cur = 0;
+    const upd = () => { const w = c.firstElementChild.getBoundingClientRect().width + 14, n = c.children.length, i = c.scrollLeft + c.clientWidth >= c.scrollWidth - 4 ? n : Math.min(n, Math.round(c.scrollLeft / w) + 1); const s = $(c.id + '-n'); if (s) s.textContent = `${i} / ${n}`;
+      if (i !== cur){ cur = i; [...c.children].forEach(t => { if (t.classList.contains('abierta')){ t.classList.remove('abierta'); t.querySelector('[data-mas]').textContent = 'Ver más'; } }); } };
+    c.addEventListener('scroll', upd, {passive:true}); upd();
+    c.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); move(c, e.key === 'ArrowRight' ? 1 : -1); } });
+  });
+}
+const move = (c, d) => c.scrollBy({left:d * (c.firstElementChild.getBoundingClientRect().width + 14)});
+$('cerrar').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname); route(); });
+$('hojaC').addEventListener('click', e => {
+  const m = e.target.closest('[data-mas]'); if (m){ const t = m.closest('.tj'), o = t.classList.toggle('abierta'); m.textContent = o ? 'Ver menos' : 'Ver más'; if (!o) t.scrollIntoView({block:'nearest'}); return; }
+  const b = e.target.closest('button[data-c]'); if (b) return move($(b.dataset.c), +b.dataset.d);
+  const k = e.target.closest('[data-k]'); if (k) pick(k.dataset.k);
+});
+$('hojaC').addEventListener('keydown', e => { const k = e.target.closest('.nd'); if (k && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); pick(k.dataset.k); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('hoja').hidden) $('cerrar').click(); });
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
