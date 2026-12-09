@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visor · Agencias de viajes</title>
+<link rel="icon" href="logo.png">
+<meta name="claude:search" content="Visor cartográfico oscuro de geomarketing de viajes con diez secciones: población, renta, perfiles de barrio, demanda, puntos calientes, competencia, mejores ubicaciones, simulador de apertura con modelo de Huff, zonas para campañas y geocodificador. Azul marino, turquesa y dorado, botones redondos y leyenda flotante plegable sobre una rejilla hexagonal. Funciona con datos de demostración.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
+<link rel="stylesheet" href="visor.css">
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="index.html" aria-label="Volver a las fichas de estudios"><img src="logo.png" alt="" width="42" height="42"><div><b>Agencias de viajes</b><small>Geomarketing · Zaragoza</small></div></a>
+  <div class="carousel">
+    <button class="arrow" id="prev" aria-label="Sección anterior" hidden>&#8249;</button>
+    <ul id="menu"></ul>
+    <button class="arrow" id="next" aria-label="Sección siguiente" hidden>&#8250;</button>
+    <button class="arrow todas" id="todas" aria-label="Ver todas las secciones" aria-expanded="false" title="Todas las secciones"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></button>
+  </div>
+</nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="esfOro" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#d9f4f5"/><stop offset=".45" stop-color="#5ccdd5"/><stop offset="1" stop-color="#14808A"/></radialGradient></defs></svg>
+<div id="map" style="position:relative"><div class="conc" id="conc" hidden></div><button class="conc-min" id="concMin" hidden>Ver la conclusión</button></div>
+<div class="secs" id="secs" hidden></div>
+<aside class="infop" id="infoP" aria-label="Información del estudio"></aside>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
+<script src="modelo.js"></script>
+<script src="visor.js"></script>
+</body>
+</html>
