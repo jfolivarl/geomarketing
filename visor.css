@@ -70,7 +70,7 @@ nav ul a[aria-current=page]::after{content:'';position:absolute;left:16px;right:
 .legend.collapsed .legend-header::after{transform:rotate(-135deg) translate(-1px,-1px);margin-left:8px;width:6px;height:6px}
 .legend.collapsed .legend-header{padding:0 14px;min-height:40px;font-size:13.5px;font-weight:500;gap:8px}
 .legend.collapsed .legend-header::before{width:14px;height:3px;border-radius:3px}
-.legend-content{overflow-y:auto;padding:0 16px 16px;overscroll-behavior:contain}
+.legend-content{overflow-y:auto;padding:0 16px 16px;overscroll-behavior:contain;min-height:0;flex:1 1 auto}
 .legend.collapsed .legend-content{display:none}
 .legend h3{font-size:13.5px;font-weight:500;color:var(--titulo);margin:14px 0 6px;display:flex;align-items:center;gap:8px}
 .legend h3::before{content:'';width:12px;height:3px;border-radius:3px;background:var(--oro);flex:none}
@@ -115,7 +115,9 @@ nav ul a[aria-current=page]::after{content:'';position:absolute;left:16px;right:
 .legend.collapsed .legend-header .x{display:none}
 /* Escala y autoría al aire, del mismo gris que el norte */
 .leaflet-control-scale{background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0 0 12px 14px!important}
-.leaflet-control-scale-line{text-shadow:0 0 3px #0c1925,0 0 3px #0c1925}
+/* Escala como en FEDIVALCA: barra con relleno blanco, legible sobre cualquier fondo (relieve, ortofoto…) */
+.leaflet-control-scale-line{background:rgba(255,255,255,.92)!important;border:1.5px solid #172D43!important;border-top:0!important;color:#172D43!important;font:600 11px/1.5 var(--font)!important;padding:1px 7px 0!important;text-shadow:none;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.m-norte{color:#fff}.m-norte svg{filter:drop-shadow(0 0 1.5px rgba(0,0,0,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .leaflet-control-attribution{background:none!important;border:0!important;color:#aab6c2!important;padding:0!important;margin:0 14px 12px!important;text-shadow:0 0 3px #0c1925,0 0 3px #0c1925}
 .leaflet-control-attribution strong{color:#aab6c2!important}
 /* Selector de capas */
@@ -189,7 +191,7 @@ nav .infob{flex:none;width:40px;height:40px;box-shadow:none}
 @media(min-width:1600px){.infop{zoom:1.25}}@media(min-width:2400px){.infop{zoom:1.8}}
 
 /* Tarjeta de conclusión: la respuesta, a la vista al abrir */
-.conc{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:1000;width:min(560px,calc(100% - 24px));background:rgba(23,45,67,.97);border:1px solid var(--line);border-top:3px solid var(--oro);border-radius:20px;padding:14px 18px 16px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.conc{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:1000;width:min(560px,calc(100% - 24px));background:rgba(23,45,67,.97);border:1px solid var(--line);border-radius:20px;padding:14px 18px 16px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 .conc[hidden]{display:none}
 .conc .k{display:flex;align-items:center;gap:8px;color:var(--tturq);font-size:13px;font-weight:500}
 .conc .k::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--oro)}
@@ -211,7 +213,9 @@ nav .infob{flex:none;width:40px;height:40px;box-shadow:none}
 .secs[hidden]{display:none}
 .secs a{display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;color:var(--titulo);text-decoration:none;font-size:14px;font-weight:500;line-height:1.2}
 .secs a span{color:var(--muted);font-size:12px;font-weight:400;min-width:18px}
-.secs a[aria-current=page]{border-color:var(--acento);background:var(--card);box-shadow:inset 0 -3px 0 var(--oro)}
+.secs a[aria-current=page]{border-color:var(--acento);background:var(--acento);color:#fff}
+.secs a[aria-current=page] span{color:#fff}
+.arrow.todas[aria-expanded=true]{background:var(--acento);border-color:var(--acento);color:#fff}
 @media(max-width:700px){.secs{left:8px;right:8px;width:auto;top:70px}}
 @media(min-width:1600px){.secs{zoom:1.25}}@media(min-width:2400px){.secs{zoom:1.8}}
 /* Información: corta y con pestañas */
@@ -224,3 +228,10 @@ nav .infob{flex:none;width:40px;height:40px;box-shadow:none}
 .infop .lead{color:var(--texto);margin:0}
 #map.pick{cursor:crosshair}#map.pick .leaflet-interactive{cursor:crosshair}
 @media(max-width:700px),(max-height:500px){.legend{width:min(330px,calc(100vw - 16px));max-height:calc(100dvh - 64px - 60px - 110px)}}
+
+/* Fondos azules de Esri, teñidos con el azul de la marca (como en «Mis viajes») */
+.capa-azul{filter:sepia(1) hue-rotate(170deg) saturate(2.2) brightness(.85)}
+/* Núcleo urbano en la leyenda */
+.legend .nucl{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.legend .nucl i{flex:none;width:24px;height:0;border-top:2.5px dashed #fff}
+@media(min-width:701px){.leaflet-bottom.leaflet-right .leaflet-control-attribution{max-width:calc(100vw - 240px)}}
