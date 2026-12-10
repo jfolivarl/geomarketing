@@ -44,7 +44,8 @@ URL = {
               'https://www.zaragoza.es/contenidos/datosabiertos/SOCIO24/ETRS89/DSTMUN_RENTA22_PERSONAHOGAR_24.geojson'],
     'ckan': 'https://opendata.aragon.es/ckan/api/3/action/package_search',
     'cartociudad': 'https://www.cartociudad.es/geocoder/api/geocoder/find',
-    'overpass': ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'],
+    'overpass': ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter',
+                 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'],
 }
 
 
@@ -77,14 +78,23 @@ def get(url, **kw):
 
 def overpass(query):
     ultimo = None
+    cab = {**UA, 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'}
     for ep in URL['overpass']:
-        try:
-            r = requests.post(ep, data={'data': query}, headers=UA, timeout=400)
-            r.raise_for_status()
-            return r.json()
-        except Exception as e:
-            ultimo = e
-            log(f'Overpass {ep} falló: {e.__class__.__name__}')
+        for intento in range(2):
+            try:
+                r = requests.post(ep, data={'data': query}, headers=cab, timeout=400)
+                if r.status_code != 200:
+                    log(f'Overpass {ep} → HTTP {r.status_code}: {r.text[:160]!r}')
+                    ultimo = RuntimeError(f'HTTP {r.status_code}')
+                    if r.status_code in (429, 504):
+                        time.sleep(20)
+                        continue
+                    break
+                return r.json()
+            except Exception as e:
+                ultimo = e
+                log(f'Overpass {ep} falló: {e.__class__.__name__}: {str(e)[:120]}')
+                break
     raise ultimo
 
 
@@ -332,14 +342,27 @@ out center tags;"""
     return res
 
 
+_GEO_LOG = [0]
+
+
 def geocodifica(direccion):
     try:
-        r = get(URL['cartociudad'], params={'q': direccion}, timeout=30)
-        j = r.json()
-        if j and j.get('lat') is not None:
+        r = requests.get(URL['cartociudad'], params={'q': direccion}, headers=UA, timeout=30)
+        txt = r.text.strip()
+        if _GEO_LOG[0] < 3:
+            _GEO_LOG[0] += 1
+            log(f'CartoCiudad HTTP {r.status_code}: {txt[:200]!r}')
+        if txt.startswith('callback(') or txt.endswith(')'):
+            txt = txt[txt.index('(') + 1:txt.rindex(')')]
+        j = json.loads(txt) if txt else None
+        if isinstance(j, list):
+            j = j[0] if j else None
+        if j and j.get('lat') not in (None, '', 0):
             return float(j['lng']), float(j['lat']), j.get('postalCode')
-    except Exception:
-        pass
+    except Exception as e:
+        if _GEO_LOG[0] < 5:
+            _GEO_LOG[0] += 1
+            log(f'CartoCiudad error: {e.__class__.__name__}: {str(e)[:120]}')
     return None
 
 
@@ -354,6 +377,8 @@ def agencias_aragon():
         aviso('No se pudo leer el registro de agencias de Aragón: solo se usan las de OpenStreetMap.')
         fuente('Agencias de viaje registradas (Aragón Open Data)', 'error', e.__class__.__name__)
         return []
+    log(f'registro de agencias: {recurso}')
+    log('primeras líneas: ' + repr(texto[:300]))
     sep = ';' if texto.count(';') > texto.count(',') else ','
     filas = list(csv.DictReader(io.StringIO(texto), delimiter=sep))
     if not filas:
@@ -362,18 +387,25 @@ def agencias_aragon():
     col = lambda *pats: next((c for c in cols for p in pats if re.search(p, c, re.I)), None)
     c_nom, c_dir = col('nombre', 'denomin', 'razon'), col('direcc', 'domicil', 'calle')
     c_mun, c_cp = col('municip', 'localidad', 'poblaci'), col('postal', r'\bcp\b')
-    out = []
+    log(f'columnas: {cols} · nombre={c_nom} dirección={c_dir} municipio={c_mun} cp={c_cp} · filas={len(filas)}')
+    out, n_zgz, n_fallo = [], 0, 0
     for f in filas:
-        mun = (f.get(c_mun) or '') if c_mun else ' '.join(f.values())
+        mun = (f.get(c_mun) or '') if c_mun else ' '.join(str(v) for v in f.values())
         if 'zaragoza' not in mun.lower() or not c_dir or not f.get(c_dir):
             continue
+        n_zgz += 1
         q = f"{f[c_dir]}, {f.get(c_cp) or ''} Zaragoza"
         g = geocodifica(q)
+        if not g:
+            n_fallo += 1
+            if n_fallo <= 5:
+                log(f'sin geocodificar: {q}')
         time.sleep(0.25)
         if g:
             x, y = a_local(g[0], g[1])
             out.append({'x': float(x), 'y': float(y), 'name': (f.get(c_nom) or 'Agencia de viajes').strip().title(), 'tipo': 'agencia', 'src': 'aragon'})
-    fuente('Agencias de viaje registradas (Aragón Open Data)', 'ok', f'{len(out)} en Zaragoza, geocodificadas con CartoCiudad')
+    log(f'agencias en Zaragoza: {n_zgz} · geocodificadas: {len(out)} · sin resultado: {n_fallo}')
+    fuente('Agencias de viaje registradas (Aragón Open Data)', 'ok', f'{len(out)} de {n_zgz} en Zaragoza, geocodificadas con CartoCiudad')
     return out
 
 

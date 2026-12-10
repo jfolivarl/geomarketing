@@ -43,7 +43,7 @@ const DATOS = (typeof window !== 'undefined' && window.DATOS && window.DATOS.tes
 const DEMO_ON = !DATOS;
 if (DATOS){ cells.length = 0; DATOS.teselas.forEach(t => cells.push({...t, d:0})); }
 /* Río: polilíneas en metros locales */
-const RIO = DATOS && DATOS.rio && DATOS.rio.length ? DATOS.rio : [Array.from({length:83}, (_, i) => { const x = -8200 + i * 200; return [x, riverY(x)]; })];
+const RIO = DATOS ? (DATOS.rio || []) : [Array.from({length:83}, (_, i) => { const x = -8200 + i * 200; return [x, riverY(x)]; })];
 const FECHA_DATOS = DATOS ? DATOS.meta.generado : null;
 
 /* ============ Modelo de demanda ============
