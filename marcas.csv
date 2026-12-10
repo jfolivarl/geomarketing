@@ -1,25 +1,25 @@
-marca;direccion;fuente
-Viajes El Corte Inglés;Paseo Independencia 11;tiendeo.com
-Viajes El Corte Inglés;Avenida César Augusto 4;tiendeo.com
-Viajes El Corte Inglés;Paseo Sagasta 3;tiendeo.com (centro El Corte Inglés, 2ª planta)
-Viajes El Corte Inglés;Paseo Fernando el Católico 39;tiendeo.com
-Viajes El Corte Inglés;Calle Rioja 33;tiendeo.com
-Viajes El Corte Inglés;Avenida Gómez de Laguna 28;tiendeo.com
-Viajes El Corte Inglés;Paseo Lagos de Alba 66;tiendeo.com (esquina Ibón de Plan)
-Viajes El Corte Inglés;Avenida Isla de Murano 15;tiendeo.com
-Halcón Viajes;Calle Monasterio de Siresa 22;tiendeo.com (entrada por Doctor Iranzo)
-Halcón Viajes;Calle Bailén 2;tiendeo.com
-Halcón Viajes;Calle Lorenzo Pardo 17;tiendeo.com
-Halcón Viajes;Camino de las Torres 15;tiendeo.com
-Halcón Viajes;Calle José María Lacarra de Miguel 10;tiendeo.com
-Halcón Viajes;Calle Coso 60;tiendeo.com
-Halcón Viajes;Paseo Fernando el Católico 61;tiendeo.com
-Halcón Viajes;Calle Canfranc 9;tiendeo.com
-B the travel brand;Avenida César Augusto 42;tiendeo.com
-B the travel brand;Calle Coso 77;tiendeo.com
-B the travel brand;Calle Francisco de Vitoria 8;tiendeo.com
-B the travel brand;Calle Monasterio de Samos 32;tiendeo.com
-B the travel brand;Calle Doctor Cerrada 24;tiendeo.com
-B the travel brand;Calle Lagasca 10;tiendeo.com
-B the travel brand;Avenida Pablo Gargallo 7;paginasamarillas.es
-Viajes Carrefour;Calle José Luis Albareda 7;bodas.net
+marca;direccion;cp;fuente
+Viajes El Corte Inglés;Paseo Independencia 11;;tiendeo.com
+Viajes El Corte Inglés;Avenida César Augusto 4;;tiendeo.com
+Viajes El Corte Inglés;Paseo Sagasta 3;;tiendeo.com (centro El Corte Inglés, 2ª planta)
+Viajes El Corte Inglés;Paseo Fernando el Católico 39;;tiendeo.com
+Viajes El Corte Inglés;Calle Rioja 33;;tiendeo.com
+Viajes El Corte Inglés;Avenida Gómez de Laguna 28;;tiendeo.com
+Viajes El Corte Inglés;Paseo Lagos de Alba 66;;tiendeo.com (esquina Ibón de Plan)
+Viajes El Corte Inglés;Avenida Isla de Murano 15;50012;tiendeo.com
+Halcón Viajes;Calle Monasterio de Siresa 22;50013;tiendeo.com (entrada por Doctor Iranzo)
+Halcón Viajes;Calle Bailén 2;;tiendeo.com
+Halcón Viajes;Calle Lorenzo Pardo 17;;tiendeo.com
+Halcón Viajes;Camino de las Torres 15;;tiendeo.com
+Halcón Viajes;Calle José María Lacarra de Miguel 10;;tiendeo.com
+Halcón Viajes;Calle Coso 60;;tiendeo.com
+Halcón Viajes;Paseo Fernando el Católico 61;;tiendeo.com
+Halcón Viajes;Calle Canfranc 9;;tiendeo.com
+B the travel brand;Avenida César Augusto 42;;tiendeo.com
+B the travel brand;Calle Coso 77;;tiendeo.com
+B the travel brand;Calle Francisco de Vitoria 8;;tiendeo.com
+B the travel brand;Calle Monasterio de Samos 32;50013;tiendeo.com
+B the travel brand;Calle Doctor Cerrada 24;50005;tiendeo.com
+B the travel brand;Calle Lagasca 10;50006;tiendeo.com
+B the travel brand;Avenida Pablo Gargallo 7;;paginasamarillas.es
+Viajes Carrefour;Calle José Luis Albareda 7;;bodas.net
