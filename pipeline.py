@@ -434,15 +434,23 @@ def agencias_aragon():
 
 
 MARCA_CLAVE = {'Viajes El Corte Inglés': 'corte ingl', 'Halcón Viajes': 'halc', 'B the travel brand': r'b ?the ?travel|b ?travel|barcel', 'Viajes Carrefour': 'carrefour',
-               'Azul Marino': r'azul ?marino', 'Nautalia': 'nautalia', 'Viajes Eroski': 'eroski'}
+               'Azul Marino': r'azul ?marino', 'Nautalia': 'nautalia', 'Viajes Eroski': 'eroski', 'Logitravel': r'logi ?travel'}
+
+
+def marca_de(p):
+    return next((m for m, pat in MARCA_CLAVE.items() if re.search(pat, p.get('name', ''), re.I)), None)
 
 
 def misma_marca(p, q):
     """True si los dos puntos son de la misma marca de cadena (por el nombre)."""
-    for pat in MARCA_CLAVE.values():
-        if re.search(pat, p.get('name', ''), re.I) and re.search(pat, q.get('name', ''), re.I):
-            return True
-    return False
+    a = marca_de(p)
+    return a is not None and a == marca_de(q)
+
+
+def marcas_distintas(p, q):
+    """Dos cadenas distintas pueden estar puerta con puerta: nunca son duplicados."""
+    a, b = marca_de(p), marca_de(q)
+    return a is not None and b is not None and a != b
 
 
 def fusiona(a, b, umbral=60, umbral_marca=250):
@@ -450,7 +458,7 @@ def fusiona(a, b, umbral=60, umbral_marca=250):
     o a menos de «umbral_marca» si son de la misma cadena (las coordenadas de cada fuente difieren)."""
     out = list(a)
     for p in b:
-        if all(math.hypot(p['x'] - q['x'], p['y'] - q['y']) > (umbral_marca if misma_marca(p, q) else umbral) for q in out):
+        if all(marcas_distintas(p, q) or math.hypot(p['x'] - q['x'], p['y'] - q['y']) > (umbral_marca if misma_marca(p, q) else umbral) for q in out):
             out.append(p)
     return out
 
@@ -466,8 +474,11 @@ def agencias_marcas():
     for f in filas:
         q = limpia_direccion(f['direccion'])
         cp = (f.get('cp') or '').strip()
-        g = (cp and geocodifica(f'{q}, {cp} Zaragoza')) or geocodifica(q + ', Zaragoza')
-        time.sleep(0.25)
+        if (f.get('lon') or '').strip() and (f.get('lat') or '').strip():  # posición dada a mano (sin portal publicado)
+            g = (float(f['lon']), float(f['lat']), cp)
+        else:
+            g = (cp and geocodifica(f'{q}, {cp} Zaragoza')) or geocodifica(q + ', Zaragoza')
+            time.sleep(0.25)
         if not g:
             fallos.append(f"{f['marca']}: {f['direccion']}")
             continue
