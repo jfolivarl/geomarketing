@@ -223,6 +223,8 @@ def secciones():
     if años:
         feats = [f for f in feats if str(f['properties'].get('year', '')) == años[-1]]
     out = []
+    if feats:
+        log('campos de secciones: ' + ', '.join(sorted(feats[0]['properties'].keys())))
     for f in feats:
         p = f['properties']
         _, cusec = campo(p, 'cusec')
@@ -238,9 +240,12 @@ def secciones():
             'cusec': str(cusec).strip(), 'polis': polis, 'pop': pop,
             'hg': g('hg'), 'ps_hg': g('ps_hg'), 'mn16': g('psmn16'), 'p65': g('ps65yms'),
             'p15a39': g('ps15a39'), 'mn5': g('psmn5'), 'p5a9': g('ps5a9'),
+            'ext': num(campo(p, r'^ps_?ext', r'extr', r'^pe\d\d', r'ext')[1], None),
         })
     if not out:
         raise RuntimeError('el servicio de secciones no devolvió datos válidos')
+    n_ext = sum(1 for o in out if o['ext'] is not None)
+    log(f'población extranjera en {n_ext} de {len(out)} secciones')
     fuente('Secciones censales e indicadores del padrón', 'ok', f'Ayuntamiento de Zaragoza · {len(out)} secciones · año {años[-1] if años else "s/d"}')
     log(f'{len(out)} secciones censales')
     return out
@@ -254,13 +259,17 @@ def renta():
             log('renta no disponible en', url[-50:], e.__class__.__name__)
             continue
         res, año = {}, None
-        for f in gj.get('features', []):
+        fs = gj.get('features', [])
+        if fs:
+            log('campos de renta: ' + ', '.join(sorted(fs[0]['properties'].keys())))
+        for f in fs:
             p = f['properties']
             _, cusec = campo(p, 'cusec')
             k, v = campo(p, r'rnm20\d\d_ps')
             kh, vh = campo(p, r'rnm20\d\d_hg')
+            _, esp = campo(p, r'esp', r'nac')
             if cusec and v is not None:
-                res[str(cusec).strip()] = {'ps': num(v), 'hg': num(vh)}
+                res[str(cusec).strip()] = {'ps': num(v), 'hg': num(vh), 'esp': num(esp, None)}
                 año = '20' + re.findall(r'\d\d', k)[-1] if k else año
         if len(res) > 10:
             fuente('Renta por sección censal (Atlas de Distribución de Renta, INE)', 'ok', f'año {año} · {len(res)} secciones')
@@ -316,6 +325,8 @@ def osm(bbox):
   nwr["shop"="hairdresser"]({s},{w},{n},{e});
   nwr["amenity"="dentist"]({s},{w},{n},{e});
   nwr["healthcare"="dentist"]({s},{w},{n},{e});
+  node["highway"="bus_stop"]({s},{w},{n},{e});
+  node["railway"="tram_stop"]({s},{w},{n},{e});
 );
 out center tags;"""
     try:
@@ -325,12 +336,16 @@ out center tags;"""
         fuente('Negocios (OpenStreetMap)', 'error', e.__class__.__name__)
         return {'agencias': [], 'peluqueria': [], 'dentista': []}
     res = {'agencias': [], 'peluqueria': [], 'dentista': []}
+    PARADAS.clear()
     for el in js.get('elements', []):
         t = el.get('tags', {})
         lat = el.get('lat') or el.get('center', {}).get('lat'); lon = el.get('lon') or el.get('center', {}).get('lon')
         if lat is None:
             continue
         x, y = a_local(lon, lat); nombre = t.get('name') or t.get('brand') or ''
+        if t.get('highway') == 'bus_stop' or t.get('railway') == 'tram_stop':
+            PARADAS.append((float(x), float(y), 'tranvia' if t.get('railway') == 'tram_stop' else 'bus'))
+            continue
         if t.get('shop') == 'travel_agency':
             res['agencias'].append({'x': float(x), 'y': float(y), 'name': nombre or 'Agencia de viajes', 'tipo': 'agencia', 'src': 'osm'})
         elif t.get('shop') == 'hairdresser':
@@ -339,7 +354,23 @@ out center tags;"""
         else:
             res['dentista'].append({'x': float(x), 'y': float(y), 'name': nombre or 'Clínica dental', 'tipo': 'dentista', 'src': 'osm'})
     fuente('Negocios (OpenStreetMap)', 'ok', ', '.join(f'{k}: {len(v)}' for k, v in res.items()))
+    ntr = sum(1 for p in PARADAS if p[2] == 'tranvia')
+    fuente('Paradas de bus y tranvía (OpenStreetMap)', 'ok' if PARADAS else 'error', f'{len(PARADAS) - ntr} de bus y {ntr} de tranvía')
     return res
+
+
+PARADAS = []
+
+
+def a_parada(xs, ys):
+    """Distancia (m) de cada punto a la parada de bus o tranvía más cercana."""
+    if not PARADAS:
+        return None
+    P = np.array([(p[0], p[1]) for p in PARADAS])
+    out = []
+    for x, y in zip(xs, ys):
+        out.append(int(round(float(np.sqrt(((P[:, 0] - x) ** 2 + (P[:, 1] - y) ** 2).min())))))
+    return out
 
 
 ABREV = [(r'^\s*c/\s*', 'Calle '), (r'^\s*cl\.?\s+', 'Calle '), (r'^\s*avda?\.?\s*', 'Avenida '), (r'^\s*av\.\s*', 'Avenida '),
@@ -640,12 +671,20 @@ def construir():
     tes = {}
     for x, y, w, j in puntos:
         s = secs[j]; f = w / peso_sec[j]; key = hex_de(x, y)
-        t = tes.setdefault(key, {'pop': 0, 'mn16': 0, 'p65': 0, 'p1': 0, 'hg': 0, 'rentaw': 0, 'mn5': 0, 'p5a9': 0, 'sec': {}})
+        t = tes.setdefault(key, {'pop': 0, 'mn16': 0, 'p65': 0, 'p1': 0, 'hg': 0, 'rentaw': 0, 'mn5': 0, 'p5a9': 0, 'ext': 0, 'extn': 0, 'sec': {}})
         rp = (rent.get(s['cusec']) or {}).get('ps') or renta_media
         t['pop'] += s['pop'] * f; t['mn16'] += s['mn16'] * f; t['p65'] += s['p65'] * f
         t['p1'] += s['p15a39'] * f * 19 / 25        # 16–34 aproximado a partir de 15–39
         t['hg'] += (s['hg'] or (s['pop'] / (s['ps_hg'] or 2.4))) * f
         t['rentaw'] += rp * s['pop'] * f; t['mn5'] += s['mn5'] * f; t['p5a9'] += s['p5a9'] * f
+        ex = s.get('ext')
+        if ex is None:  # % de población española del Atlas de renta (INE), si viene
+            esp = (rent.get(s['cusec']) or {}).get('esp')
+            ex = s['pop'] * (1 - esp / 100) if esp is not None and esp > 1 else (s['pop'] * (1 - esp) if esp is not None else None)
+        elif ex <= 1.0 and s['pop'] > 10:
+            ex = ex * s['pop']           # venía como proporción
+        if ex is not None:
+            t['ext'] += ex * f; t['extn'] += s['pop'] * f
         t['sec'][s['cusec']] = t['sec'].get(s['cusec'], 0) + s['pop'] * f
 
     claves = [k for k, t in tes.items() if t['pop'] >= 20]
@@ -673,6 +712,7 @@ def construir():
             'p0': round(float(p0), 4), 'p1': round(float(p1), 4), 'p65': round(float(p65), 4), 'p2': round(float(max(0, 1 - p0 - p1 - p65)), 4),
             'renta': round(float(t['rentaw'] / pop)), 'hh': round(float(pop / t['hg']), 2) if t['hg'] else 2.4,
             'k012': round(float((t['mn5'] + t['p5a9'] + max(0, t['mn16'] - t['mn5'] - t['p5a9']) * 3 / 6) / pop), 4), 'z': zmap[nom],
+            **({'ext': round(float(t['ext'] / t['extn']), 4)} if t['extn'] > pop * .5 else {}),
         })
     for z in zonas:  # centro de cada zona, ponderado por población
         ts = [t for t in teselas if zonas[t['z']] is z]
@@ -716,6 +756,21 @@ def construir():
 
     for sec in comp:
         comp[sec] = [{'x': round(p['x']), 'y': round(p['y']), 'name': p['name'][:60], 'tipo': p['tipo'], 'src': p.get('src', 'osm')} for p in comp[sec]]
+    # Distancia a la parada de bus o tranvía más cercana (para el tiempo en transporte público)
+    dpt = a_parada([t['x'] for t in teselas], [t['y'] for t in teselas])
+    if dpt is None and prev.get('teselas'):
+        ant = {(t['q'], t['r']): t.get('dps') for t in prev['teselas']}
+        dpt = [ant.get((t['q'], t['r'])) for t in teselas]
+        if any(d is not None for d in dpt):
+            aviso('Sin paradas de OpenStreetMap este mes: se reutilizan las distancias a parada anteriores.')
+    if dpt:
+        for t, d in zip(teselas, dpt):
+            if d is not None:
+                t['dps'] = d
+    da = a_parada([p['x'] for p in comp['agencias']], [p['y'] for p in comp['agencias']])
+    if da:
+        for p, d in zip(comp['agencias'], da):
+            p['dps'] = d
 
     return {
         'meta': {'generado': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d'), 'fuentes': FUENTES, 'avisos': AVISOS,
