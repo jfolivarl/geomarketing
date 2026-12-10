@@ -44,7 +44,8 @@ URL = {
               'https://www.zaragoza.es/contenidos/datosabiertos/SOCIO24/ETRS89/DSTMUN_RENTA22_PERSONAHOGAR_24.geojson'],
     'ckan': 'https://opendata.aragon.es/ckan/api/3/action/package_search',
     'cartociudad': 'https://www.cartociudad.es/geocoder/api/geocoder/find',
-    'overpass': ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'],
+    'overpass': ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter',
+                 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'],
 }
 
 
@@ -77,14 +78,23 @@ def get(url, **kw):
 
 def overpass(query):
     ultimo = None
+    cab = {**UA, 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'}
     for ep in URL['overpass']:
-        try:
-            r = requests.post(ep, data={'data': query}, headers=UA, timeout=400)
-            r.raise_for_status()
-            return r.json()
-        except Exception as e:
-            ultimo = e
-            log(f'Overpass {ep} falló: {e.__class__.__name__}')
+        for intento in range(3):
+            try:
+                r = requests.post(ep, data={'data': query}, headers=cab, timeout=400)
+                if r.status_code != 200:
+                    log(f'Overpass {ep} → HTTP {r.status_code}: {r.text[:160]!r}')
+                    ultimo = RuntimeError(f'HTTP {r.status_code}')
+                    if r.status_code in (429, 502, 503, 504) and intento < 2:
+                        time.sleep(30 * (intento + 1))
+                        continue
+                    break
+                return r.json()
+            except Exception as e:
+                ultimo = e
+                log(f'Overpass {ep} falló: {e.__class__.__name__}: {str(e)[:120]}')
+                break
     raise ultimo
 
 
@@ -332,14 +342,47 @@ out center tags;"""
     return res
 
 
+ABREV = [(r'^\s*c/\s*', 'Calle '), (r'^\s*cl\.?\s+', 'Calle '), (r'^\s*avda?\.?\s*', 'Avenida '), (r'^\s*av\.\s*', 'Avenida '),
+         (r'^\s*p[ºo°]\.?\s*', 'Paseo '), (r'^\s*pza?\.?\s*', 'Plaza '), (r'^\s*ctra\.?\s*', 'Carretera '), (r'^\s*cno\.?\s*', 'Camino ')]
+
+
+def limpia_direccion(d):
+    """«C/ Santander, 36 (Pasaje Roma), bajos» → «Calle Santander 36»."""
+    d = re.sub(r'\(.*?\)', ' ', str(d))
+    for pat, rep in ABREV:
+        d = re.sub(pat, rep, d, flags=re.I)
+    d = re.sub(r'\b(bajos?|local(es)?|entlo?\.?|entresuelo|esc(alera)?\.?\s*\w*|pta\.?\s*\w*|puerta\s*\w*|planta\s*\w*|piso\s*\w*|nave\s*\d*|ofi(cina)?\.?\s*\d*|dcha\.?|izda\.?|s/n)\b', ' ', d, flags=re.I)
+    m = re.match(r'\s*([^,\d]+?)[\s,]+(\d+)', d)
+    if m:
+        d = f'{m.group(1).strip()} {m.group(2)}'
+    return re.sub(r'\s+', ' ', d).strip(' ,.-')
+
+
+_GEO_LOG = [0]
+
+
 def geocodifica(direccion):
     try:
-        r = get(URL['cartociudad'], params={'q': direccion}, timeout=30)
-        j = r.json()
-        if j and j.get('lat') is not None:
+        r = requests.get(URL['cartociudad'], params={'q': direccion}, headers=UA, timeout=30)
+        txt = r.text.strip()
+        if _GEO_LOG[0] < 3:
+            _GEO_LOG[0] += 1
+            log(f'CartoCiudad HTTP {r.status_code}: {txt[:200]!r}')
+        if txt.startswith('callback(') or txt.endswith(')'):
+            txt = txt[txt.index('(') + 1:txt.rindex(')')]
+        j = json.loads(txt) if txt else None
+        if isinstance(j, list):
+            j = j[0] if j else None
+        if j and j.get('lat') not in (None, '', 0):
             return float(j['lng']), float(j['lat']), j.get('postalCode')
-    except Exception:
-        pass
+        r = requests.get(URL['cartociudad'].replace('/find', '/candidates'), params={'q': direccion, 'limit': 1}, headers=UA, timeout=30)
+        c = r.json() if r.text.strip().startswith('[') else []
+        if c and c[0].get('lat') not in (None, '', 0) and (c[0].get('muni') or '').lower().startswith('zaragoza'):
+            return float(c[0]['lng']), float(c[0]['lat']), c[0].get('postalCode')
+    except Exception as e:
+        if _GEO_LOG[0] < 5:
+            _GEO_LOG[0] += 1
+            log(f'CartoCiudad error: {e.__class__.__name__}: {str(e)[:120]}')
     return None
 
 
@@ -354,26 +397,39 @@ def agencias_aragon():
         aviso('No se pudo leer el registro de agencias de Aragón: solo se usan las de OpenStreetMap.')
         fuente('Agencias de viaje registradas (Aragón Open Data)', 'error', e.__class__.__name__)
         return []
+    log(f'registro de agencias: {recurso}')
+    log('primeras líneas: ' + repr(texto[:300]))
     sep = ';' if texto.count(';') > texto.count(',') else ','
     filas = list(csv.DictReader(io.StringIO(texto), delimiter=sep))
     if not filas:
         return []
     cols = list(filas[0].keys())
     col = lambda *pats: next((c for c in cols for p in pats if re.search(p, c, re.I)), None)
-    c_nom, c_dir = col('nombre', 'denomin', 'razon'), col('direcc', 'domicil', 'calle')
+    c_nom, c_dir = col('nombre_comercial', 'nombre', 'denomin', 'razon'), col('direcc', 'domicil', 'calle')
     c_mun, c_cp = col('municip', 'localidad', 'poblaci'), col('postal', r'\bcp\b')
-    out = []
+    log(f'columnas: {cols} · nombre={c_nom} dirección={c_dir} municipio={c_mun} cp={c_cp} · filas={len(filas)}')
+    out, n_zgz, n_fallo = [], 0, 0
     for f in filas:
-        mun = (f.get(c_mun) or '') if c_mun else ' '.join(f.values())
-        if 'zaragoza' not in mun.lower() or not c_dir or not f.get(c_dir):
+        if 'cod_muni' in f and 'cod_prov' in f:
+            es_zgz = str(f.get('cod_prov', '')).strip().lstrip('0') == '50' and str(f.get('cod_muni', '')).strip().lstrip('0') == '297'
+        else:
+            es_zgz = 'zaragoza' in ((f.get(c_mun) or '') if c_mun else ' '.join(str(v) for v in f.values())).lower()
+        activa = not (f.get('fecha_baja') or '').strip() and (f.get('situacion') or 'A').strip().upper() in ('A', 'ALTA', '')
+        if not es_zgz or not activa or not c_dir or not f.get(c_dir):
             continue
-        q = f"{f[c_dir]}, {f.get(c_cp) or ''} Zaragoza"
-        g = geocodifica(q)
+        n_zgz += 1
+        q = limpia_direccion(f[c_dir])
+        g = geocodifica(q + ', Zaragoza') or geocodifica(q + f", {f.get(c_cp) or ''} Zaragoza")
+        if not g:
+            n_fallo += 1
+            if n_fallo <= 5:
+                log(f'sin geocodificar: {q}')
         time.sleep(0.25)
         if g:
             x, y = a_local(g[0], g[1])
-            out.append({'x': float(x), 'y': float(y), 'name': (f.get(c_nom) or 'Agencia de viajes').strip().title(), 'tipo': 'agencia', 'src': 'aragon'})
-    fuente('Agencias de viaje registradas (Aragón Open Data)', 'ok', f'{len(out)} en Zaragoza, geocodificadas con CartoCiudad')
+            out.append({'x': float(x), 'y': float(y), 'name': ((f.get(c_nom) or f.get('nombre') or 'Agencia de viajes').split('/')[0]).strip().title(), 'tipo': 'agencia', 'src': 'aragon'})
+    log(f'agencias en Zaragoza: {n_zgz} · geocodificadas: {len(out)} · sin resultado: {n_fallo}')
+    fuente('Agencias de viaje registradas (Aragón Open Data)', 'ok', f'{len(out)} de {n_zgz} en Zaragoza, geocodificadas con CartoCiudad')
     return out
 
 
@@ -490,6 +546,15 @@ def centro_hex(q, r):
     return R * math.sqrt(3) * (q + r / 2), R * 1.5 * r
 
 
+def anteriores():
+    """Datos de la ejecución anterior, para no perder lo que este mes no responda."""
+    try:
+        t = SALIDA.read_text(encoding='utf-8')
+        return json.loads(t[t.index('{'):t.rindex('}') + 1])
+    except Exception:
+        return {}
+
+
 def construir():
     secs = secciones()
     rent = renta()
@@ -569,11 +634,15 @@ def construir():
     # 4) Competencia y río
     allx = np.concatenate([r[:, 0] for s in secs for a in s['polis'] for r in a]); ally = np.concatenate([r[:, 1] for s in secs for a in s['polis'] for r in a])
     bbox = (LAT0 + ally.min() / KY - .005, LON0 + allx.min() / KX - .005, LAT0 + ally.max() / KY + .005, LON0 + allx.max() / KX + .005)
+    prev = anteriores()
     comp = osm(bbox)
+    if not any(comp.values()) and prev.get('comp'):
+        comp = {k: [{**p, 'src': 'anterior'} for p in v if p.get('src') != 'aragon'] for k, v in prev['comp'].items()}
+        aviso('Se reutilizan los negocios de OpenStreetMap de la ejecución anterior.')
     comp['agencias'] = fusiona(agencias_aragon(), comp['agencias'])
     if not comp['agencias']:
         aviso('No hay agencias: el estudio de agencias usará la rejilla de demostración para la competencia.')
-    lineas_rio = rio(bbox)
+    lineas_rio = rio(bbox) or prev.get('rio', [])
 
     # 5) Distancias por calles al competidor que «cubre» cada sector
     origenes = list(zip(cx.tolist(), cy.tolist()))
@@ -590,7 +659,7 @@ def construir():
         dist[sec] = d
 
     for sec in comp:
-        comp[sec] = [{'x': round(p['x']), 'y': round(p['y']), 'name': p['name'][:60], 'tipo': p['tipo']} for p in comp[sec]]
+        comp[sec] = [{'x': round(p['x']), 'y': round(p['y']), 'name': p['name'][:60], 'tipo': p['tipo'], 'src': p.get('src', 'osm')} for p in comp[sec]]
 
     return {
         'meta': {'generado': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d'), 'fuentes': FUENTES, 'avisos': AVISOS,
