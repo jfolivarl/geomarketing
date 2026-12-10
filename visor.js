@@ -104,7 +104,7 @@ const SEC = {
       CONC = {cap:after[after.length - 1], share:after[after.length - 1] / totV(), s:SITES[0]};
       S.seg = seg;
     }, sites:true, conc:true,
-    style:c => ({fillColor:c.site === 1 ? '#D6AD55' : c.site ? '#7a6635' : '#1b3048', ...(c.site === 1 ? {color:'#F3DCA0', weight:1.6, opacity:1} : {})}),
+    style:c => ({fillColor:c.site === 1 ? '#D6AD55' : c.site ? '#7a6635' : '#223c59', ...(c.site === 1 ? {color:'#F3DCA0', weight:1.6, opacity:1} : {})}),
     legend:() => `<h3>Dónde abrir</h3><table><tr><td style="width:30px">${box('#D6AD55')}</td><td>Área ${T.cubreTxt} de la ubicación recomendada</td></tr><tr><td>${box('#7a6635')}</td><td>Áreas de las alternativas 2 y 3</td></tr></table>${how(`Responde a la pregunta principal del estudio. La ubicación 1 es la tesela que, con una ${T.compSg} nueva, llegaría a más ${T.uni} que hoy no tienen ninguna ${T.cubreTxt}: se elige con un modelo de máxima cobertura. Después, el modelo de Huff estima qué parte del mercado se quedaría frente a la competencia que ya existe. Las ubicaciones 2 y 3 son las siguientes mejores, sin pisar el área de la primera.`)}`
   },
   poblacion:{
