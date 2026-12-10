@@ -325,8 +325,6 @@ def osm(bbox):
   nwr["shop"="hairdresser"]({s},{w},{n},{e});
   nwr["amenity"="dentist"]({s},{w},{n},{e});
   nwr["healthcare"="dentist"]({s},{w},{n},{e});
-  node["highway"="bus_stop"]({s},{w},{n},{e});
-  node["railway"="tram_stop"]({s},{w},{n},{e});
 );
 out center tags;"""
     try:
@@ -336,16 +334,12 @@ out center tags;"""
         fuente('Negocios (OpenStreetMap)', 'error', e.__class__.__name__)
         return {'agencias': [], 'peluqueria': [], 'dentista': []}
     res = {'agencias': [], 'peluqueria': [], 'dentista': []}
-    PARADAS.clear()
     for el in js.get('elements', []):
         t = el.get('tags', {})
         lat = el.get('lat') or el.get('center', {}).get('lat'); lon = el.get('lon') or el.get('center', {}).get('lon')
         if lat is None:
             continue
         x, y = a_local(lon, lat); nombre = t.get('name') or t.get('brand') or ''
-        if t.get('highway') == 'bus_stop' or t.get('railway') == 'tram_stop':
-            PARADAS.append((float(x), float(y), 'tranvia' if t.get('railway') == 'tram_stop' else 'bus'))
-            continue
         if t.get('shop') == 'travel_agency':
             res['agencias'].append({'x': float(x), 'y': float(y), 'name': nombre or 'Agencia de viajes', 'tipo': 'agencia', 'src': 'osm'})
         elif t.get('shop') == 'hairdresser':
@@ -354,12 +348,36 @@ out center tags;"""
         else:
             res['dentista'].append({'x': float(x), 'y': float(y), 'name': nombre or 'Clínica dental', 'tipo': 'dentista', 'src': 'osm'})
     fuente('Negocios (OpenStreetMap)', 'ok', ', '.join(f'{k}: {len(v)}' for k, v in res.items()))
-    ntr = sum(1 for p in PARADAS if p[2] == 'tranvia')
-    fuente('Paradas de bus y tranvía (OpenStreetMap)', 'ok' if PARADAS else 'error', f'{len(PARADAS) - ntr} de bus y {ntr} de tranvía')
     return res
 
 
 PARADAS = []
+
+
+def paradas(bbox):
+    """Paradas de bus y tranvía (consulta aparte y ligera: solo nodos)."""
+    s, w, n, e = bbox
+    q = f"""[out:json][timeout:180];
+(
+  node["highway"="bus_stop"]({s},{w},{n},{e});
+  node["railway"="tram_stop"]({s},{w},{n},{e});
+  node["public_transport"="stop_position"]["tram"="yes"]({s},{w},{n},{e});
+);
+out;"""
+    PARADAS.clear()
+    try:
+        js = overpass(q)
+    except Exception as ex:
+        fuente('Paradas de bus y tranvía (OpenStreetMap)', 'error', ex.__class__.__name__)
+        return
+    for el in js.get('elements', []):
+        t = el.get('tags', {})
+        if el.get('lat') is None:
+            continue
+        x, y = a_local(el['lon'], el['lat'])
+        PARADAS.append((float(x), float(y), 'tranvia' if (t.get('railway') == 'tram_stop' or t.get('tram') == 'yes') else 'bus'))
+    ntr = sum(1 for p in PARADAS if p[2] == 'tranvia')
+    fuente('Paradas de bus y tranvía (OpenStreetMap)', 'ok' if PARADAS else 'error', f'{len(PARADAS) - ntr} de bus y {ntr} de tranvía')
 
 
 def a_parada(xs, ys):
@@ -757,6 +775,7 @@ def construir():
     for sec in comp:
         comp[sec] = [{'x': round(p['x']), 'y': round(p['y']), 'name': p['name'][:60], 'tipo': p['tipo'], 'src': p.get('src', 'osm')} for p in comp[sec]]
     # Distancia a la parada de bus o tranvía más cercana (para el tiempo en transporte público)
+    paradas(bbox)
     dpt = a_parada([t['x'] for t in teselas], [t['y'] for t in teselas])
     if dpt is None and prev.get('teselas'):
         ant = {(t['q'], t['r']): t.get('dps') for t in prev['teselas']}
