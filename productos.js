@@ -12,12 +12,12 @@ const PROD = (() => {
   if (SECTOR !== 'agencias') return null;
 
   const LIST = [
-    {k:'gran', tl:'gran viaje', t:'Gran viaje', d:'Japón, Islandia, Egipto, circuitos a medida: de 8.000 a 20.000 € por viaje', base:.03, umbral:25000, por:'ps', w:{p2:.15, p65:.1, ext:-.1}, tau:10, on:.20, col:'#D6AD55'},
-    {k:'crucero', tl:'cruceros', t:'Cruceros', d:'Cruceros y circuitos organizados: de 2.000 a 5.000 € por persona', base:.05, umbral:19000, por:'ps', w:{p65:.55, p2:.2, p1:-.35}, tau:10, on:.25, col:'#5b9cc4'},
-    {k:'disney', tl:'Disney y parques', t:'Disney y parques', d:'Parques temáticos y paquetes familiares: de 3.000 a 6.000 € por familia', base:.04, umbral:40000, por:'hg', w:{k012:.85, hh:.2}, tau:8, on:.30, col:'#F28B82'},
-    {k:'etnico', tl:'viaje étnico', t:'Viaje étnico', d:'Visitar a la familia en el país de origen', base:.10, w:{ext:1.1, renta:-.2}, tau:8, on:.35, col:'#7fd18b'},
-    {k:'vuelo', tl:'solo vuelo y billetes', t:'Solo vuelo y billetes', d:'Billetes de avión, tren y autobús', base:.43, w:{p1:.5, ext:.4, renta:.1}, tau:4, on:.55, col:'#a99af2'},
-    {k:'escapada', tl:'solo alojamiento y escapadas', t:'Solo alojamiento y escapadas', d:'Hotel, puentes y fines de semana', base:.35, umbral:13000, por:'ps', w:{p2:.3, p1:.2, k012:.1}, tau:5, on:.45, col:'#3CC0CA'}
+    {k:'gran', ticket:6000, tl:'gran viaje', t:'Gran viaje', d:'Japón, Islandia, Egipto, circuitos a medida: de 8.000 a 20.000 € por viaje', base:.03, umbral:25000, por:'ps', w:{p2:.15, p65:.1, ext:-.1}, tau:10, on:.20, col:'#D6AD55'},
+    {k:'crucero', ticket:2500, tl:'cruceros', t:'Cruceros', d:'Cruceros y circuitos organizados: de 2.000 a 5.000 € por persona', base:.05, umbral:19000, por:'ps', w:{p65:.55, p2:.2, p1:-.35}, tau:10, on:.25, col:'#5b9cc4'},
+    {k:'disney', ticket:1200, tl:'Disney y parques', t:'Disney y parques', d:'Parques temáticos y paquetes familiares: de 3.000 a 6.000 € por familia', base:.04, umbral:40000, por:'hg', w:{k012:.85, hh:.2}, tau:8, on:.30, col:'#F28B82'},
+    {k:'etnico', ticket:900, tl:'viaje étnico', t:'Viaje étnico', d:'Visitar a la familia en el país de origen', base:.10, w:{ext:1.1, renta:-.2}, tau:8, on:.35, col:'#7fd18b'},
+    {k:'vuelo', ticket:200, tl:'solo vuelo y billetes', t:'Solo vuelo y billetes', d:'Billetes de avión, tren y autobús', base:.43, w:{p1:.5, ext:.4, renta:.1}, tau:4, on:.55, col:'#a99af2'},
+    {k:'escapada', ticket:300, tl:'solo alojamiento y escapadas', t:'Solo alojamiento y escapadas', d:'Hotel, puentes y fines de semana', base:.35, umbral:13000, por:'ps', w:{p2:.3, p1:.2, k012:.1}, tau:5, on:.45, col:'#3CC0CA'}
   ];
 
   /* Población extranjera: dato real si viene; en la demostración, un patrón sintético */
@@ -93,5 +93,10 @@ const PROD = (() => {
   /* Distancia a la que el atractivo de un local cae por debajo del 8 % (tiempo = 2,5·τ), a pie o en bus y tranvía */
   const alcance = p => Math.round(Math.max(p.tau * 2.5 * 80 / 1.3, Math.max(0, (p.tau * 2.5 - 350 / 80 - 6 - 250 / 80) * 250 / 1.2)) / 100) * 100;
 
-  return {LIST, CITY, CITYMIX, ONLINE, HAS_EXT, HAS_PT, PUEDE_CITY, mejores, alcance, capta, hogar};
+  /* Facturación potencial en agencia física (€ al año): viajeros de cada producto × gasto medio por viajero
+     (supuesto: gran viaje 6.000 €, crucero 2.500 €, Disney 1.200 €, étnico 900 €, escapada 300 €, billete 200 €)
+     × parte que no se compra por internet. Es el criterio de «¿Dónde abrir?»: abarca todo el espectro de viajes. */
+  const fact = c => c.dp.reduce((a, d, i) => a + d * LIST[i].ticket * (1 - LIST[i].on), 0);
+  const FACT_CITY = cells.reduce((a, c) => a + fact(c), 0);
+  return {LIST, CITY, CITYMIX, ONLINE, HAS_EXT, HAS_PT, PUEDE_CITY, FACT_CITY, mejores, alcance, capta, hogar, fact};
 })();
