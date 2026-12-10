@@ -28,8 +28,8 @@ $('legHead').onclick = () => { const c = $('legHead').parentElement.classList.to
 
 const hexPoly = c => { const p = []; for (let i = 0; i < 6; i++){ const a = Math.PI / 180 * (60 * i + 30); p.push(ll(c.x + R * Math.cos(a), c.y + R * Math.sin(a))); } return p; };
 const hexes = L.featureGroup(cells.map(c => { const l = L.polygon(hexPoly(c), {color:'#0c1925', weight:1.2, fillOpacity:.95}); l.cell = c; return l; })).addTo(map);
-const RIO_L = RIO.map(l => l.map(([x, y]) => ll(x, y))), RIO_MAIN = RIO.reduce((a, b) => b.length > a.length ? b : a, RIO[0]), RIO_LBL = RIO_MAIN[Math.floor(RIO_MAIN.length * .62)];
-const RIVER = L.layerGroup([...RIO_L.map(l => L.polyline(l, {color:'#24507a', weight:9, opacity:.95, interactive:false})), L.marker(ll(RIO_LBL[0], RIO_LBL[1] + 10), {interactive:false, icon:L.divIcon({className:'', iconSize:[0, 0]})}).bindTooltip('Río Ebro', {permanent:true, direction:'center', className:'rio'})]).addTo(map);
+const RIO_L = RIO.map(l => l.map(([x, y]) => ll(x, y))), RIO_MAIN = RIO.length ? RIO.reduce((a, b) => b.length > a.length ? b : a) : null, RIO_LBL = RIO_MAIN && RIO_MAIN[Math.floor(RIO_MAIN.length * .62)];
+const RIVER = L.layerGroup([...RIO_L.map(l => L.polyline(l, {color:'#24507a', weight:9, opacity:.95, interactive:false})), ...(RIO_LBL ? [L.marker(ll(RIO_LBL[0], RIO_LBL[1] + 10), {interactive:false, icon:L.divIcon({className:'', iconSize:[0, 0]})}).bindTooltip('Río Ebro', {permanent:true, direction:'center', className:'rio'})] : [])]).addTo(map);
 const fitAll = () => map.fitBounds(hexes.getBounds(), {paddingTopLeft:isMob() ? [10, 110] : [70, 20], paddingBottomRight:[20, 40]});
 new ResizeObserver(() => map.invalidateSize()).observe(map.getContainer());
 
