@@ -16,7 +16,7 @@ menu.addEventListener('keydown', e => { if (e.key !== 'ArrowRight' && e.key !== 
 
 /* ============ Mapa y controles ============ */
 const map = L.map('map', {zoomControl:false, attributionControl:false, minZoom:10, maxZoom:17, zoomSnap:.5});
-L.control.attribution({position:isMob() ? 'bottomleft' : 'bottomright', prefix:'<strong>Autor: Juan Felipe Olivar Londoño</strong> · Datos de demostración · Leaflet'}).addTo(map);
+L.control.attribution({position:isMob() ? 'bottomleft' : 'bottomright', prefix:'<strong>Autor: Juan Felipe Olivar Londoño</strong> · ' + (DEMO_ON ? 'Datos de demostración' : 'Datos: INE, Ayto. de Zaragoza, Gobierno de Aragón, IGN y OSM · ' + FECHA_DATOS) + ' · Leaflet'}).addTo(map);
 L.control.zoom({position:'topleft', zoomInTitle:'Acercar', zoomOutTitle:'Alejar'}).addTo(map);
 const control = (pos, cl, build) => new (L.Control.extend({onAdd(){ const d = L.DomUtil.create('div', cl); build(d); L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d); return d; }}))({position:pos}).addTo(map);
 control('topleft', 'leaflet-bar', d => { d.innerHTML = '<a href="#" role="button" title="Ver toda la ciudad" aria-label="Ver toda la ciudad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></a>'; d.firstChild.onclick = e => { e.preventDefault(); fitAll(); }; });
@@ -28,8 +28,8 @@ $('legHead').onclick = () => { const c = $('legHead').parentElement.classList.to
 
 const hexPoly = c => { const p = []; for (let i = 0; i < 6; i++){ const a = Math.PI / 180 * (60 * i + 30); p.push(ll(c.x + R * Math.cos(a), c.y + R * Math.sin(a))); } return p; };
 const hexes = L.featureGroup(cells.map(c => { const l = L.polygon(hexPoly(c), {color:'#0c1925', weight:1.2, fillOpacity:.95}); l.cell = c; return l; })).addTo(map);
-const xs = []; for (let x = -8200; x <= 8200; x += 200) xs.push(ll(x, riverY(x)));
-const RIVER = L.layerGroup([L.polyline(xs, {color:'#24507a', weight:9, opacity:.95, interactive:false}), L.marker(ll(2600, riverY(2600) + 10), {interactive:false, icon:L.divIcon({className:'', iconSize:[0, 0]})}).bindTooltip('Río Ebro', {permanent:true, direction:'center', className:'rio'})]).addTo(map);
+const RIO_L = RIO.map(l => l.map(([x, y]) => ll(x, y))), RIO_MAIN = RIO.reduce((a, b) => b.length > a.length ? b : a, RIO[0]), RIO_LBL = RIO_MAIN[Math.floor(RIO_MAIN.length * .62)];
+const RIVER = L.layerGroup([...RIO_L.map(l => L.polyline(l, {color:'#24507a', weight:9, opacity:.95, interactive:false})), L.marker(ll(RIO_LBL[0], RIO_LBL[1] + 10), {interactive:false, icon:L.divIcon({className:'', iconSize:[0, 0]})}).bindTooltip('Río Ebro', {permanent:true, direction:'center', className:'rio'})]).addTo(map);
 const fitAll = () => map.fitBounds(hexes.getBounds(), {paddingTopLeft:isMob() ? [10, 110] : [70, 20], paddingBottomRight:[20, 40]});
 new ResizeObserver(() => map.invalidateSize()).observe(map.getContainer());
 
@@ -47,7 +47,7 @@ const siteLayer = L.layerGroup(), zLabels = L.layerGroup(), geoLayer = L.layerGr
 let newMarker = null;
 
 function popup(c){
-  const rows = [['Zona', zonas[c.z].name], ['Perfil', PERF[c.k].name], ['Población', nf(c.pop)], ['Menores de 16', pct(c.p0)], ['De 16 a 34', pct(c.p1)], ['De 35 a 64', pct(c.p2)], ['Mayores de 65', pct(c.p65)], ['Personas por hogar', nf(c.hh, 2)], ['Renta por persona', nf(c.renta) + ' €'], [(SECTOR === 'peluqueria' ? 'Peluquería infantil' : 'Agencia') + ' más cercana', nf(c.dist) + ' m'], [T.Uni + ' estimados', nf(c.v)]];
+  const rows = [['Zona', zonaDe(c).name], ['Perfil', PERF[c.k].name], ['Población', nf(c.pop)], ['Menores de 16', pct(c.p0)], ['De 16 a 34', pct(c.p1)], ['De 35 a 64', pct(c.p2)], ['Mayores de 65', pct(c.p65)], ['Personas por hogar', nf(c.hh, 2)], ['Renta por persona', nf(c.renta) + ' €'], [(SECTOR === 'peluqueria' ? 'Peluquería infantil' : 'Agencia') + ' más cercana', nf(c.dist) + ' m'], [T.Uni + ' estimados', nf(c.v)]];
   if (c.gi != null) rows.push(['Gi* (puntuación z)', nf(c.gi, 2)]);
   return `<strong>Celda ${c.id}</strong><br><span style="color:#9fb0c0">${esc(SEG[S.seg].t)}</span><table>${rows.map(r => `<tr><th scope="row">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>`;
 }
@@ -108,7 +108,7 @@ const SEC = {
   ubicaciones:{
     prep:() => { cells.forEach(c => { c.site = 0; }); SITES = bestSites(); BR = qbreaks(cells.map(c => c.v)); }, agPlain:true, sites:true,
     style:c => c.site ? {fillColor:'#D6AD55', fillOpacity:.9} : c.dist <= CFG.radio ? {fillColor:'#2b4258'} : {fillColor:PAL.dem[cls(c.v, BR)]},
-    legend:() => { const unc = cells.filter(c => c.dist > CFG.radio).reduce((a, c) => a + c.v, 0), g = SITES.reduce((a, s) => a + s.gain, 0); return `${kpi([[nf(g), `${T.uni} nuevos cubiertos`], [nf(g / unc * 100) + ' %', `de la demanda sin ${T.compSg}`]])}${segPick()}<h3>Número de locales</h3><div class="seg">${[1, 2, 3, 4, 5].map(k => `<button data-k="${k}" aria-pressed="${k === S.k}">${k}</button>`).join('')}</div><h3>Ubicaciones propuestas</h3><table class="rank">${SITES.map(s => `<tr><td style="width:30px">${numIcon(s.n, 22).options.html}</td><td>${esc(zonas[s.z].name)} · celda ${s.id}</td><td class="n">${nf(s.gain)}</td></tr>`).join('')}</table><button class="btn" id="toSim">Probar la n.º 1 en el simulador</button><h3>Leyenda</h3><table><tr><td style="width:30px">${box('#D6AD55')}</td><td>Cubierto por un local propuesto</td></tr><tr><td>${box('#2b4258')}</td><td>Ya cubierto por la competencia</td></tr><tr><td>${box(PAL.dem[3])}</td><td>Demanda sin cubrir (más claro, más ${T.uni})</td></tr></table>${how(`Modelo de máxima cobertura (Church y ReVelle) resuelto con un algoritmo voraz: en cada paso elige la tesela que cubre más ${T.uni} todavía sin un local especializado ${T.cubreTxt}. Es lo que en el sector se llama análisis de espacios en blanco.`)}${DEMO}`; }
+    legend:() => { const unc = cells.filter(c => c.dist > CFG.radio).reduce((a, c) => a + c.v, 0), g = SITES.reduce((a, s) => a + s.gain, 0); return `${kpi([[nf(g), `${T.uni} nuevos cubiertos`], [nf(g / unc * 100) + ' %', `de la demanda sin ${T.compSg}`]])}${segPick()}<h3>Número de locales</h3><div class="seg">${[1, 2, 3, 4, 5].map(k => `<button data-k="${k}" aria-pressed="${k === S.k}">${k}</button>`).join('')}</div><h3>Ubicaciones propuestas</h3><table class="rank">${SITES.map(s => `<tr><td style="width:30px">${numIcon(s.n, 22).options.html}</td><td>${esc(zonaDe(s).name)} · celda ${s.id}</td><td class="n">${nf(s.gain)}</td></tr>`).join('')}</table><button class="btn" id="toSim">Probar la n.º 1 en el simulador</button><h3>Leyenda</h3><table><tr><td style="width:30px">${box('#D6AD55')}</td><td>Cubierto por un local propuesto</td></tr><tr><td>${box('#2b4258')}</td><td>Ya cubierto por la competencia</td></tr><tr><td>${box(PAL.dem[3])}</td><td>Demanda sin cubrir (más claro, más ${T.uni})</td></tr></table>${how(`Modelo de máxima cobertura (Church y ReVelle) resuelto con un algoritmo voraz: en cada paso elige la tesela que cubre más ${T.uni} todavía sin un local especializado ${T.cubreTxt}. Es lo que en el sector se llama análisis de espacios en blanco.`)}${DEMO}`; }
   },
   simulador:{
     agPlain:true,
@@ -151,13 +151,13 @@ function render(){
   sec.agencias ? agLayer.addTo(map) : map.removeLayer(agLayer);
   sec.agPlain ? agPlain.addTo(map) : map.removeLayer(agPlain);
   siteLayer.clearLayers();
-  if (sec.sites){ SITES.forEach(s => L.marker(ll(s.x, s.y), {icon:numIcon(s.n)}).bindPopup(`<strong>Ubicación propuesta ${s.n}</strong><br>${esc(zonas[s.z].name)}<br>${nf(s.gain)} ${T.uni} nuevos ${T.cubreTxt}`).addTo(siteLayer)); siteLayer.addTo(map); }
+  if (sec.sites){ SITES.forEach(s => L.marker(ll(s.x, s.y), {icon:numIcon(s.n)}).bindPopup(`<strong>Ubicación propuesta ${s.n}</strong><br>${esc(zonaDe(s).name)}<br>${nf(s.gain)} ${T.uni} nuevos ${T.cubreTxt}`).addTo(siteLayer)); siteLayer.addTo(map); }
   else map.removeLayer(siteLayer);
   if (newMarker) active === 'simulador' ? newMarker.addTo(map) : map.removeLayer(newMarker);
   ring.clearLayers();
   if (sec.conc && CONC){
     const s = CONC.s; L.circle(ll(s.x, s.y), {radius:CFG.radio, color:'#D6AD55', weight:2, dashArray:'6 6', fill:false, interactive:false}).addTo(ring); ring.addTo(map);
-    $('conc').innerHTML = `<div class="k">Conclusión del estudio<button id="concX" aria-label="Minimizar la conclusión">×</button></div><h2>Abrir en ${esc(zonas[s.z].name)}</h2><p>Es la ubicación con más ${T.uni} sin una ${T.compSg} especializada ${T.cubreTxt}: <b>${nf(s.gain)}</b>. Un local ahí se quedaría con el <b>${nf(CONC.share * 100, 1)} %</b> del mercado (la media por local es del ${nf(100 / (agencias.length + 1), 1)} %). <span class="alt"> Alternativas: ${SITES.slice(1).map(x => `${esc(zonas[x.z].name)} (celda ${x.id})`).join(' y ')}.</span></p><div class="acc"><button class="pri" id="concSim">Probar en el simulador</button><a href="#poblacion">Ver de dónde sale</a></div>`;
+    $('conc').innerHTML = `<div class="k">Conclusión del estudio<button id="concX" aria-label="Minimizar la conclusión">×</button></div><h2>Abrir en ${esc(zonaDe(s).name)}</h2><p>Es la ubicación con más ${T.uni} sin una ${T.compSg}${SECTOR === 'peluqueria' ? ' infantil' : ''} ${T.cubreTxt}: <b>${nf(s.gain)}</b>. Un local ahí se quedaría con el <b>${nf(CONC.share * 100, 1)} %</b> del mercado (la media por local es del ${nf(100 / (agencias.length + 1), 1)} %). <span class="alt"> Alternativas: ${SITES.slice(1).map(x => `${esc(zonaDe(x).name)} (celda ${x.id})`).join(' y ')}.</span></p><div class="acc"><button class="pri" id="concSim">Probar en el simulador</button><a href="#poblacion">Ver de dónde sale</a></div>`;
     if (!CONCMIN){ $('conc').hidden = false; $('concMin').hidden = true; } else { $('conc').hidden = true; $('concMin').hidden = false; }
     $('concX').onclick = () => { CONCMIN = true; $('conc').hidden = true; $('concMin').hidden = false; };
     requestAnimationFrame(() => { if (!$('conc').hidden) map.fitBounds(hexes.getBounds(), {paddingTopLeft:isMob() ? [10, 110] : [70, 20], paddingBottomRight:[20, $('conc').offsetHeight + (isMob() ? 110 : 60)]}); });
@@ -187,12 +187,12 @@ function infoFill(){
   const P = {
     capa:`<p>${HOW[active] || ''}</p>`,
     teselas:`<div class="hexfig">${HEXSVG}<p style="margin:0"><b>450 m de lado</b>, unos 0,53 km²: un barrio que se recorre a pie en 10 minutos.</p></div><p>Todas iguales y con seis vecinas a la misma distancia: comparables entre sí y más fiables para medir vecindad y distancias que las secciones censales.</p>`,
-    fuentes:`<p>${CFG.how.fuentes}</p>`
+    fuentes:`<p>${CFG.how.fuentes}</p>${DATOS ? `<p style="font-size:12.5px;color:var(--muted)">${DATOS.meta.fuentes.map(f => `${f.estado === 'ok' ? '✓' : '✗'} ${esc(f.nombre)}: ${esc(f.detalle)}`).join('<br>')}${DATOS.meta.avisos.length ? '<br>' + DATOS.meta.avisos.map(esc).join('<br>') : ''}</p>` : ''}`
   };
   $('infoP').innerHTML = `<div class="ph"><h4>${esc(t)}</h4><button id="infoX" aria-label="Cerrar la información">×</button></div>
   <div class="itabs" role="tablist">${[['capa', 'Esta capa'], ['teselas', 'Teselas'], ['fuentes', 'Fuentes']].map(([k, l]) => `<button role="tab" data-it="${k}" aria-selected="${ITAB === k}">${l}</button>`).join('')}</div>
   <div class="ipane" role="tabpanel">${P[ITAB]}</div>
-  <div class="ifoot"><small>Datos de demostración en esta versión.</small><a class="full" style="margin:0" href="${CFG.ficha}">${SECTOR === 'agencias' ? 'Memoria completa' : 'Volver a la ficha'}</a></div>`;
+  <div class="ifoot"><small>${DEMO_ON ? 'Datos de demostración en esta versión.' : `Datos reales actualizados el ${FECHA_DATOS}.`}</small><a class="full" style="margin:0" href="${CFG.ficha}">${SECTOR === 'agencias' ? 'Memoria completa' : 'Volver a la ficha'}</a></div>`;
   $('infoX').onclick = () => toggleInfo(false);
   $('infoP').querySelectorAll('[data-it]').forEach(b => b.onclick = () => { ITAB = b.dataset.it; infoFill(); });
 }
