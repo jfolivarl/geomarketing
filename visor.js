@@ -95,6 +95,7 @@ const HOW = {}; const how = t => { HOW[active] = t; return ''; };
 const DEMO = '';
 const PRODON = typeof PROD !== 'undefined' && !!PROD;
 const PI = () => PROD.LIST.findIndex(p => p.k === S.prod);
+const eur = v => v >= 1e6 ? nf(v / 1e6, 1) + ' M€' : nf(Math.round(v / 1000)) + ' mil €';
 if (PRODON) S.prod = 'mezcla';
 const rankTable = (rk, n) => `<table class="rank"><tr><td><b>#</b></td><td><b>Zona</b></td><td class="n"><b>${T.Uni}</b></td><td class="n"><b>Índice</b></td></tr>${rk.slice(0, n).map((z, i) => `<tr><td>${i + 1}</td><td>${esc(z.name)}</td><td class="n">${nf(z.v)}</td><td class="n">${nf(z.idx)}</td></tr>`).join('')}</table>`;
 const totV = () => cells.reduce((a, c) => a + c.v, 0);
@@ -103,14 +104,14 @@ let BR = [], RK = [], SITES = [], HUFF = null, CONC = null;
 const SEC = {
   conclusion:{
     prep:() => {
-      const k = S.k, seg = S.seg; S.k = 3; S.seg = 'todos'; cells.forEach(c => { c.v = viaj(c); c.site = 0; });
+      const k = S.k, seg = S.seg; S.k = 3; S.seg = 'todos'; cells.forEach(c => { c.v = PRODON ? PROD.fact(c) : viaj(c); c.site = 0; });
       SITES = bestSites(); S.k = k;
       const base = STORES(), after = huff([...base, {...SITES[0], A:1}]);
       CONC = {cap:after[after.length - 1], share:after[after.length - 1] / totV(), s:SITES[0]};
       S.seg = seg;
     }, sites:true, conc:true,
     style:c => ({fillColor:c.site === 1 ? '#D6AD55' : c.site ? '#7a6635' : '#223c59', ...(c.site === 1 ? {color:'#F3DCA0', weight:1.6, opacity:1} : {})}),
-    legend:() => `<h3>Dónde abrir</h3><table><tr><td style="width:30px">${box('#D6AD55')}</td><td>Área ${T.cubreTxt} de la ubicación recomendada</td></tr><tr><td>${box('#7a6635')}</td><td>Áreas de las alternativas 2 y 3</td></tr></table>${how(`Responde a la pregunta principal del estudio. La ubicación 1 es la tesela que, con una ${T.compSg} nueva, llegaría a más ${T.uni} que hoy no tienen ninguna ${T.cubreTxt}: se elige con un modelo de máxima cobertura. Después, el modelo de Huff estima qué parte del mercado se quedaría frente a la competencia que ya existe. Las ubicaciones 2 y 3 son las siguientes mejores, sin pisar el área de la primera.`)}`
+    legend:() => `<h3>Dónde abrir</h3><table><tr><td style="width:30px">${box('#D6AD55')}</td><td>Área ${T.cubreTxt} de la ubicación recomendada</td></tr><tr><td>${box('#7a6635')}</td><td>Áreas de las alternativas 2 y 3</td></tr></table>${how(`Responde a la pregunta principal del estudio. La ubicación 1 es la tesela que, con una ${T.compSg} nueva, llegaría a más ${PRODON ? 'facturación potencial' : T.uni} que hoy no tiene ninguna ${T.cubreTxt}: se elige con un modelo de máxima cobertura.${PRODON ? ' La facturación potencial suma todos los productos (gran viaje, cruceros, Disney, étnico, escapadas y billetes): viajeros de cada producto por su gasto medio, sin la parte que se compra por internet. Así pesan igual un barrio con muchos viajeros y uno con menos pero con más poder adquisitivo.' : ''} Después, el modelo de Huff estima qué parte del mercado se quedaría frente a la competencia que ya existe. Las ubicaciones 2 y 3 son las siguientes mejores, sin pisar el área de la primera.`)}`
   },
   poblacion:{
     prep:() => { BR = qbreaks(cells.map(IND[S.ind].v)); },
@@ -211,14 +212,14 @@ function render(){
   sec.agencias ? agLayer.addTo(map) : map.removeLayer(agLayer);
   sec.agPlain ? agPlain.addTo(map) : map.removeLayer(agPlain);
   siteLayer.clearLayers();
-  if (sec.sites){ SITES.forEach(s => L.marker(ll(s.x, s.y), {icon:numIcon(s.n), pane:'sitios'}).bindPopup(`<strong>Ubicación propuesta ${s.n}</strong><br>${esc(zonaDe(s).name)}<br>${s.txt || `${nf(s.gain)} ${T.uni} nuevos ${T.cubreTxt}`}`).addTo(siteLayer)); siteLayer.addTo(map); }
+  if (sec.sites){ SITES.forEach(s => L.marker(ll(s.x, s.y), {icon:numIcon(s.n), pane:'sitios'}).bindPopup(`<strong>Ubicación propuesta ${s.n}</strong><br>${esc(zonaDe(s).name)}<br>${s.txt || (active === 'conclusion' && PRODON ? `${eur(s.gain)} al año de facturación potencial ${T.cubreTxt}` : `${nf(s.gain)} ${T.uni} nuevos ${T.cubreTxt}`)}`).addTo(siteLayer)); siteLayer.addTo(map); }
   else map.removeLayer(siteLayer);
   apartaNombres(!!sec.sites);
   if (newMarker) active === 'simulador' ? newMarker.addTo(map) : map.removeLayer(newMarker);
   ring.clearLayers();
   if (sec.conc && CONC){
     const s = CONC.s; L.circle(ll(s.x, s.y), {radius:CFG.radio, color:'#D6AD55', weight:2, dashArray:'6 6', fill:false, interactive:false}).addTo(ring); ring.addTo(map);
-    $('conc').innerHTML = `<div class="k">Conclusión del estudio<button id="concX" aria-label="Minimizar la conclusión">×</button></div><h2>Abrir en ${esc(zonaDe(s).name)}</h2><p>Es la ubicación con más ${T.uni} sin una ${T.compSg}${SECTOR === 'peluqueria' ? ' infantil' : ''} ${T.cubreTxt}: <b>${nf(s.gain)}</b>. Un local ahí se quedaría con el <b>${nf(CONC.share * 100, 1)} %</b> del mercado (la media por local es del ${nf(100 / (agencias.length + 1), 1)} %). <span class="alt"> Alternativas: ${SITES.slice(1).map(x => `${esc(zonaDe(x).name)} (celda ${x.id})`).join(' y ')}.</span>${PRODON ? (() => { const c = cells.find(x => x.id === s.id); if (!c) return ''; const top = PROD.LIST.map((p, i) => [p, c.idx[i]]).sort((a, b) => b[1] - a[1]).slice(0, 2); return ` Qué vender allí: <b>${top.map(([p, v]) => `${esc(p.tl)} (índice ${nf(v)})`).join(' y ')}</b>.`; })() : ''}</p><div class="acc"><button class="pri" id="concSim">Probar en el simulador</button><a href="#poblacion">Ver de dónde sale</a></div>`;
+    $('conc').innerHTML = `<div class="k">Conclusión del estudio<button id="concX" aria-label="Minimizar la conclusión">×</button></div><h2>Abrir en ${esc(zonaDe(s).name)}</h2><p>${PRODON ? `Es la ubicación con más facturación potencial sin una agencia ${T.cubreTxt}: <b>${eur(s.gain)} al año</b>, sumando todo tipo de viajes.` : `Es la ubicación con más ${T.uni} sin una ${T.compSg}${SECTOR === 'peluqueria' ? ' infantil' : ''} ${T.cubreTxt}: <b>${nf(s.gain)}</b>.`} Un local ahí se quedaría con el <b>${nf(CONC.share * 100, 1)} %</b> del mercado (la media por local es del ${nf(100 / (agencias.length + 1), 1)} %). <span class="alt"> Alternativas: ${SITES.slice(1).map(x => `${esc(zonaDe(x).name)} (celda ${x.id})`).join(' y ')}.</span>${PRODON ? (() => { const c = cells.find(x => x.id === s.id); if (!c) return ''; const top = PROD.LIST.map((p, i) => [p, c.idx[i]]).sort((a, b) => b[1] - a[1]).slice(0, 2); return ` Qué vender allí: <b>${top.map(([p, v]) => `${esc(p.tl)} (índice ${nf(v)})`).join(' y ')}</b>.`; })() : ''}</p><div class="acc"><button class="pri" id="concSim">Probar en el simulador</button><a href="#poblacion">Ver de dónde sale</a></div>`;
     if (!CONCMIN){ $('conc').hidden = false; $('concMin').hidden = true; } else { $('conc').hidden = true; $('concMin').hidden = false; }
     $('concX').onclick = () => { CONCMIN = true; $('conc').hidden = true; $('concMin').hidden = false; };
     if (!CONCFIT){ CONCFIT = true; requestAnimationFrame(() => map.fitBounds(L.latLngBounds(ll(s.x - 1500, s.y - 1500), ll(s.x + 1500, s.y + 1500)), {paddingTopLeft:isMob() ? [10, 60] : [70, 20], paddingBottomRight:[10, ($('conc').hidden ? 0 : $('conc').offsetHeight) + (isMob() ? 110 : 60)]})); }
@@ -279,7 +280,7 @@ let BASE = OSC, BASEON = true, BASE_USER = false, ZON_USER = false;
 BASES[BASE].addTo(map);
 const zNames = L.layerGroup(zonas.map(z => { const m = L.marker(ll(z.cx, z.cy), {interactive:false, keyboard:false, icon:L.divIcon({className:'', iconSize:[0, 0]})}).bindTooltip(esc(z.name), {permanent:true, direction:'center', className:'lbl'}); m.z = z; return m; }));
 /* Nombre de zona apartado si cae encima de una ubicación propuesta */
-const apartaNombres = on => zNames.eachLayer(m => { const t = m.getTooltip(), near = on && SITES.some(s => Math.hypot(s.x - m.z.cx, s.y - m.z.cy) < 700); t.options.offset = near ? [0, 30] : [0, 0]; if (m.isTooltipOpen()) t.update(); });
+const apartaNombres = on => zNames.eachLayer(m => { const t = m.getTooltip(), near = on && SITES.find(s => Math.hypot(s.x - m.z.cx, s.y - m.z.cy) < 700); t.options.offset = near ? [0, m.z.cy >= near.y ? -30 : 30] : [0, 0]; if (m.isTooltipOpen()) t.update(); });  /* se aparta hacia el lado contrario a la ubicación */
 const ZONAS = L.layerGroup([L.polyline(ZLIM_L, {color:'#fff', weight:1.4, opacity:.8, interactive:false}), zNames]);
 const CAPAS = L.control.layers(BASES, {'Zonas (límites y nombres)':ZONAS, 'Rejilla de análisis':hexes, 'Río Ebro':RIVER, [T.Comp]:agPlain}, {collapsed:true, position:'topright'}).addTo(map);
 /* Solo cuenta como elección del usuario lo que se toca en el selector de capas */
