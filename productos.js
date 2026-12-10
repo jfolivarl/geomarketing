@@ -12,12 +12,12 @@ const PROD = (() => {
   if (SECTOR !== 'agencias') return null;
 
   const LIST = [
-    {k:'gran', tl:'gran viaje', t:'Gran viaje', d:'Larga distancia, circuitos y viajes a medida', base:.16, w:{renta:.75, p2:.3, ext:-.25}, tau:22, on:.20, col:'#D6AD55'},
-    {k:'crucero', tl:'cruceros', t:'Cruceros', d:'Cruceros y circuitos organizados', base:.10, w:{renta:.4, p65:.55, p2:.2, p1:-.35}, tau:22, on:.25, col:'#5b9cc4'},
-    {k:'disney', tl:'Disney y parques', t:'Disney y parques', d:'Parques temáticos y paquetes familiares', base:.07, w:{k012:.85, renta:.3, hh:.2}, tau:15, on:.30, col:'#F28B82'},
-    {k:'etnico', tl:'viaje étnico', t:'Viaje étnico', d:'Visitar a la familia en el país de origen', base:.10, w:{ext:1.1, renta:-.2}, tau:15, on:.35, col:'#7fd18b'},
-    {k:'vuelo', tl:'solo vuelo y billetes', t:'Solo vuelo y billetes', d:'Billetes de avión, tren y autobús', base:.32, w:{p1:.5, ext:.4, renta:.1}, tau:6, on:.55, col:'#a99af2'},
-    {k:'escapada', tl:'solo alojamiento y escapadas', t:'Solo alojamiento y escapadas', d:'Hotel, puentes y fines de semana', base:.25, w:{p2:.3, renta:.25, p1:.2, k012:.1}, tau:8, on:.45, col:'#3CC0CA'}
+    {k:'gran', tl:'gran viaje', t:'Gran viaje', d:'Japón, Islandia, Egipto, circuitos a medida: de 8.000 a 20.000 € por viaje', base:.16, umbral:60000, w:{p2:.3, p65:.15, ext:-.25}, tau:10, on:.20, col:'#D6AD55'},
+    {k:'crucero', tl:'cruceros', t:'Cruceros', d:'Cruceros y circuitos organizados: de 2.000 a 5.000 € por persona', base:.10, umbral:40000, w:{p65:.55, p2:.2, p1:-.35}, tau:10, on:.25, col:'#5b9cc4'},
+    {k:'disney', tl:'Disney y parques', t:'Disney y parques', d:'Parques temáticos y paquetes familiares: de 3.000 a 6.000 € por familia', base:.07, umbral:40000, w:{k012:.85, hh:.2}, tau:8, on:.30, col:'#F28B82'},
+    {k:'etnico', tl:'viaje étnico', t:'Viaje étnico', d:'Visitar a la familia en el país de origen', base:.10, w:{ext:1.1, renta:-.2}, tau:8, on:.35, col:'#7fd18b'},
+    {k:'vuelo', tl:'solo vuelo y billetes', t:'Solo vuelo y billetes', d:'Billetes de avión, tren y autobús', base:.32, w:{p1:.5, ext:.4, renta:.1}, tau:4, on:.55, col:'#a99af2'},
+    {k:'escapada', tl:'solo alojamiento y escapadas', t:'Solo alojamiento y escapadas', d:'Hotel, puentes y fines de semana', base:.25, umbral:25000, w:{p2:.3, p1:.2, k012:.1}, tau:5, on:.45, col:'#3CC0CA'}
   ];
 
   /* Población extranjera: dato real si viene; en la demostración, un patrón sintético */
@@ -35,10 +35,19 @@ const PROD = (() => {
   const ST = Object.fromEntries(V.map(v => { const m = cells.reduce((s, c, i) => s + c[v] * PW[i], 0) / PT; return [v, {m, s:Math.sqrt(cells.reduce((s, c, i) => s + PW[i] * (c[v] - m) ** 2, 0) / PT) || 1}]; }));
   const z = (c, v) => Math.max(-2.5, Math.min(2.5, (c[v] - ST[v].m) / ST[v].s));
 
+  /* Poder adquisitivo: un producto caro no sube poco a poco con la renta; o el hogar se lo puede permitir o no.
+     Renta neta del hogar = renta por persona × personas por hogar; dentro de cada tesela se supone una distribución
+     log-normal (σ = 0,55) y se calcula la parte de hogares por encima del umbral de cada producto. */
+  const erf = x => { const t = 1 / (1 + .3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
+  const SIG = .55, hogar = c => c.renta * c.hh;
+  const puede = (c, U) => { if (!U) return 1; const med = hogar(c) * Math.exp(-SIG * SIG / 2); return .5 * (1 - erf(Math.log(U / med) / (SIG * Math.SQRT2))); };
+  const PUEDE_CITY = LIST.map(p => cells.reduce((a, c) => a + puede(c, p.umbral) * c.pop, 0) / cells.reduce((a, c) => a + c.pop, 0));
+
   /* Mezcla de producto por tesela y viajeros por producto */
   const viajT = c => c.pop * SEG.todos.f(c) * CFG.renta(c);
   cells.forEach(c => {
-    const sc = LIST.map(p => p.base * Math.exp(.75 * Object.entries(p.w).reduce((a, [v, w]) => a + w * z(c, v), 0)));
+    c.puede = LIST.map(p => puede(c, p.umbral));
+    const sc = LIST.map((p, i) => p.base * (c.puede[i] / PUEDE_CITY[i]) * Math.exp(.75 * Object.entries(p.w).reduce((a, [v, w]) => a + w * z(c, v), 0)));
     const tot = sc.reduce((a, b) => a + b, 0), vt = viajT(c);
     c.mix = sc.map(s => s / tot);
     c.dp = c.mix.map(m => m * vt);
@@ -70,16 +79,16 @@ const PROD = (() => {
   /* Parte que hoy no compra en ninguna agencia física: internet (supuesto) + quien la tiene demasiado lejos */
   const ONLINE = LIST.map((p, pi) => p.on + (1 - p.on) * cells.reduce((a, c, ci) => a + c.dp[pi] * O[pi] / (S_[pi][ci] + O[pi]), 0) / CITY[pi]);
 
-  /* Mejores ubicaciones por producto: 3 teselas separadas al menos 1,5 km */
+  /* Mejores ubicaciones por producto: 3 teselas separadas al menos 1,5 km y donde vive su cliente (afinidad ≥ 100) */
   const BEST = {};
   function mejores(pi){
     if (BEST[pi]) return BEST[pi];
-    const g = cells.filter(c => c.pop >= 300).map(c => ({c, v:capta(pi, c)})).sort((a, b) => b.v - a.v), out = [];
+    const g = cells.filter(c => c.pop >= 300 && c.idx[pi] >= 100).map(c => ({c, v:capta(pi, c)})).sort((a, b) => b.v - a.v), out = [];
     for (const o of g){ if (out.every(s => Math.hypot(s.c.x - o.c.x, s.c.y - o.c.y) > 1500)) out.push(o); if (out.length === 3) break; }
     return BEST[pi] = out.map((o, i) => ({...o.c, n:i + 1, cap:o.v, share:o.v / CITY[pi]}));
   }
   /* Radio aproximado al que llega cada producto (tiempo = 1,5·τ) */
   const alcance = p => Math.round(Math.max(p.tau * 1.5 * 80 / 1.3, Math.max(0, (p.tau * 1.5 - 350 / 80 - 6 - 250 / 80) * 250 / 1.2)) / 100) * 100;
 
-  return {LIST, CITY, CITYMIX, ONLINE, HAS_EXT, HAS_PT, mejores, alcance, capta};
+  return {LIST, CITY, CITYMIX, ONLINE, HAS_EXT, HAS_PT, PUEDE_CITY, mejores, alcance, capta, hogar};
 })();
