@@ -24,7 +24,6 @@ Estudios de localización y mercado con datos abiertos y análisis espacial. Cad
 - **Zonas para campañas**: ranking copiable por zona (equivalente a código postal).
 - **Geocodificador** de direcciones con CartoCiudad (IGN).
 - **Mapas base**: azul oscuro, relieve oscuro, callejero de OpenStreetMap, mapa del IGN y satélite (ortofoto PNOA). La conclusión se abre sobre la ortofoto, a unos 3 km, con los límites y nombres de zona.
-- **Núcleo urbano de Zaragoza**: contorno de las teselas con 400 habitantes o más unidas al centro (95 % de la población).
 
 ## Teselas hexagonales
 
