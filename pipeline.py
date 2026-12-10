@@ -1,0 +1,638 @@
+#!/usr/bin/env python3
+"""
+Flujo de datos reales del estudio de geomarketing (Zaragoza).
+
+Descarga las fuentes oficiales, las reúne en teselas hexagonales de 450 m y
+escribe «datos.js», que el visor y la memoria leen en lugar de la rejilla de
+demostración. Lo ejecuta GitHub Actions una vez al mes (o a mano).
+
+Fuentes
+  · Ayuntamiento de Zaragoza (IDEZar / Espacio de Datos)
+      - Secciones censales con indicadores del padrón (WFS cusec_sociobasic)
+      - Población residente por manzana (reparto dasimétrico)
+      - Renta por sección censal (Atlas de Distribución de Renta del INE)
+      - Juntas municipales (nombres de zona)
+  · Gobierno de Aragón (Aragón Open Data): agencias de viaje registradas
+  · IGN · CartoCiudad: geocodificación de direcciones
+  · OpenStreetMap (Overpass): agencias, peluquerías, dentistas, río Ebro y calles
+
+Solo usa requests, numpy y networkx. Si una fuente falla, sigue con las demás
+y lo anota en datos.js; si falla lo esencial (población), conserva los datos
+anteriores y termina sin romper la web.
+
+Autor: Juan Felipe Olivar Londoño
+"""
+import csv, io, json, math, re, sys, time, datetime as dt
+from pathlib import Path
+
+import numpy as np
+import requests
+
+SALIDA = Path(__file__).with_name('datos.js')
+UA = {'User-Agent': 'geomarketing-jfolivarl/1.0 (+https://jfolivarl.github.io/geomarketing/)'}
+LON0, LAT0, KX, KY = -0.885, 41.648, 83300.0, 111000.0   # mismo origen que modelo.js
+R = 450.0                                                # lado de la tesela (m)
+AVISOS, FUENTES = [], []
+
+IDEZAR = 'https://idezar-sig.zaragoza.es/servicios/geoserver'
+URL = {
+    'secciones': IDEZAR + '/ctsvg/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&typeName=ctsvg:cusec_sociobasic&outputFormat=application%2Fjson',
+    'secciones_ogc': IDEZAR + '/ogc/features/v1/collections/cusec_sociobasic/items?f=json&limit=10000',
+    'manzanas': 'https://www.zaragoza.es/contenidos/datosabiertos/SOCIO24/ETRS89/MZN_SUPMEDIAVIV_24_anominazado.geojson',
+    'juntas': 'https://www.zaragoza.es/contenidos/datosabiertos/SOCIO24/ETRS89/DSTMUN_SUPMEDIAVIV_24_anominazado.geojson',
+    'renta': ['https://www.zaragoza.es/contenidos/datosabiertos/SOCIO24/ETRS89/CUSEC_RENTA22_PERSONAHOGAR_24.geojson',
+              'https://www.zaragoza.es/contenidos/datosabiertos/SOCIO24/ETRS89/DSTMUN_RENTA22_PERSONAHOGAR_24.geojson'],
+    'ckan': 'https://opendata.aragon.es/ckan/api/3/action/package_search',
+    'cartociudad': 'https://www.cartociudad.es/geocoder/api/geocoder/find',
+    'overpass': ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'],
+}
+
+
+# ----------------------------------------------------------------- utilidades
+def log(*a):
+    print('·', *a, flush=True)
+
+
+def aviso(txt):
+    AVISOS.append(txt)
+    print('! ' + txt, flush=True)
+
+
+def fuente(nombre, estado, detalle=''):
+    FUENTES.append({'nombre': nombre, 'estado': estado, 'detalle': detalle})
+
+
+def get(url, **kw):
+    for intento in range(3):
+        try:
+            r = requests.get(url, headers=UA, timeout=kw.pop('timeout', 120), **kw)
+            r.raise_for_status()
+            return r
+        except Exception as e:  # reintento con espera creciente
+            if intento == 2:
+                raise
+            log(f'reintento {intento + 1} ({e.__class__.__name__}) {url[:80]}')
+            time.sleep(4 * (intento + 1))
+
+
+def overpass(query):
+    ultimo = None
+    for ep in URL['overpass']:
+        try:
+            r = requests.post(ep, data={'data': query}, headers=UA, timeout=400)
+            r.raise_for_status()
+            return r.json()
+        except Exception as e:
+            ultimo = e
+            log(f'Overpass {ep} falló: {e.__class__.__name__}')
+    raise ultimo
+
+
+def utm30_a_lonlat(E, N):
+    """ETRS89 / UTM huso 30N (EPSG:25830) → longitud y latitud (GRS80)."""
+    a, f, k0 = 6378137.0, 1 / 298.257222101, 0.9996
+    e2 = f * (2 - f); ep2 = e2 / (1 - e2)
+    x = np.asarray(E, float) - 500000.0; y = np.asarray(N, float)
+    M = y / k0
+    mu = M / (a * (1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256))
+    e1 = (1 - math.sqrt(1 - e2)) / (1 + math.sqrt(1 - e2))
+    p1 = (mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * np.sin(2 * mu) + (21 * e1 ** 2 / 16 - 55 * e1 ** 4 / 32) * np.sin(4 * mu)
+          + (151 * e1 ** 3 / 96) * np.sin(6 * mu) + (1097 * e1 ** 4 / 512) * np.sin(8 * mu))
+    C1 = ep2 * np.cos(p1) ** 2; T1 = np.tan(p1) ** 2
+    N1 = a / np.sqrt(1 - e2 * np.sin(p1) ** 2); R1 = a * (1 - e2) / (1 - e2 * np.sin(p1) ** 2) ** 1.5
+    D = x / (N1 * k0)
+    lat = p1 - (N1 * np.tan(p1) / R1) * (D ** 2 / 2 - (5 + 3 * T1 + 10 * C1 - 4 * C1 ** 2 - 9 * ep2) * D ** 4 / 24
+                                         + (61 + 90 * T1 + 298 * C1 + 45 * T1 ** 2 - 252 * ep2 - 3 * C1 ** 2) * D ** 6 / 720)
+    lon = (D - (1 + 2 * T1 + C1) * D ** 3 / 6 + (5 - 2 * C1 + 28 * T1 - 3 * C1 ** 2 + 8 * ep2 + 24 * T1 ** 2) * D ** 5 / 120) / np.cos(p1)
+    return np.degrees(lon) - 3.0, np.degrees(lat)
+
+
+def a_local(lon, lat):
+    return (np.asarray(lon) - LON0) * KX, (np.asarray(lat) - LAT0) * KY
+
+
+def anillos_locales(geom):
+    """Geometría GeoJSON (Polygon o MultiPolygon, en grados o en UTM) → lista de polígonos, cada uno lista de anillos (n×2, metros locales)."""
+    if not geom:
+        return []
+    polis = [geom['coordinates']] if geom['type'] == 'Polygon' else geom['coordinates'] if geom['type'] == 'MultiPolygon' else []
+    out = []
+    for poli in polis:
+        anillos = []
+        for ring in poli:
+            a = np.asarray(ring, float)[:, :2]
+            if abs(a[0, 0]) > 1000:  # coordenadas en metros UTM
+                lon, lat = utm30_a_lonlat(a[:, 0], a[:, 1])
+            else:
+                lon, lat = a[:, 0], a[:, 1]
+            x, y = a_local(lon, lat)
+            anillos.append(np.column_stack([x, y]))
+        if anillos:
+            out.append(anillos)
+    return out
+
+
+def area_centroide(ring):
+    x, y = ring[:, 0], ring[:, 1]
+    x1, y1 = np.roll(x, -1), np.roll(y, -1)
+    c = x * y1 - x1 * y
+    A = c.sum() / 2
+    if abs(A) < 1e-9:
+        return 0.0, float(x.mean()), float(y.mean())
+    return abs(A), float(((x + x1) * c).sum() / (6 * A)), float(((y + y1) * c).sum() / (6 * A))
+
+
+def centroide(polis):
+    mejor = max(((area_centroide(p[0]), p) for p in polis), key=lambda t: t[0][0], default=None)
+    return (mejor[0][1], mejor[0][2]) if mejor else (None, None)
+
+
+def dentro(px, py, polis):
+    """Puntos (vectores) dentro de un polígono con huecos (par-impar)."""
+    px = np.asarray(px, float); py = np.asarray(py, float); res = np.zeros(px.shape, bool)
+    for anillos in polis:
+        ins = np.zeros(px.shape, bool)
+        for ring in anillos:
+            x, y = ring[:, 0], ring[:, 1]; x1, y1 = np.roll(x, -1), np.roll(y, -1)
+            for i in range(len(x)):
+                cruza = ((y[i] > py) != (y1[i] > py)) & (px < (x1[i] - x[i]) * (py - y[i]) / ((y1[i] - y[i]) or 1e-12) + x[i])
+                ins ^= cruza
+        res |= ins
+    return res
+
+
+class IndicePoligonos:
+    """Localiza en qué polígono cae cada punto, con filtro previo por caja."""
+    def __init__(self, polis_lista):
+        self.p = polis_lista
+        self.bb = np.array([[min(r[:, 0].min() for a in p for r in a), min(r[:, 1].min() for a in p for r in a),
+                             max(r[:, 0].max() for a in p for r in a), max(r[:, 1].max() for a in p for r in a)] if p else [0, 0, -1, -1]
+                            for p in polis_lista])
+
+    def buscar(self, px, py):
+        px = np.asarray(px, float); py = np.asarray(py, float); res = np.full(px.shape, -1)
+        for j, p in enumerate(self.p):
+            b = self.bb[j]
+            m = (res < 0) & (px >= b[0]) & (px <= b[2]) & (py >= b[1]) & (py <= b[3])
+            if m.any():
+                idx = np.where(m)[0]
+                ok = dentro(px[idx], py[idx], p)
+                res[idx[ok]] = j
+        return res
+
+
+def num(v, defecto=None):
+    try:
+        if v is None or v == '':
+            return defecto
+        return float(str(v).replace(',', '.'))
+    except Exception:
+        return defecto
+
+
+def campo(props, *patrones):
+    """Primer campo cuyo nombre (sin mayúsculas) encaja con un patrón; devuelve (nombre, valor)."""
+    low = {k.lower(): k for k in props}
+    for pat in patrones:
+        for kl, k in low.items():
+            if re.fullmatch(pat, kl):
+                return k, props[k]
+    return None, None
+
+
+# ------------------------------------------------------------------- fuentes
+def secciones():
+    try:
+        gj = get(URL['secciones'], timeout=300).json()
+    except Exception as e:
+        log('WFS de secciones falló, pruebo OGC API:', e.__class__.__name__)
+        gj = get(URL['secciones_ogc'], timeout=300).json()
+    feats = gj.get('features', [])
+    # Si hay varios años, el más reciente
+    años = sorted({str(f['properties'].get('year', '')) for f in feats if f['properties'].get('year')})
+    if años:
+        feats = [f for f in feats if str(f['properties'].get('year', '')) == años[-1]]
+    out = []
+    for f in feats:
+        p = f['properties']
+        _, cusec = campo(p, 'cusec')
+        k, pop = campo(p, r'ps\d\d')
+        if not cusec or pop is None:
+            continue
+        polis = anillos_locales(f.get('geometry'))
+        if not polis:
+            continue
+        g = lambda *pats: num(campo(p, *pats)[1], 0) or 0
+        pop = num(pop, 0)
+        out.append({
+            'cusec': str(cusec).strip(), 'polis': polis, 'pop': pop,
+            'hg': g('hg'), 'ps_hg': g('ps_hg'), 'mn16': g('psmn16'), 'p65': g('ps65yms'),
+            'p15a39': g('ps15a39'), 'mn5': g('psmn5'), 'p5a9': g('ps5a9'),
+        })
+    if not out:
+        raise RuntimeError('el servicio de secciones no devolvió datos válidos')
+    fuente('Secciones censales e indicadores del padrón', 'ok', f'Ayuntamiento de Zaragoza · {len(out)} secciones · año {años[-1] if años else "s/d"}')
+    log(f'{len(out)} secciones censales')
+    return out
+
+
+def renta():
+    for url in URL['renta']:
+        try:
+            gj = get(url, timeout=300).json()
+        except Exception as e:
+            log('renta no disponible en', url[-50:], e.__class__.__name__)
+            continue
+        res, año = {}, None
+        for f in gj.get('features', []):
+            p = f['properties']
+            _, cusec = campo(p, 'cusec')
+            k, v = campo(p, r'rnm20\d\d_ps')
+            kh, vh = campo(p, r'rnm20\d\d_hg')
+            if cusec and v is not None:
+                res[str(cusec).strip()] = {'ps': num(v), 'hg': num(vh)}
+                año = '20' + re.findall(r'\d\d', k)[-1] if k else año
+        if len(res) > 10:
+            fuente('Renta por sección censal (Atlas de Distribución de Renta, INE)', 'ok', f'año {año} · {len(res)} secciones')
+            return res
+    aviso('No se pudo leer la renta por sección: se usa la media de la ciudad.')
+    fuente('Renta por sección censal', 'error', 'se usa la media de la ciudad')
+    return {}
+
+
+def manzanas():
+    try:
+        gj = get(URL['manzanas'], timeout=400).json()
+    except Exception as e:
+        aviso('Sin población por manzana: el reparto entre teselas se hace por superficie.')
+        fuente('Población por manzana', 'error', str(e.__class__.__name__))
+        return []
+    out = []
+    for f in gj.get('features', []):
+        k, v = campo(f['properties'], r'ps\d\d_noec')
+        polis = anillos_locales(f.get('geometry'))
+        if not polis:
+            continue
+        cx, cy = centroide(polis)
+        if cx is not None:
+            out.append((cx, cy, num(v, None)))
+    fuente('Población por manzana (reparto dasimétrico)', 'ok', f'{len(out)} manzanas')
+    log(f'{len(out)} manzanas')
+    return out
+
+
+def juntas():
+    try:
+        gj = get(URL['juntas'], timeout=300).json()
+    except Exception as e:
+        aviso('Sin juntas municipales: las zonas se nombran por distrito censal.')
+        return []
+    out = []
+    for f in gj.get('features', []):
+        _, nom = campo(f['properties'], 'nombre')
+        polis = anillos_locales(f.get('geometry'))
+        if nom and polis:
+            out.append((str(nom).strip().title().replace(' De ', ' de ').replace(' Del ', ' del ').replace(' La ', ' la '), polis))
+    fuente('Juntas municipales', 'ok', f'{len(out)} juntas')
+    return out
+
+
+# ------------------------------------------------------------- competencia
+def osm(bbox):
+    s, w, n, e = bbox
+    q = f"""[out:json][timeout:300];
+(
+  nwr["shop"="travel_agency"]({s},{w},{n},{e});
+  nwr["shop"="hairdresser"]({s},{w},{n},{e});
+  nwr["amenity"="dentist"]({s},{w},{n},{e});
+  nwr["healthcare"="dentist"]({s},{w},{n},{e});
+);
+out center tags;"""
+    try:
+        js = overpass(q)
+    except Exception as e:
+        aviso('OpenStreetMap no respondió: sin negocios de OSM este mes.')
+        fuente('Negocios (OpenStreetMap)', 'error', e.__class__.__name__)
+        return {'agencias': [], 'peluqueria': [], 'dentista': []}
+    res = {'agencias': [], 'peluqueria': [], 'dentista': []}
+    for el in js.get('elements', []):
+        t = el.get('tags', {})
+        lat = el.get('lat') or el.get('center', {}).get('lat'); lon = el.get('lon') or el.get('center', {}).get('lon')
+        if lat is None:
+            continue
+        x, y = a_local(lon, lat); nombre = t.get('name') or t.get('brand') or ''
+        if t.get('shop') == 'travel_agency':
+            res['agencias'].append({'x': float(x), 'y': float(y), 'name': nombre or 'Agencia de viajes', 'tipo': 'agencia', 'src': 'osm'})
+        elif t.get('shop') == 'hairdresser':
+            inf = re.search(r'infantil|niñ|nin[oa]s|kids|baby|beb[eé]|peque|junior|child', nombre + ' ' + t.get('hairdresser', ''), re.I) or t.get('hairdresser') == 'children'
+            res['peluqueria'].append({'x': float(x), 'y': float(y), 'name': nombre or 'Peluquería', 'tipo': 'infantil' if inf else 'general', 'src': 'osm'})
+        else:
+            res['dentista'].append({'x': float(x), 'y': float(y), 'name': nombre or 'Clínica dental', 'tipo': 'dentista', 'src': 'osm'})
+    fuente('Negocios (OpenStreetMap)', 'ok', ', '.join(f'{k}: {len(v)}' for k, v in res.items()))
+    return res
+
+
+def geocodifica(direccion):
+    try:
+        r = get(URL['cartociudad'], params={'q': direccion}, timeout=30)
+        j = r.json()
+        if j and j.get('lat') is not None:
+            return float(j['lng']), float(j['lat']), j.get('postalCode')
+    except Exception:
+        pass
+    return None
+
+
+def agencias_aragon():
+    """Registro oficial de agencias (Aragón Open Data), filtrado a Zaragoza y geocodificado con CartoCiudad."""
+    try:
+        js = get(URL['ckan'], params={'q': 'agencias de viaje', 'rows': 20}).json()
+        paquetes = [p for p in js['result']['results'] if 'agencia' in p.get('title', '').lower() and 'viaje' in p.get('title', '').lower()]
+        recurso = next(r['url'] for p in paquetes for r in p.get('resources', []) if 'csv' in (r.get('format', '') + r.get('url', '')).lower())
+        texto = get(recurso, timeout=120).content.decode('utf-8-sig', errors='replace')
+    except Exception as e:
+        aviso('No se pudo leer el registro de agencias de Aragón: solo se usan las de OpenStreetMap.')
+        fuente('Agencias de viaje registradas (Aragón Open Data)', 'error', e.__class__.__name__)
+        return []
+    sep = ';' if texto.count(';') > texto.count(',') else ','
+    filas = list(csv.DictReader(io.StringIO(texto), delimiter=sep))
+    if not filas:
+        return []
+    cols = list(filas[0].keys())
+    col = lambda *pats: next((c for c in cols for p in pats if re.search(p, c, re.I)), None)
+    c_nom, c_dir = col('nombre', 'denomin', 'razon'), col('direcc', 'domicil', 'calle')
+    c_mun, c_cp = col('municip', 'localidad', 'poblaci'), col('postal', r'\bcp\b')
+    out = []
+    for f in filas:
+        mun = (f.get(c_mun) or '') if c_mun else ' '.join(f.values())
+        if 'zaragoza' not in mun.lower() or not c_dir or not f.get(c_dir):
+            continue
+        q = f"{f[c_dir]}, {f.get(c_cp) or ''} Zaragoza"
+        g = geocodifica(q)
+        time.sleep(0.25)
+        if g:
+            x, y = a_local(g[0], g[1])
+            out.append({'x': float(x), 'y': float(y), 'name': (f.get(c_nom) or 'Agencia de viajes').strip().title(), 'tipo': 'agencia', 'src': 'aragon'})
+    fuente('Agencias de viaje registradas (Aragón Open Data)', 'ok', f'{len(out)} en Zaragoza, geocodificadas con CartoCiudad')
+    return out
+
+
+def fusiona(a, b, umbral=60):
+    """Une dos listas de puntos y descarta duplicados a menos de «umbral» metros."""
+    out = list(a)
+    for p in b:
+        if all(math.hypot(p['x'] - q['x'], p['y'] - q['y']) > umbral for q in out):
+            out.append(p)
+    return out
+
+
+# ------------------------------------------------------- río y red de calles
+def rio(bbox):
+    s, w, n, e = bbox
+    try:
+        js = overpass(f'[out:json][timeout:120];way["waterway"="river"]["name"~"Ebro"]({s},{w},{n},{e});out geom;')
+    except Exception:
+        aviso('Sin geometría del río Ebro de OpenStreetMap.')
+        return []
+    lineas = []
+    for el in js.get('elements', []):
+        g = el.get('geometry') or []
+        if len(g) > 1:
+            x, y = a_local([p['lon'] for p in g], [p['lat'] for p in g])
+            lineas.append([[round(float(a)), round(float(b))] for a, b in zip(x, y)])
+    return lineas
+
+
+def red_calles(bbox):
+    s, w, n, e = bbox
+    q = f"""[out:json][timeout:400][maxsize:1073741824];
+way["highway"]["highway"!~"motorway|motorway_link|trunk|trunk_link|construction|proposed|raceway|bus_guideway|platform"]["access"!~"private|no"]["foot"!="no"]({s},{w},{n},{e});
+out geom;"""
+    try:
+        js = overpass(q)
+    except Exception:
+        aviso('Sin red de calles: las distancias se calculan en línea recta.')
+        fuente('Red de calles (OpenStreetMap)', 'error', 'distancias en línea recta')
+        return None
+    import networkx as nx
+    G = nx.Graph()
+    for el in js.get('elements', []):
+        g = el.get('geometry') or []
+        pts = [(round(p['lon'], 7), round(p['lat'], 7)) for p in g]
+        for (lo1, la1), (lo2, la2) in zip(pts, pts[1:]):
+            x1, y1 = a_local(lo1, la1); x2, y2 = a_local(lo2, la2)
+            G.add_edge((lo1, la1), (lo2, la2), w=float(math.hypot(x2 - x1, y2 - y1)))
+    if G.number_of_nodes() < 100:
+        aviso('Red de calles incompleta: distancias en línea recta.')
+        return None
+    # Solo el componente conexo mayor
+    G = G.subgraph(max(nx.connected_components(G), key=len)).copy()
+    fuente('Red de calles (OpenStreetMap)', 'ok', f'{G.number_of_nodes()} nodos')
+    log(f'red de calles: {G.number_of_nodes()} nodos')
+    return G
+
+
+def distancias_red(G, destinos, origenes, tope=8000):
+    """Distancia por calles desde cada origen al destino más cercano (multi-fuente Dijkstra)."""
+    import networkx as nx
+    nodos = list(G.nodes)
+    nx_, ny_ = a_local([n[0] for n in nodos], [n[1] for n in nodos])
+    celda = 250.0
+    rej = {}
+    for i, (a, b) in enumerate(zip(nx_, ny_)):
+        rej.setdefault((int(a // celda), int(b // celda)), []).append(i)
+
+    def cercano(x, y):
+        cx, cy = int(x // celda), int(y // celda)
+        for rad in range(0, 8):
+            cand = [i for dx in range(-rad, rad + 1) for dy in range(-rad, rad + 1) for i in rej.get((cx + dx, cy + dy), [])]
+            if cand:
+                d = [(nx_[i] - x) ** 2 + (ny_[i] - y) ** 2 for i in cand]
+                k = int(np.argmin(d))
+                return nodos[cand[k]], math.sqrt(d[k])
+        return None, None
+
+    fuentes = {}
+    for p in destinos:
+        n, d0 = cercano(p['x'], p['y'])
+        if n is not None:
+            fuentes[n] = min(fuentes.get(n, 1e9), d0)
+    if not fuentes:
+        return None
+    # Arista virtual para incluir el tramo hasta el portal
+    H = G.copy(); H.add_node('_src')
+    for n, d0 in fuentes.items():
+        H.add_edge('_src', n, w=d0)
+    dist = nx.single_source_dijkstra_path_length(H, '_src', cutoff=tope, weight='w')
+    out = []
+    for (x, y) in origenes:
+        n, d0 = cercano(x, y)
+        out.append(round(dist.get(n, tope) + (d0 or 0)) if n is not None else None)
+    return out
+
+
+# ------------------------------------------------------------------ teselas
+def hex_de(x, y):
+    q = (math.sqrt(3) / 3 * x - y / 3) / R; r = (2 / 3 * y) / R
+    xc, zc = q, r; yc = -xc - zc
+    rx, ry, rz = round(xc), round(yc), round(zc)
+    dx, dy, dz = abs(rx - xc), abs(ry - yc), abs(rz - zc)
+    if dx > dy and dx > dz:
+        rx = -ry - rz
+    elif dy > dz:
+        ry = -rx - rz
+    else:
+        rz = -rx - ry
+    return int(rx), int(rz)
+
+
+def centro_hex(q, r):
+    return R * math.sqrt(3) * (q + r / 2), R * 1.5 * r
+
+
+def construir():
+    secs = secciones()
+    rent = renta()
+    mzs = manzanas()
+    jts = juntas()
+
+    # Renta media de la ciudad para huecos
+    ps_vals = [v['ps'] for v in rent.values() if v.get('ps')]
+    renta_media = float(np.median(ps_vals)) if ps_vals else 13500.0
+
+    # 1) Puntos de población: manzanas con su peso (dasimétrico) o rejilla fina por superficie
+    idx = IndicePoligonos([s['polis'] for s in secs])
+    if mzs:
+        mx = np.array([m[0] for m in mzs]); my = np.array([m[1] for m in mzs]); mw = np.array([m[2] if m[2] else 1.0 for m in mzs])
+        ms = idx.buscar(mx, my)
+        puntos = [(mx[i], my[i], mw[i], ms[i]) for i in range(len(mzs)) if ms[i] >= 0]
+    else:
+        puntos = []
+    con_mz = {p[3] for p in puntos}
+    for j, s in enumerate(secs):  # secciones sin manzanas: rejilla de 75 m dentro del polígono
+        if j in con_mz:
+            continue
+        b = idx.bb[j]; gx, gy = np.meshgrid(np.arange(b[0], b[2], 75), np.arange(b[1], b[3], 75))
+        gx, gy = gx.ravel(), gy.ravel(); ok = dentro(gx, gy, s['polis'])
+        if not ok.any():
+            cx, cy = centroide(s['polis']); puntos.append((cx, cy, 1.0, j)); continue
+        for a, c in zip(gx[ok], gy[ok]):
+            puntos.append((a, c, 1.0, j))
+
+    # 2) Reparto de cada sección entre sus puntos y agregación a teselas
+    peso_sec = {}
+    for _, _, w, j in puntos:
+        peso_sec[j] = peso_sec.get(j, 0) + w
+    tes = {}
+    for x, y, w, j in puntos:
+        s = secs[j]; f = w / peso_sec[j]; key = hex_de(x, y)
+        t = tes.setdefault(key, {'pop': 0, 'mn16': 0, 'p65': 0, 'p1': 0, 'hg': 0, 'rentaw': 0, 'mn5': 0, 'p5a9': 0, 'sec': {}})
+        rp = (rent.get(s['cusec']) or {}).get('ps') or renta_media
+        t['pop'] += s['pop'] * f; t['mn16'] += s['mn16'] * f; t['p65'] += s['p65'] * f
+        t['p1'] += s['p15a39'] * f * 19 / 25        # 16–34 aproximado a partir de 15–39
+        t['hg'] += (s['hg'] or (s['pop'] / (s['ps_hg'] or 2.4))) * f
+        t['rentaw'] += rp * s['pop'] * f; t['mn5'] += s['mn5'] * f; t['p5a9'] += s['p5a9'] * f
+        t['sec'][s['cusec']] = t['sec'].get(s['cusec'], 0) + s['pop'] * f
+
+    claves = [k for k, t in tes.items() if t['pop'] >= 20]
+    cx = np.array([centro_hex(*k)[0] for k in claves]); cy = np.array([centro_hex(*k)[1] for k in claves])
+
+    # 3) Zona de cada tesela: junta municipal (o distrito censal)
+    if jts:
+        zi = IndicePoligonos([j[1] for j in jts]).buscar(cx, cy)
+        nombres = [j[0] for j in jts]
+    else:
+        zi = np.full(len(claves), -1); nombres = []
+    zonas, zmap = [], {}
+    teselas = []
+    for n, k in enumerate(claves):
+        t = tes[k]; pop = t['pop']
+        if zi[n] >= 0:
+            nom = nombres[zi[n]]
+        else:
+            sec = max(t['sec'], key=t['sec'].get); nom = f'Distrito {sec[5:7]}'
+        if nom not in zmap:
+            zmap[nom] = len(zonas); zonas.append({'name': nom})
+        p0, p65, p1 = t['mn16'] / pop, t['p65'] / pop, t['p1'] / pop
+        teselas.append({
+            'id': n + 1, 'q': k[0], 'r': k[1], 'x': round(float(cx[n])), 'y': round(float(cy[n])), 'pop': round(pop),
+            'p0': round(float(p0), 4), 'p1': round(float(p1), 4), 'p65': round(float(p65), 4), 'p2': round(float(max(0, 1 - p0 - p1 - p65)), 4),
+            'renta': round(float(t['rentaw'] / pop)), 'hh': round(float(pop / t['hg']), 2) if t['hg'] else 2.4,
+            'k012': round(float((t['mn5'] + t['p5a9'] + max(0, t['mn16'] - t['mn5'] - t['p5a9']) * 3 / 6) / pop), 4), 'z': zmap[nom],
+        })
+    for z in zonas:  # centro de cada zona, ponderado por población
+        ts = [t for t in teselas if zonas[t['z']] is z]
+        p = sum(t['pop'] for t in ts) or 1
+        z['cx'] = round(sum(t['x'] * t['pop'] for t in ts) / p); z['cy'] = round(sum(t['y'] * t['pop'] for t in ts) / p)
+    log(f'{len(teselas)} teselas · {len(zonas)} zonas · {round(sum(t["pop"] for t in teselas)):,} habitantes')
+
+    # 4) Competencia y río
+    allx = np.concatenate([r[:, 0] for s in secs for a in s['polis'] for r in a]); ally = np.concatenate([r[:, 1] for s in secs for a in s['polis'] for r in a])
+    bbox = (LAT0 + ally.min() / KY - .005, LON0 + allx.min() / KX - .005, LAT0 + ally.max() / KY + .005, LON0 + allx.max() / KX + .005)
+    comp = osm(bbox)
+    comp['agencias'] = fusiona(agencias_aragon(), comp['agencias'])
+    if not comp['agencias']:
+        aviso('No hay agencias: el estudio de agencias usará la rejilla de demostración para la competencia.')
+    lineas_rio = rio(bbox)
+
+    # 5) Distancias por calles al competidor que «cubre» cada sector
+    origenes = list(zip(cx.tolist(), cy.tolist()))
+    cubre = {'agencias': lambda p: True, 'peluqueria': lambda p: p['tipo'] == 'infantil', 'dentista': lambda p: True}
+    G = red_calles(bbox)
+    dist = {}
+    for sec, lista in comp.items():
+        dest = [p for p in lista if cubre[sec](p)] or lista
+        if not dest:
+            continue
+        d = distancias_red(G, dest, origenes) if G is not None else None
+        if d is None:
+            d = [round(min(math.hypot(x - p['x'], y - p['y']) for p in dest)) for x, y in origenes]
+        dist[sec] = d
+
+    for sec in comp:
+        comp[sec] = [{'x': round(p['x']), 'y': round(p['y']), 'name': p['name'][:60], 'tipo': p['tipo']} for p in comp[sec]]
+
+    return {
+        'meta': {'generado': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d'), 'fuentes': FUENTES, 'avisos': AVISOS,
+                 'origen': [LON0, LAT0, KX, KY], 'tesela_m': R, 'distancias': 'calles' if G is not None else 'linea_recta'},
+        'R': R, 'teselas': teselas, 'zonas': zonas, 'comp': comp, 'dist': dist, 'rio': lineas_rio,
+    }
+
+
+def resumen(titulo, extra=''):
+    """Resumen legible en la pestaña Actions de GitHub."""
+    import os
+    ruta = os.environ.get('GITHUB_STEP_SUMMARY')
+    if not ruta:
+        return
+    lineas = [f'## {titulo}', '', '| Fuente | Estado | Detalle |', '|---|---|---|']
+    lineas += [f"| {f['nombre']} | {'✅' if f['estado'] == 'ok' else '❌'} | {f['detalle']} |" for f in FUENTES]
+    if AVISOS:
+        lineas += ['', '**Avisos**', ''] + [f'- {a}' for a in AVISOS]
+    if extra:
+        lineas += ['', extra]
+    with open(ruta, 'a', encoding='utf-8') as fh:
+        fh.write('\n'.join(lineas) + '\n')
+
+
+def main():
+    try:
+        datos = construir()
+    except Exception as e:
+        print(f'✗ No se han podido construir los datos ({e}).', flush=True)
+        resumen('Datos no actualizados', f'Error: `{e}`. La web conserva los datos anteriores.')
+        if SALIDA.exists():
+            print('  Se conservan los datos anteriores; la web sigue funcionando.')
+            return 0
+        print('  La web seguirá con la rejilla de demostración.')
+        return 0
+    txt = ('/* Generado automáticamente por pipeline.py · no editar a mano */\n'
+           'window.DATOS = ' + json.dumps(datos, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    SALIDA.write_text(txt, encoding='utf-8')
+    print(f'✓ datos.js: {len(datos["teselas"])} teselas, {sum(len(v) for v in datos["comp"].values())} negocios, {len(AVISOS)} avisos')
+    resumen('Datos reales actualizados', f"{len(datos['teselas'])} teselas · {round(sum(t['pop'] for t in datos['teselas'])):,} habitantes · distancias: {datos['meta']['distancias']}".replace(',', '.'))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
