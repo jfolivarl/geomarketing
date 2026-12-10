@@ -232,3 +232,8 @@ nav .infob{flex:none;width:40px;height:40px;box-shadow:none}
 /* Fondos azules de Esri, teñidos con el azul de la marca (como en «Mis viajes») */
 .capa-azul{filter:sepia(1) hue-rotate(170deg) saturate(2.2) brightness(.85)}
 @media(min-width:701px){.leaflet-bottom.leaflet-right .leaflet-control-attribution{max-width:calc(100vw - 240px)}}
+/* Controles del mapa despegados del fondo: borde claro fino y sombra marcada, para que no se confundan con las teselas */
+.leaflet-bar a,.leaflet-bar a:hover,.leaflet-bar a:first-child,.leaflet-bar a:last-child{border:1px solid rgba(255,255,255,.34)!important;box-shadow:0 2px 8px rgba(0,0,0,.6),0 0 0 1px rgba(11,23,34,.5)!important}
+.infob,.loc-open,.conc-min,.leaflet-control-layers{border:1px solid rgba(255,255,255,.34)!important;box-shadow:0 2px 8px rgba(0,0,0,.6),0 0 0 1px rgba(11,23,34,.5)!important}
+.legend,.loc{border:1px solid rgba(255,255,255,.28);box-shadow:0 4px 16px rgba(0,0,0,.6),0 0 0 1px rgba(11,23,34,.5)}
+.infob[aria-expanded=true],.leaflet-bar a:hover{border-color:var(--tturq)!important}
