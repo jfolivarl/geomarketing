@@ -23,6 +23,7 @@ Estudios de localización y mercado con datos abiertos y análisis espacial. Cad
 - **Simulador de apertura** con el modelo gravitacional de Huff: cuota y canibalización.
 - **Zonas para campañas**: ranking copiable por zona (equivalente a código postal).
 - **Geocodificador** de direcciones con CartoCiudad (IGN).
+- **Productos**: mezcla de producto por tesela (gran viaje, cruceros, Disney y parques, viaje étnico, solo vuelo y billetes, solo alojamiento y escapadas) según edad, niños, renta y población extranjera; cercanía en tiempo a pie o en bus y tranvía, con un alcance distinto por producto; modelo de Huff por producto con la compra online como alternativa. Los pesos son supuestos (ver `productos.js`) que se pueden calibrar con ventas reales.
 - **Mapas base**: azul oscuro, callejero (OpenStreetMap), mapa del IGN y satélite (ortofoto PNOA). La conclusión se abre sobre la ortofoto, a unos 3 km, con los límites y nombres de zona.
 
 ## Teselas hexagonales
@@ -67,6 +68,7 @@ Si una fuente falla, el flujo sigue con las demás y lo anota; si falla la pobla
 | Juntas municipales | Ayuntamiento de Zaragoza | Nombres de zona |
 | Agencias de viaje registradas | Gobierno de Aragón (Aragón Open Data) | Competencia |
 | CartoCiudad | Instituto Geográfico Nacional | Geocodificación |
+| Paradas de bus y tranvía | OpenStreetMap | Tiempo en transporte público |
 | Oficinas de cadenas (`marcas.csv`) | Webs de las marcas y directorios (Tiendeo, Páginas Amarillas) | Competencia: El Corte Inglés, Halcón, B the travel brand, Carrefour… |
 | Negocios, río Ebro y calles | OpenStreetMap (Overpass) | Competencia, cartografía y distancias |
 | Encuesta de Turismo de Residentes | INE | Probabilidad de viajar por edad e ingresos |

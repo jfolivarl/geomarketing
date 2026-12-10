@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const isMob = () => matchMedia('(max-width:700px), (max-height:500px)').matches;
 
 /* ============ Menú ============ */
-const SECTIONS = [['conclusion','¿Dónde abrir?'],['poblacion','Población'],['renta','Renta'],['perfiles','Perfiles de barrio'],['demanda', T.demandaT],['puntos-calientes','Puntos calientes'],['competencia','Competencia'],['ubicaciones','Mejores ubicaciones'],['simulador','Simulador de apertura'],['zonas','Zonas para campañas'],['geocodificador','Geocodificador']];
+const SECTIONS = [['conclusion','¿Dónde abrir?'],['poblacion','Población'],['renta','Renta'],['perfiles','Perfiles de barrio'],['demanda', T.demandaT],...(typeof PROD !== 'undefined' && PROD ? [['productos', 'Productos']] : []),['puntos-calientes','Puntos calientes'],['competencia','Competencia'],['ubicaciones','Mejores ubicaciones'],['simulador','Simulador de apertura'],['zonas','Zonas para campañas'],['geocodificador','Geocodificador']];
 const menu = $('menu');
 menu.innerHTML = SECTIONS.map(([id, t]) => `<li><a href="#${id}" data-id="${id}">${t}</a></li>`).join('');
 /* Flechas: pasan a la sección anterior o siguiente y la marcan en el menú */
@@ -79,7 +79,9 @@ let newMarker = null;
 function popup(c){
   const rows = [['Zona', zonaDe(c).name], ['Perfil', PERF[c.k].name], ['Población', nf(c.pop)], ['Menores de 16', pct(c.p0)], ['De 16 a 34', pct(c.p1)], ['De 35 a 64', pct(c.p2)], ['Mayores de 65', pct(c.p65)], ['Personas por hogar', nf(c.hh, 2)], ['Renta por persona', nf(c.renta) + ' €'], [(SECTOR === 'peluqueria' ? 'Peluquería infantil' : 'Agencia') + ' más cercana', nf(c.dist) + ' m'], [T.Uni + ' estimados', nf(c.v)]];
   if (c.gi != null) rows.push(['Gi* (puntuación z)', nf(c.gi, 2)]);
-  return `<strong>Celda ${c.id}</strong><br><span style="color:#9fb0c0">${esc(SEG[S.seg].t)}</span><table>${rows.map(r => `<tr><th scope="row">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>`;
+  if (c.ext != null && PRODON) rows.splice(8, 0, ['Población extranjera', pct(c.ext)]);
+  const mix = PRODON ? `<b style="display:block;margin-top:8px">Qué vender aquí</b><table>${PROD.LIST.map((p, i) => [p, i]).sort((a, b) => c.idx[b[1]] - c.idx[a[1]]).map(([p, i]) => `<tr><th scope="row"><span class="box" style="background:${p.col};width:10px;height:10px"></span> ${esc(p.t)}</th><td>${nf(c.mix[i] * 100)} % · índice ${nf(c.idx[i])}</td></tr>`).join('')}</table>` : '';
+  return `<strong>Celda ${c.id}</strong><br><span style="color:#9fb0c0">${esc(SEG[S.seg].t)}</span><table>${rows.map(r => `<tr><th scope="row">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>${mix}`;
 }
 
 /* ============ Secciones ============ */
@@ -91,6 +93,9 @@ const segPick = () => `<h3>Segmento</h3>${radios('seg', SEG, S.seg)}`;
 const kpi = items => `<div class="kpis">${items.map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
 const HOW = {}; const how = t => { HOW[active] = t; return ''; };
 const DEMO = '';
+const PRODON = typeof PROD !== 'undefined' && !!PROD;
+const PI = () => PROD.LIST.findIndex(p => p.k === S.prod);
+if (PRODON) S.prod = 'mezcla';
 const rankTable = (rk, n) => `<table class="rank"><tr><td><b>#</b></td><td><b>Zona</b></td><td class="n"><b>${T.Uni}</b></td><td class="n"><b>Índice</b></td></tr>${rk.slice(0, n).map((z, i) => `<tr><td>${i + 1}</td><td>${esc(z.name)}</td><td class="n">${nf(z.v)}</td><td class="n">${nf(z.idx)}</td></tr>`).join('')}</table>`;
 const totV = () => cells.reduce((a, c) => a + c.v, 0);
 
@@ -124,6 +129,30 @@ const SEC = {
     prep:() => { BR = qbreaks(cells.map(c => c.v)); RK = ranking(); }, labels:true,
     style:c => ({fillColor:PAL.dem[cls(c.v, BR)]}),
     legend:() => `${kpi([[nf(totV()), `${T.uni} estimados`], [nf(totV() / cells.reduce((a, c) => a + c.pop, 0) * 1000), 'por 1.000 habitantes']])}${segPick()}<h3>${T.Uni} estimados por tesela</h3>${ramp(PAL.dem, brLabels(BR, v => nf(v)))}<h3>Las 5 mejores zonas</h3>${rankTable(RK, 5)}${how(CFG.how.demanda)}${DEMO}`
+  },
+  productos:{
+    prep:() => {
+      cells.forEach(c => { c.site = 0; });
+      if (S.prod === 'mezcla'){ SITES = []; return; }
+      const pi = PI(), p = PROD.LIST[pi];
+      SITES = PROD.mejores(pi).map(o => ({...o, txt:`${nf(o.cap)} viajeros de ${p.tl} al año (${nf(o.share * 100, 1)} % de la ciudad)`}));
+      SITES.forEach(o => { const c = cells.find(x => x.id === o.id); if (c) c.site = o.n; });
+    },
+    get sites(){ return S.prod !== 'mezcla'; },
+    get agPlain(){ return S.prod !== 'mezcla'; },
+    style:c => {
+      if (S.prod === 'mezcla') return {fillColor:PROD.LIST[c.dom].col, fo:Math.min(1, .45 + (c.idx[c.dom] - 100) / 60)};
+      const i = c.idx[PI()];
+      return {fillColor:PAL.zon[cls(i, [80, 95, 105, 120])], ...(c.site === 1 ? {color:'#F3DCA0', weight:1.6, opacity:1} : {})};
+    },
+    legend:() => {
+      const pick = `<h3>Producto</h3><label><input type="radio" name="prod" value="mezcla" ${S.prod === 'mezcla' ? 'checked' : ''}> Qué vender en cada zona</label>${PROD.LIST.map(p => `<label><input type="radio" name="prod" value="${p.k}" ${S.prod === p.k ? 'checked' : ''}> ${box(p.col)} ${esc(p.t)}</label>`).join('')}`;
+      const aviso = (PROD.HAS_EXT ? '' : '<small>Sin dato de población extranjera por sección: el viaje étnico usa la media de la ciudad.</small>') + (PROD.HAS_PT ? '' : '<small>Sin paradas de bus y tranvía: se supone una parada a 350 m de cada tesela.</small>');
+      const HOWP = `Cada tesela tiene una mezcla de producto según quién vive en ella: edad, niños de 0 a 12 años, renta, población extranjera y tamaño del hogar. Los pesos son supuestos razonados con estadísticas públicas de turismo y se pueden ajustar con ventas reales por código postal. La cercanía se mide en tiempo, el menor entre ir a pie (80 m/min) o en bus o tranvía (andar a la parada, 6 min de espera y 250 m/min). Cada producto tiene su «paciencia»: por un gran viaje o un crucero la gente cruza la ciudad; por un billete compra en la agencia de al lado o por internet. Con eso, un modelo de Huff por producto, con la compra online como alternativa, estima cuántos viajeros captaría un local nuevo en cada tesela.`;
+      if (S.prod === 'mezcla') return `${pick}<h3>Producto con más afinidad</h3><table>${PROD.LIST.map((p, i) => `<tr><td style="width:30px">${box(p.col)}</td><td>${esc(p.t)}<br><span class="sub">${nf(PROD.CITYMIX[i] * 100)} % de los viajeros de la ciudad · ${nf(cells.filter(c => c.dom === i).length)} teselas</span></td></tr>`).join('')}</table><small>Color más intenso: más por encima de la media de la ciudad. Toca una tesela para ver su mezcla.</small>${aviso}${how(HOWP)}`;
+      const pi = PI(), p = PROD.LIST[pi];
+      return `${pick}${kpi([[nf(PROD.CITY[pi]), 'viajeros en la ciudad'], [nf(PROD.ONLINE[pi] * 100) + ' %', 'hoy no compra en agencia física'], ['≈ ' + nf(PROD.alcance(p) / 1000, 1) + ' km', 'hasta dónde se desplazan']])}<p class="sub">${esc(p.d)}.</p><h3>Afinidad (100 = media de la ciudad)</h3>${ramp(PAL.zon, ['Menos de 80', '80 – 95', '95 – 105', '105 – 120', 'Más de 120'])}<h3>Dónde abrir para ${esc(p.tl)}</h3><table class="rank">${SITES.map(o => `<tr><td style="width:30px">${numIcon(o.n, 22).options.html}</td><td>${esc(zonaDe(o).name)} · celda ${o.id}</td><td class="n">${nf(o.cap)}</td></tr>`).join('')}</table><small>Viajeros al año que captaría un local nuevo, frente a la competencia actual. Se supone que el ${nf(p.on * 100)} % de este producto se compra por internet.</small>${aviso}${how(HOWP)}`;
+    }
   },
   'puntos-calientes':{
     prep:getisOrd,
@@ -182,14 +211,14 @@ function render(){
   sec.agencias ? agLayer.addTo(map) : map.removeLayer(agLayer);
   sec.agPlain ? agPlain.addTo(map) : map.removeLayer(agPlain);
   siteLayer.clearLayers();
-  if (sec.sites){ SITES.forEach(s => L.marker(ll(s.x, s.y), {icon:numIcon(s.n), pane:'sitios'}).bindPopup(`<strong>Ubicación propuesta ${s.n}</strong><br>${esc(zonaDe(s).name)}<br>${nf(s.gain)} ${T.uni} nuevos ${T.cubreTxt}`).addTo(siteLayer)); siteLayer.addTo(map); }
+  if (sec.sites){ SITES.forEach(s => L.marker(ll(s.x, s.y), {icon:numIcon(s.n), pane:'sitios'}).bindPopup(`<strong>Ubicación propuesta ${s.n}</strong><br>${esc(zonaDe(s).name)}<br>${s.txt || `${nf(s.gain)} ${T.uni} nuevos ${T.cubreTxt}`}`).addTo(siteLayer)); siteLayer.addTo(map); }
   else map.removeLayer(siteLayer);
   apartaNombres(!!sec.sites);
   if (newMarker) active === 'simulador' ? newMarker.addTo(map) : map.removeLayer(newMarker);
   ring.clearLayers();
   if (sec.conc && CONC){
     const s = CONC.s; L.circle(ll(s.x, s.y), {radius:CFG.radio, color:'#D6AD55', weight:2, dashArray:'6 6', fill:false, interactive:false}).addTo(ring); ring.addTo(map);
-    $('conc').innerHTML = `<div class="k">Conclusión del estudio<button id="concX" aria-label="Minimizar la conclusión">×</button></div><h2>Abrir en ${esc(zonaDe(s).name)}</h2><p>Es la ubicación con más ${T.uni} sin una ${T.compSg}${SECTOR === 'peluqueria' ? ' infantil' : ''} ${T.cubreTxt}: <b>${nf(s.gain)}</b>. Un local ahí se quedaría con el <b>${nf(CONC.share * 100, 1)} %</b> del mercado (la media por local es del ${nf(100 / (agencias.length + 1), 1)} %). <span class="alt"> Alternativas: ${SITES.slice(1).map(x => `${esc(zonaDe(x).name)} (celda ${x.id})`).join(' y ')}.</span></p><div class="acc"><button class="pri" id="concSim">Probar en el simulador</button><a href="#poblacion">Ver de dónde sale</a></div>`;
+    $('conc').innerHTML = `<div class="k">Conclusión del estudio<button id="concX" aria-label="Minimizar la conclusión">×</button></div><h2>Abrir en ${esc(zonaDe(s).name)}</h2><p>Es la ubicación con más ${T.uni} sin una ${T.compSg}${SECTOR === 'peluqueria' ? ' infantil' : ''} ${T.cubreTxt}: <b>${nf(s.gain)}</b>. Un local ahí se quedaría con el <b>${nf(CONC.share * 100, 1)} %</b> del mercado (la media por local es del ${nf(100 / (agencias.length + 1), 1)} %). <span class="alt"> Alternativas: ${SITES.slice(1).map(x => `${esc(zonaDe(x).name)} (celda ${x.id})`).join(' y ')}.</span>${PRODON ? (() => { const c = cells.find(x => x.id === s.id); if (!c) return ''; const top = PROD.LIST.map((p, i) => [p, c.idx[i]]).sort((a, b) => b[1] - a[1]).slice(0, 2); return ` Qué vender allí: <b>${top.map(([p, v]) => `${esc(p.tl)} (índice ${nf(v)})`).join(' y ')}</b>.`; })() : ''}</p><div class="acc"><button class="pri" id="concSim">Probar en el simulador</button><a href="#poblacion">Ver de dónde sale</a></div>`;
     if (!CONCMIN){ $('conc').hidden = false; $('concMin').hidden = true; } else { $('conc').hidden = true; $('concMin').hidden = false; }
     $('concX').onclick = () => { CONCMIN = true; $('conc').hidden = true; $('concMin').hidden = false; };
     if (!CONCFIT){ CONCFIT = true; requestAnimationFrame(() => map.fitBounds(L.latLngBounds(ll(s.x - 1500, s.y - 1500), ll(s.x + 1500, s.y + 1500)), {paddingTopLeft:isMob() ? [10, 60] : [70, 20], paddingBottomRight:[10, ($('conc').hidden ? 0 : $('conc').offsetHeight) + (isMob() ? 110 : 60)]})); }
@@ -291,6 +320,7 @@ $('legend').addEventListener('change', e => {
   const t = e.target;
   if (t.name === 'seg'){ S.seg = t.value; render(); }
   else if (t.name === 'ind'){ S.ind = t.value; render(); }
+  else if (t.name === 'prod'){ S.prod = t.value; render(); }
   else if (t.id === 'agOn') t.checked ? agLayer.addTo(map) : map.removeLayer(agLayer);
   else if (t.id === 'attr' || t.id === 'beta'){ S[t.id] = +t.value; render(); }
   else if (t.id === 'opac'){ OPAC = +t.value / 100; }
