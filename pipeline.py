@@ -86,7 +86,7 @@ def overpass(query):
                 if r.status_code != 200:
                     log(f'Overpass {ep} → HTTP {r.status_code}: {r.text[:160]!r}')
                     ultimo = RuntimeError(f'HTTP {r.status_code}')
-                    if r.status_code in (429, 504):
+                    if r.status_code in (429, 502, 503, 504) and intento == 0:
                         time.sleep(20)
                         continue
                     break
@@ -342,6 +342,22 @@ out center tags;"""
     return res
 
 
+ABREV = [(r'^\s*c/\s*', 'Calle '), (r'^\s*cl\.?\s+', 'Calle '), (r'^\s*avda?\.?\s*', 'Avenida '), (r'^\s*av\.\s*', 'Avenida '),
+         (r'^\s*p[ºo°]\.?\s*', 'Paseo '), (r'^\s*pza?\.?\s*', 'Plaza '), (r'^\s*ctra\.?\s*', 'Carretera '), (r'^\s*cno\.?\s*', 'Camino ')]
+
+
+def limpia_direccion(d):
+    """«C/ Santander, 36 (Pasaje Roma), bajos» → «Calle Santander 36»."""
+    d = re.sub(r'\(.*?\)', ' ', str(d))
+    for pat, rep in ABREV:
+        d = re.sub(pat, rep, d, flags=re.I)
+    d = re.sub(r'\b(bajos?|local(es)?|entlo?\.?|entresuelo|esc(alera)?\.?\s*\w*|pta\.?\s*\w*|puerta\s*\w*|planta\s*\w*|piso\s*\w*|nave\s*\d*|ofi(cina)?\.?\s*\d*|dcha\.?|izda\.?|s/n)\b', ' ', d, flags=re.I)
+    m = re.match(r'\s*([^,\d]+?)[\s,]+(\d+)', d)
+    if m:
+        d = f'{m.group(1).strip()} {m.group(2)}'
+    return re.sub(r'\s+', ' ', d).strip(' ,.-')
+
+
 _GEO_LOG = [0]
 
 
@@ -359,6 +375,10 @@ def geocodifica(direccion):
             j = j[0] if j else None
         if j and j.get('lat') not in (None, '', 0):
             return float(j['lng']), float(j['lat']), j.get('postalCode')
+        r = requests.get(URL['cartociudad'].replace('/find', '/candidates'), params={'q': direccion, 'limit': 1}, headers=UA, timeout=30)
+        c = r.json() if r.text.strip().startswith('[') else []
+        if c and c[0].get('lat') not in (None, '', 0) and (c[0].get('muni') or '').lower().startswith('zaragoza'):
+            return float(c[0]['lng']), float(c[0]['lat']), c[0].get('postalCode')
     except Exception as e:
         if _GEO_LOG[0] < 5:
             _GEO_LOG[0] += 1
@@ -385,17 +405,21 @@ def agencias_aragon():
         return []
     cols = list(filas[0].keys())
     col = lambda *pats: next((c for c in cols for p in pats if re.search(p, c, re.I)), None)
-    c_nom, c_dir = col('nombre', 'denomin', 'razon'), col('direcc', 'domicil', 'calle')
+    c_nom, c_dir = col('nombre_comercial', 'nombre', 'denomin', 'razon'), col('direcc', 'domicil', 'calle')
     c_mun, c_cp = col('municip', 'localidad', 'poblaci'), col('postal', r'\bcp\b')
     log(f'columnas: {cols} · nombre={c_nom} dirección={c_dir} municipio={c_mun} cp={c_cp} · filas={len(filas)}')
     out, n_zgz, n_fallo = [], 0, 0
     for f in filas:
-        mun = (f.get(c_mun) or '') if c_mun else ' '.join(str(v) for v in f.values())
-        if 'zaragoza' not in mun.lower() or not c_dir or not f.get(c_dir):
+        if 'cod_muni' in f and 'cod_prov' in f:
+            es_zgz = str(f.get('cod_prov', '')).strip().lstrip('0') == '50' and str(f.get('cod_muni', '')).strip().lstrip('0') == '297'
+        else:
+            es_zgz = 'zaragoza' in ((f.get(c_mun) or '') if c_mun else ' '.join(str(v) for v in f.values())).lower()
+        activa = not (f.get('fecha_baja') or '').strip() and (f.get('situacion') or 'A').strip().upper() in ('A', 'ALTA', '')
+        if not es_zgz or not activa or not c_dir or not f.get(c_dir):
             continue
         n_zgz += 1
-        q = f"{f[c_dir]}, {f.get(c_cp) or ''} Zaragoza"
-        g = geocodifica(q)
+        q = limpia_direccion(f[c_dir])
+        g = geocodifica(q + ', Zaragoza') or geocodifica(q + f", {f.get(c_cp) or ''} Zaragoza")
         if not g:
             n_fallo += 1
             if n_fallo <= 5:
@@ -403,7 +427,7 @@ def agencias_aragon():
         time.sleep(0.25)
         if g:
             x, y = a_local(g[0], g[1])
-            out.append({'x': float(x), 'y': float(y), 'name': (f.get(c_nom) or 'Agencia de viajes').strip().title(), 'tipo': 'agencia', 'src': 'aragon'})
+            out.append({'x': float(x), 'y': float(y), 'name': ((f.get(c_nom) or f.get('nombre') or 'Agencia de viajes').split('/')[0]).strip().title(), 'tipo': 'agencia', 'src': 'aragon'})
     log(f'agencias en Zaragoza: {n_zgz} · geocodificadas: {len(out)} · sin resultado: {n_fallo}')
     fuente('Agencias de viaje registradas (Aragón Open Data)', 'ok', f'{len(out)} de {n_zgz} en Zaragoza, geocodificadas con CartoCiudad')
     return out
