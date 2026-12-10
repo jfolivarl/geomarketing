@@ -29,8 +29,8 @@ $('legHead').onclick = () => { const c = $('legHead').parentElement.classList.to
 const hexPoly = c => { const p = []; for (let i = 0; i < 6; i++){ const a = Math.PI / 180 * (60 * i + 30); p.push(ll(c.x + R * Math.cos(a), c.y + R * Math.sin(a))); } return p; };
 const hexes = L.featureGroup(cells.map(c => { const l = L.polygon(hexPoly(c), {color:'#0c1925', weight:1.2, fillOpacity:.95}); l.cell = c; return l; })).addTo(map);
 const RIO_L = RIO.map(l => l.map(([x, y]) => ll(x, y))), RIO_MAIN = RIO.length ? RIO.reduce((a, b) => b.length > a.length ? b : a) : null, RIO_LBL = RIO_MAIN && RIO_MAIN[Math.floor(RIO_MAIN.length * .62)];
-const RIVER = L.layerGroup([...RIO_L.map(l => L.polyline(l, {color:'#24507a', weight:9, opacity:.95, interactive:false})), ...(RIO_LBL ? [L.marker(ll(RIO_LBL[0], RIO_LBL[1] + 10), {interactive:false, icon:L.divIcon({className:'', iconSize:[0, 0]})}).bindTooltip('Río Ebro', {permanent:true, direction:'center', className:'rio'})] : [])]).addTo(map);
-const fitAll = () => map.fitBounds(hexes.getBounds(), {paddingTopLeft:isMob() ? [10, 110] : [70, 20], paddingBottomRight:[20, 40]});
+const RIVER = L.layerGroup([...RIO_L.map(l => L.polyline(l, {color:'#24507a', weight:7, opacity:.95, interactive:false})), ...(RIO_LBL ? [L.marker(ll(RIO_LBL[0], RIO_LBL[1] + 10), {interactive:false, icon:L.divIcon({className:'', iconSize:[0, 0]})}).bindTooltip('Río Ebro', {permanent:true, direction:'center', className:'rio'})] : [])]).addTo(map);
+const fitAll = () => map.fitBounds(L.latLngBounds(ll(CORE.x0, CORE.y0), ll(CORE.x1, CORE.y1)), {paddingTopLeft:isMob() ? [10, 110] : [70, 20], paddingBottomRight:[20, 40]});
 new ResizeObserver(() => map.invalidateSize()).observe(map.getContainer());
 
 const sph = (d, fill = '#e8eef4', ring = '#0b1722') => `<svg width="${d}" height="${d}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="${fill}" stroke="${ring}" stroke-width="8"/></svg>`;
@@ -160,7 +160,7 @@ function render(){
     $('conc').innerHTML = `<div class="k">Conclusión del estudio<button id="concX" aria-label="Minimizar la conclusión">×</button></div><h2>Abrir en ${esc(zonaDe(s).name)}</h2><p>Es la ubicación con más ${T.uni} sin una ${T.compSg}${SECTOR === 'peluqueria' ? ' infantil' : ''} ${T.cubreTxt}: <b>${nf(s.gain)}</b>. Un local ahí se quedaría con el <b>${nf(CONC.share * 100, 1)} %</b> del mercado (la media por local es del ${nf(100 / (agencias.length + 1), 1)} %). <span class="alt"> Alternativas: ${SITES.slice(1).map(x => `${esc(zonaDe(x).name)} (celda ${x.id})`).join(' y ')}.</span></p><div class="acc"><button class="pri" id="concSim">Probar en el simulador</button><a href="#poblacion">Ver de dónde sale</a></div>`;
     if (!CONCMIN){ $('conc').hidden = false; $('concMin').hidden = true; } else { $('conc').hidden = true; $('concMin').hidden = false; }
     $('concX').onclick = () => { CONCMIN = true; $('conc').hidden = true; $('concMin').hidden = false; };
-    requestAnimationFrame(() => { if (!$('conc').hidden) map.fitBounds(hexes.getBounds(), {paddingTopLeft:isMob() ? [10, 110] : [70, 20], paddingBottomRight:[20, $('conc').offsetHeight + (isMob() ? 110 : 60)]}); });
+    requestAnimationFrame(() => { if (!$('conc').hidden) map.fitBounds(L.latLngBounds(ll(CORE.x0, CORE.y0), ll(CORE.x1, CORE.y1)), {paddingTopLeft:isMob() ? [10, 110] : [70, 20], paddingBottomRight:[20, $('conc').offsetHeight + (isMob() ? 110 : 60)]}); });
     $('concSim').onclick = () => { location.hash = 'simulador'; setTimeout(() => placeNew(L.latLng(ll(s.x, s.y))), 0); };
   } else { $('conc').hidden = true; $('concMin').hidden = true; map.removeLayer(ring); }
   $('legend').innerHTML = sec.legend() + `<label class="rng" style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">Opacidad de las teselas <b id="opv">${nf(OPAC * 100)} %</b><input type="range" id="opac" min="10" max="100" step="1" value="${Math.round(OPAC * 100)}" aria-label="Opacidad de las teselas"></label>`; infoFill();
