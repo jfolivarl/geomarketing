@@ -433,12 +433,61 @@ def agencias_aragon():
     return out
 
 
-def fusiona(a, b, umbral=60):
-    """Une dos listas de puntos y descarta duplicados a menos de «umbral» metros."""
+MARCA_CLAVE = {'Viajes El Corte Inglés': 'corte ingl', 'Halcón Viajes': 'halc', 'B the travel brand': r'b ?the ?travel|b ?travel|barcel', 'Viajes Carrefour': 'carrefour',
+               'Azul Marino': r'azul ?marino', 'Nautalia': 'nautalia', 'Viajes Eroski': 'eroski', 'Logitravel': r'logi ?travel'}
+
+
+def marca_de(p):
+    return next((m for m, pat in MARCA_CLAVE.items() if re.search(pat, p.get('name', ''), re.I)), None)
+
+
+def misma_marca(p, q):
+    """True si los dos puntos son de la misma marca de cadena (por el nombre)."""
+    a = marca_de(p)
+    return a is not None and a == marca_de(q)
+
+
+def marcas_distintas(p, q):
+    """Dos cadenas distintas pueden estar puerta con puerta: nunca son duplicados."""
+    a, b = marca_de(p), marca_de(q)
+    return a is not None and b is not None and a != b
+
+
+def fusiona(a, b, umbral=60, umbral_marca=250):
+    """Une dos listas de puntos y descarta duplicados: a menos de «umbral» metros,
+    o a menos de «umbral_marca» si son de la misma cadena (las coordenadas de cada fuente difieren)."""
     out = list(a)
     for p in b:
-        if all(math.hypot(p['x'] - q['x'], p['y'] - q['y']) > umbral for q in out):
+        if all(marcas_distintas(p, q) or math.hypot(p['x'] - q['x'], p['y'] - q['y']) > (umbral_marca if misma_marca(p, q) else umbral) for q in out):
             out.append(p)
+    return out
+
+
+def agencias_marcas():
+    """Oficinas físicas de las grandes cadenas (marcas.csv, mantenido a mano): no están en el registro de Aragón
+    porque se dan de alta en su comunidad de origen, y OpenStreetMap no las tiene todas."""
+    ruta = Path(__file__).resolve().with_name('marcas.csv')
+    if not ruta.exists():
+        return []
+    filas = list(csv.DictReader(open(ruta, encoding='utf-8'), delimiter=';'))
+    out, fallos = [], []
+    for f in filas:
+        q = limpia_direccion(f['direccion'])
+        cp = (f.get('cp') or '').strip()
+        if (f.get('lon') or '').strip() and (f.get('lat') or '').strip():  # posición dada a mano (sin portal publicado)
+            g = (float(f['lon']), float(f['lat']), cp)
+        else:
+            g = (cp and geocodifica(f'{q}, {cp} Zaragoza')) or geocodifica(q + ', Zaragoza')
+            time.sleep(0.25)
+        if not g:
+            fallos.append(f"{f['marca']}: {f['direccion']}")
+            continue
+        x, y = a_local(g[0], g[1])
+        out.append({'x': float(x), 'y': float(y), 'name': f['marca'], 'tipo': 'agencia', 'src': 'marca'})
+    log(f'oficinas de cadenas: {len(out)} de {len(filas)} geocodificadas' + (f" · sin resultado: {'; '.join(fallos)}" if fallos else ''))
+    if fallos:
+        aviso(f'{len(fallos)} oficinas de cadenas sin geocodificar: ' + '; '.join(fallos))
+    fuente('Oficinas de cadenas (marcas.csv)', 'ok' if out else 'error', f'{len(out)} de {len(filas)} geocodificadas con CartoCiudad')
     return out
 
 
@@ -637,9 +686,16 @@ def construir():
     prev = anteriores()
     comp = osm(bbox)
     if not any(comp.values()) and prev.get('comp'):
-        comp = {k: [{**p, 'src': 'anterior'} for p in v if p.get('src') != 'aragon'] for k, v in prev['comp'].items()}
+        comp = {k: [{**p, 'src': 'anterior'} for p in v if p.get('src') not in ('aragon', 'marca')] for k, v in prev['comp'].items()}
         aviso('Se reutilizan los negocios de OpenStreetMap de la ejecución anterior.')
-    comp['agencias'] = fusiona(agencias_aragon(), comp['agencias'])
+    comp['agencias'] = fusiona(fusiona(agencias_marcas(), agencias_aragon()), comp['agencias'])
+    # fuera del municipio = geocodificación errónea (calle homónima en otra localidad)
+    x0, x1, y0, y1 = allx.min() - 2000, allx.max() + 2000, ally.min() - 2000, ally.max() + 2000
+    for k in comp:
+        malos = [p for p in comp[k] if not (x0 <= p['x'] <= x1 and y0 <= p['y'] <= y1)]
+        if malos:
+            log(f'{k}: {len(malos)} puntos fuera de Zaragoza descartados: ' + '; '.join(p['name'] for p in malos[:5]))
+            comp[k] = [p for p in comp[k] if p not in malos]
     if not comp['agencias']:
         aviso('No hay agencias: el estudio de agencias usará la rejilla de demostración para la competencia.')
     lineas_rio = rio(bbox) or prev.get('rio', [])
