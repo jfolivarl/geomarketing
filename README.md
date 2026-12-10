@@ -8,7 +8,7 @@ Estudios de localización y mercado con datos abiertos y análisis espacial. Cad
 
 | Estudio | Estado | Pregunta que responde |
 |---|---|---|
-| Agencias de viajes en Zaragoza | Completo (datos de demostración) | Dónde abrir, dónde anunciarse y qué vender en cada barrio |
+| Agencias de viajes en Zaragoza | Completo | Dónde abrir, dónde anunciarse y qué vender en cada barrio |
 | Peluquería infantil | Ejemplo | Dónde abrir una peluquería para niños |
 | Clínicas dentales | En preparación | Dónde hay población mayor con renta y pocas clínicas |
 
@@ -37,22 +37,46 @@ Los datos se reúnen en una rejilla de hexágonos de 450 m de lado (unos 0,53 km
 | `visor-peluqueria.html` | Visor del ejemplo de peluquería infantil |
 | `visor.js` · `visor.css` | Visor compartido por todos los sectores |
 | `modelo.js` | Motor de cálculo y fichas de configuración de cada sector |
+| `pipeline.py` | Flujo de datos reales: descarga, teselas y distancias por calles |
+| `datos.js` | Datos reales generados por `pipeline.py` (no se edita a mano) |
+| `requirements.txt` | Dependencias de Python del flujo de datos |
+| `.github/workflows/datos.yml` | Tarea automática mensual de GitHub Actions |
 | `logo.png` | Logotipo |
 
 Para añadir un sector nuevo basta con escribir su ficha en `modelo.js` (clientes, demanda, competencia, radio y productos) y copiar `visor-peluqueria.html` cambiando el nombre del sector.
 
-## Fuentes de datos (versión con datos reales)
+## Datos reales: cómo se construyen
 
-- INE: Atlas de Distribución de Renta de los Hogares, Encuesta de Turismo de Residentes y cartografía de secciones censales.
-- Ayuntamiento de Zaragoza: indicadores sociodemográficos por sección censal.
-- Gobierno de Aragón (Aragón Open Data): agencias de viaje registradas.
-- Instituto Geográfico Nacional: CartoCiudad (direcciones y códigos postales).
-- Dirección General del Catastro: viviendas por edificio.
-- OpenStreetMap: negocios y red de calles.
+`pipeline.py` se ejecuta en GitHub Actions el día 3 de cada mes (y a mano desde la pestaña **Actions → Datos reales → Run workflow**):
 
-## Estado
+1. **Descarga** las fuentes oficiales (tabla inferior).
+2. **Reparto dasimétrico**: la población de cada sección censal se reparte entre sus manzanas según los residentes de cada una, y las manzanas se agrupan en teselas hexagonales de 450 m de lado. Así no se asigna población a parques, polígonos o al río.
+3. **Zonas**: cada tesela toma el nombre de su junta municipal.
+4. **Competencia**: agencias del registro de Aragón (geocodificadas con CartoCiudad) y de OpenStreetMap, sin duplicados; peluquerías (generales e infantiles) y dentistas de OpenStreetMap.
+5. **Distancias por calles** desde cada tesela al local más cercano, sobre la red peatonal de OpenStreetMap (Dijkstra multi-origen).
+6. **Publica** `datos.js`. El visor y la memoria lo leen y dejan de usar la rejilla de demostración.
 
-Esta versión funciona con **datos de demostración** (una rejilla sintética sobre Zaragoza). El siguiente paso es un flujo automático con GitHub Actions que descargue las fuentes oficiales cada mes, las reúna en las teselas y publique `datos/teselas.json` para el visor.
+Si una fuente falla, el flujo sigue con las demás y lo anota; si falla la población, conserva los datos anteriores. El resultado de cada ejecución aparece como tabla en la pestaña Actions.
+
+| Fuente | Organismo | Uso |
+|---|---|---|
+| Secciones censales e indicadores del padrón (`cusec_sociobasic`) | Ayuntamiento de Zaragoza (IDEZar) | Población por edades y hogares |
+| Población por manzana | Ayuntamiento de Zaragoza | Reparto dasimétrico |
+| Renta por sección censal | INE, Atlas de Distribución de Renta (vía Ayuntamiento) | Renta por persona |
+| Juntas municipales | Ayuntamiento de Zaragoza | Nombres de zona |
+| Agencias de viaje registradas | Gobierno de Aragón (Aragón Open Data) | Competencia |
+| CartoCiudad | Instituto Geográfico Nacional | Geocodificación |
+| Negocios, río Ebro y calles | OpenStreetMap (Overpass) | Competencia, cartografía y distancias |
+| Encuesta de Turismo de Residentes | INE | Probabilidad de viajar por edad e ingresos |
+
+Para ejecutarlo en local: `pip install -r requirements.txt` y `python pipeline.py`.
+
+## Limitaciones conocidas
+
+- La probabilidad de viajar es una media nacional por edad e ingresos; el tramo de 3.500 € o más al mes es un supuesto.
+- La renta oficial llega con unos dos años de retraso.
+- Los cortes de pelo al año por niño son supuestos orientativos.
+- El modelo de Huff usa un atractivo fijo por tipo de local; se puede calibrar con datos de ventas.
 
 ## Autor
 
