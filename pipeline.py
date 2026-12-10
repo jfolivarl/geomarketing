@@ -465,7 +465,8 @@ def agencias_marcas():
     out, fallos = [], []
     for f in filas:
         q = limpia_direccion(f['direccion'])
-        g = geocodifica(q + ', Zaragoza')
+        cp = (f.get('cp') or '').strip()
+        g = (cp and geocodifica(f'{q}, {cp} Zaragoza')) or geocodifica(q + ', Zaragoza')
         time.sleep(0.25)
         if not g:
             fallos.append(f"{f['marca']}: {f['direccion']}")
@@ -677,6 +678,13 @@ def construir():
         comp = {k: [{**p, 'src': 'anterior'} for p in v if p.get('src') not in ('aragon', 'marca')] for k, v in prev['comp'].items()}
         aviso('Se reutilizan los negocios de OpenStreetMap de la ejecución anterior.')
     comp['agencias'] = fusiona(fusiona(agencias_marcas(), agencias_aragon()), comp['agencias'])
+    # fuera del municipio = geocodificación errónea (calle homónima en otra localidad)
+    x0, x1, y0, y1 = allx.min() - 2000, allx.max() + 2000, ally.min() - 2000, ally.max() + 2000
+    for k in comp:
+        malos = [p for p in comp[k] if not (x0 <= p['x'] <= x1 and y0 <= p['y'] <= y1)]
+        if malos:
+            log(f'{k}: {len(malos)} puntos fuera de Zaragoza descartados: ' + '; '.join(p['name'] for p in malos[:5]))
+            comp[k] = [p for p in comp[k] if p not in malos]
     if not comp['agencias']:
         aviso('No hay agencias: el estudio de agencias usará la rejilla de demostración para la competencia.')
     lineas_rio = rio(bbox) or prev.get('rio', [])
