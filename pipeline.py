@@ -80,14 +80,14 @@ def overpass(query):
     ultimo = None
     cab = {**UA, 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'}
     for ep in URL['overpass']:
-        for intento in range(2):
+        for intento in range(3):
             try:
                 r = requests.post(ep, data={'data': query}, headers=cab, timeout=400)
                 if r.status_code != 200:
                     log(f'Overpass {ep} → HTTP {r.status_code}: {r.text[:160]!r}')
                     ultimo = RuntimeError(f'HTTP {r.status_code}')
-                    if r.status_code in (429, 502, 503, 504) and intento == 0:
-                        time.sleep(20)
+                    if r.status_code in (429, 502, 503, 504) and intento < 2:
+                        time.sleep(30 * (intento + 1))
                         continue
                     break
                 return r.json()
@@ -546,6 +546,15 @@ def centro_hex(q, r):
     return R * math.sqrt(3) * (q + r / 2), R * 1.5 * r
 
 
+def anteriores():
+    """Datos de la ejecución anterior, para no perder lo que este mes no responda."""
+    try:
+        t = SALIDA.read_text(encoding='utf-8')
+        return json.loads(t[t.index('{'):t.rindex('}') + 1])
+    except Exception:
+        return {}
+
+
 def construir():
     secs = secciones()
     rent = renta()
@@ -625,11 +634,15 @@ def construir():
     # 4) Competencia y río
     allx = np.concatenate([r[:, 0] for s in secs for a in s['polis'] for r in a]); ally = np.concatenate([r[:, 1] for s in secs for a in s['polis'] for r in a])
     bbox = (LAT0 + ally.min() / KY - .005, LON0 + allx.min() / KX - .005, LAT0 + ally.max() / KY + .005, LON0 + allx.max() / KX + .005)
+    prev = anteriores()
     comp = osm(bbox)
+    if not any(comp.values()) and prev.get('comp'):
+        comp = {k: [{**p, 'src': 'anterior'} for p in v if p.get('src') != 'aragon'] for k, v in prev['comp'].items()}
+        aviso('Se reutilizan los negocios de OpenStreetMap de la ejecución anterior.')
     comp['agencias'] = fusiona(agencias_aragon(), comp['agencias'])
     if not comp['agencias']:
         aviso('No hay agencias: el estudio de agencias usará la rejilla de demostración para la competencia.')
-    lineas_rio = rio(bbox)
+    lineas_rio = rio(bbox) or prev.get('rio', [])
 
     # 5) Distancias por calles al competidor que «cubre» cada sector
     origenes = list(zip(cx.tolist(), cy.tolist()))
@@ -646,7 +659,7 @@ def construir():
         dist[sec] = d
 
     for sec in comp:
-        comp[sec] = [{'x': round(p['x']), 'y': round(p['y']), 'name': p['name'][:60], 'tipo': p['tipo']} for p in comp[sec]]
+        comp[sec] = [{'x': round(p['x']), 'y': round(p['y']), 'name': p['name'][:60], 'tipo': p['tipo'], 'src': p.get('src', 'osm')} for p in comp[sec]]
 
     return {
         'meta': {'generado': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d'), 'fuentes': FUENTES, 'avisos': AVISOS,
