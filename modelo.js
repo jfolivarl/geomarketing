@@ -37,6 +37,15 @@ for (let i = 0; i < 32; i++){
   ag0.push({n:i + 1, x:-300 + k * Math.cos(a) * 1.2, y:300 + k * Math.sin(a) * .8, A:1, tipo:'agencia', name:'Agencia de viajes ' + (i + 1)});
 }
 
+/* ============ Datos reales (datos.js, generado por pipeline.py) ============
+   Si existe, sustituye la rejilla de demostración por las teselas reales. */
+const DATOS = (typeof window !== 'undefined' && window.DATOS && window.DATOS.teselas && window.DATOS.teselas.length) ? window.DATOS : null;
+const DEMO_ON = !DATOS;
+if (DATOS){ cells.length = 0; DATOS.teselas.forEach(t => cells.push({...t, d:0})); }
+/* Río: polilíneas en metros locales */
+const RIO = DATOS && DATOS.rio && DATOS.rio.length ? DATOS.rio : [Array.from({length:83}, (_, i) => { const x = -8200 + i * 200; return [x, riverY(x)]; })];
+const FECHA_DATOS = DATOS ? DATOS.meta.generado : null;
+
 /* ============ Modelo de demanda ============
    Probabilidad de viajar (Encuesta de Turismo de Residentes, INE, media nacional):
    por edad 16-34 78,8 %, 35-64 72,9 %, 65+ 53,3 %; por ingresos del hogar al mes
@@ -71,9 +80,9 @@ const SECTORES = {
     t:{uni:'cortes', Uni:'Cortes', comp:'peluquerías infantiles', compSg:'peluquería', Comp:'Peluquerías', CompSg:'Peluquería', sinFrase:'familias que hoy van a una peluquería general o cortan en casa', demandaT:'Demanda de cortes', distTxt:'5 minutos en coche', cubreTxt:'a menos de 1,5 km'},
     /* Cortes al año por niño: supuestos orientativos (más frecuentes en edad escolar) */
     segs:{
-      todos:{t:'Todos los niños de 0 a 12', f:c => c.p0 * (.37 * 4 + .44 * 7)},
-      peques:{t:'Primera infancia (0 a 5 años)', f:c => c.p0 * .37 * 4},
-      escolares:{t:'Escolares (6 a 12 años)', f:c => c.p0 * .44 * 7}
+      todos:{t:'Todos los niños de 0 a 12', f:c => (c.k012 ?? c.p0 * .81) * (.45 * 4 + .55 * 7)},
+      peques:{t:'Primera infancia (0 a 5 años)', f:c => (c.k012 ?? c.p0 * .81) * .45 * 4},
+      escolares:{t:'Escolares (6 a 12 años)', f:c => (c.k012 ?? c.p0 * .81) * .55 * 7}
     },
     renta:c => Math.min(1.5, Math.max(.6, (c.renta / 15000) ** .7)),
     comp:() => {
@@ -96,8 +105,15 @@ const SECTORES = {
 };
 const SECTOR = (typeof window !== 'undefined' && window.SECTOR) || 'agencias';
 const CFG = SECTORES[SECTOR], T = CFG.t;
-const agencias = CFG.comp();
-cells.forEach(c => { const cand = agencias.filter(CFG.cubre); c.dist = Math.min(...cand.map(a => Math.hypot(c.x - a.x, c.y - a.y))); });
+const ATRACTIVO = {agencia:1, infantil:2.5, general:.6, dentista:1};
+const REAL_COMP = DATOS && DATOS.comp && DATOS.comp[SECTOR] && DATOS.comp[SECTOR].length ? DATOS.comp[SECTOR] : null;
+const agencias = REAL_COMP ? REAL_COMP.map((a, i) => ({...a, n:i + 1, A:ATRACTIVO[a.tipo] || 1})) : CFG.comp();
+const REAL_DIST = REAL_COMP && DATOS.dist && DATOS.dist[SECTOR] && DATOS.dist[SECTOR].length === cells.length ? DATOS.dist[SECTOR] : null;
+cells.forEach((c, i) => {
+  if (REAL_DIST && REAL_DIST[i] != null){ c.dist = REAL_DIST[i]; return; }
+  let cand = agencias.filter(CFG.cubre); if (!cand.length) cand = agencias;
+  c.dist = Math.min(...cand.map(a => Math.hypot(c.x - a.x, c.y - a.y)));
+});
 const SEG = CFG.segs;
 const S = {seg:'todos', ind:'pop', k:3, beta:2, attr:1, newAg:null};
 const viaj = c => c.pop * SEG[S.seg].f(c) * CFG.renta(c);
@@ -176,7 +192,8 @@ function huff(stores){
   return sh;
 }
 
-const zonas = ZSEED.map((s, i) => { const cs = cells.filter(c => c.z === i); return {i, name:'Zona ' + (i + 1), cs, cx:cs.reduce((a, c) => a + c.x, 0) / cs.length, cy:cs.reduce((a, c) => a + c.y, 0) / cs.length}; });
+const zonas = DATOS ? DATOS.zonas.map((z, i) => ({i, name:z.name, cs:cells.filter(c => c.z === i), cx:z.cx, cy:z.cy})).filter(z => z.cs.length) : ZSEED.map((s, i) => { const cs = cells.filter(c => c.z === i); return {i, name:'Zona ' + (i + 1), cs, cx:cs.reduce((a, c) => a + c.x, 0) / cs.length, cy:cs.reduce((a, c) => a + c.y, 0) / cs.length}; });
+const zonaDe = c => zonas.find(z => z.i === c.z) || {name:'—'};
 const ranking = () => {
   const tot = cells.reduce((a, c) => a + c.v, 0), totPop = cells.reduce((a, c) => a + c.pop, 0);
   return zonas.map(z => { const v = z.cs.reduce((a, c) => a + c.v, 0), p = z.cs.reduce((a, c) => a + c.pop, 0); return {...z, v, p, share:v / tot, idx:v / p / (tot / totPop) * 100}; }).sort((a, b) => b.v - a.v);

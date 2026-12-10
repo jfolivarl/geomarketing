@@ -90,7 +90,7 @@ p{margin:0}
       <div class="tarjeta-c"><h3>Clínicas dentales</h3><p class="fecha">Negocio profesional</p><p>Población mayor con renta alta y pocas clínicas en su área de influencia.</p><div class="acciones"><button class="pill grande" disabled>Próximamente</button></div></div>
     </article>
   </section>
-  <p class="pie">Versión con datos de demostración · El flujo automático del repositorio carga las secciones censales reales.</p>
+  <p class="pie" id="pie">Versión con datos de demostración · El flujo automático del repositorio carga las secciones censales reales.</p>
 </main>
 
 <style>
@@ -196,20 +196,23 @@ p{margin:0}
 .perf span{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-size:14px}
 .perf em{font-style:normal;color:var(--oro);font-variant-numeric:tabular-nums}
 </style>
+<script src="datos.js"></script>
 <script src="modelo.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 /* ============ Dibujo de mapas (mismos datos que el visor) ============ */
-const VB = {x0:-7700, y1:5300, w:15400, h:10600};
+/* Encuadre de los mapas a partir de las teselas (sirve para la demostración y para los datos reales) */
+const VB = (() => { const xs = cells.map(c => c.x), ys = cells.map(c => c.y), m = R * 2.2, x0 = Math.min(...xs) - m, x1 = Math.max(...xs) + m, y0 = Math.min(...ys) - m, y1 = Math.max(...ys) + m; return {x0, y1, w:x1 - x0, h:y1 - y0}; })();
 const P = (x, y) => [Math.round(x - VB.x0), Math.round(VB.y1 - y)];
 const hexPath = c => { let d = ''; for (let i = 0; i < 6; i++){ const a = Math.PI / 180 * (60 * i + 30), [px, py] = P(c.x + R * Math.cos(a), c.y + R * Math.sin(a)); d += (i ? 'L' : 'M') + px + ' ' + py; } return d + 'Z'; };
-const river = (() => { let d = ''; for (let x = VB.x0; x <= -VB.x0; x += 200){ const [px, py] = P(x, riverY(x)); d += (d ? 'L' : 'M') + px + ' ' + py; } return `<path d="${d}" fill="none" stroke="#24507a" stroke-width="150" stroke-linecap="round"/>`; })();
-const furniture = `<g fill="none" stroke="#aab6c2" stroke-width="40"><path d="M500 10050v-160M500 10050h2000v-160"/></g><text x="2620" y="10070" fill="#aab6c2" font-size="320" font-family="Roboto,Arial">2 km</text><g transform="translate(14700 650)"><path d="M0-420L180 0 0-90-180 0z" fill="#aab6c2"/><text y="360" text-anchor="middle" fill="#aab6c2" font-size="320" font-family="Roboto,Arial">N</text></g>`;
-const txt = (x, y, t, s = 420, fill = '#fff', halo = true) => { const [px, py] = P(x, y); return `<text x="${px}" y="${py}" text-anchor="middle" dominant-baseline="middle" font-size="${s}" font-weight="700" font-family="Roboto,Arial" fill="${fill}"${halo ? ` stroke="#0b1722" stroke-width="${s / 4}" paint-order="stroke"` : ''}>${esc(t)}</text>`; };
-const lab = (x, y, t, s = 380) => { const [px, py] = P(x, y), w = String(t).length * s * .58 + s * .9, hh = s * 1.55; return `<g><rect x="${px - w / 2}" y="${py - hh / 2}" width="${w}" height="${hh}" rx="${s * .45}" fill="#0b1722" fill-opacity=".68" stroke="#fff" stroke-opacity=".22" stroke-width="${s / 14}"/><text x="${px}" y="${py + s * .05}" text-anchor="middle" dominant-baseline="middle" font-size="${s}" font-weight="600" font-family="Roboto,Arial" fill="#fff">${esc(t)}</text></g>`; };
-const dot = (x, y, r, fill, sw = 40) => { const [px, py] = P(x, y); return `<circle cx="${px}" cy="${py}" r="${r}" fill="${fill}" stroke="#0b1722" stroke-width="${sw}"/>`; };
-const mapSVG = (fill, over = '', label = '', furn = true, ar = 'xMidYMid meet') => `<svg viewBox="0 0 ${VB.w} ${VB.h}" preserveAspectRatio="${ar}" role="img" aria-label="${esc(label)}">${cells.map(c => `<path d="${hexPath(c)}" fill="${fill(c)}" stroke="#0c1925" stroke-width="45"/>`).join('')}${river}${over}${furn ? furniture : ''}</svg>`;
+const river = RIO.map(l => `<path d="${l.map(([x, y], i) => { const [px, py] = P(x, y); return (i ? 'L' : 'M') + px + ' ' + py; }).join('')}" fill="none" stroke="#24507a" stroke-width="${Math.round(VB.w / 100)}" stroke-linecap="round"/>`).join('');
+const U = VB.w / 15400;   /* escala de rótulos y piezas respecto al encuadre de referencia */
+const furniture = `<g fill="none" stroke="#aab6c2" stroke-width="${40 * U}"><path d="M${500 * U} ${VB.h - 550 * U}v${-160 * U}M${500 * U} ${VB.h - 550 * U}h2000v${-160 * U}"/></g><text x="${500 * U + 2120}" y="${VB.h - 530 * U}" fill="#aab6c2" font-size="${320 * U}" font-family="Roboto,Arial">2 km</text><g transform="translate(${VB.w - 700 * U} ${650 * U}) scale(${U})"><path d="M0-420L180 0 0-90-180 0z" fill="#aab6c2"/><text y="360" text-anchor="middle" fill="#aab6c2" font-size="320" font-family="Roboto,Arial">N</text></g>`;
+const txt = (x, y, t, s = 420, fill = '#fff', halo = true) => { s *= U; const [px, py] = P(x, y); return `<text x="${px}" y="${py}" text-anchor="middle" dominant-baseline="middle" font-size="${s}" font-weight="700" font-family="Roboto,Arial" fill="${fill}"${halo ? ` stroke="#0b1722" stroke-width="${s / 4}" paint-order="stroke"` : ''}>${esc(t)}</text>`; };
+const lab = (x, y, t, s = 380) => { s *= U; const [px, py] = P(x, y), w = String(t).length * s * .58 + s * .9, hh = s * 1.55; return `<g><rect x="${px - w / 2}" y="${py - hh / 2}" width="${w}" height="${hh}" rx="${s * .45}" fill="#0b1722" fill-opacity=".68" stroke="#fff" stroke-opacity=".22" stroke-width="${s / 14}"/><text x="${px}" y="${py + s * .05}" text-anchor="middle" dominant-baseline="middle" font-size="${s}" font-weight="600" font-family="Roboto,Arial" fill="#fff">${esc(t)}</text></g>`; };
+const dot = (x, y, r, fill, sw = 40) => { r *= U; sw *= U; const [px, py] = P(x, y); return `<circle cx="${px}" cy="${py}" r="${r}" fill="${fill}" stroke="#0b1722" stroke-width="${sw}"/>`; };
+const mapSVG = (fill, over = '', label = '', furn = true, ar = 'xMidYMid meet') => `<svg viewBox="0 0 ${VB.w} ${VB.h}" preserveAspectRatio="${ar}" role="img" aria-label="${esc(label)}">${cells.map(c => `<path d="${hexPath(c)}" fill="${fill(c)}" stroke="#0c1925" stroke-width="${45 * U}"/>`).join('')}${river}${over}${furn ? furniture : ''}</svg>`;
 const sw = (c, t) => `<span class="sw"><i style="background:${c}"></i>${esc(t)}</span>`;
 const qb = v => { const s = [...v].sort((a, b) => a - b); return [.2, .4, .6, .8].map(q => s[Math.floor(q * (s.length - 1))]); };
 const cl = (v, br) => { const i = br.findIndex(b => v <= b); return i < 0 ? br.length : i; };
@@ -229,7 +232,7 @@ const sinAg = cells.filter(c => c.dist > 1200), unc800 = sum(cells.filter(c => c
 const base = STORES(), before = huff(base), after = huff([...base, {...SITES[0], A:1}]);
 cells.forEach(c => { c.pn = c.p[c.p.length - 1]; });
 const cap = after[after.length - 1], loss = base.map((s, j) => ({name:s.name, d:before[j] - after[j], pc:(before[j] - after[j]) / before[j]})).sort((a, b) => b.d - a.d);
-const rentaMed = sum(cells, c => c.renta * c.pop) / POP, s1 = SITES[0], z1 = zonas[s1.z].name;
+const rentaMed = sum(cells, c => c.renta * c.pop) / POP, s1 = SITES[0], z1 = zonaDe(s1).name;
 const prof = PERF.map(p => ({...p, pop:sum(p.cs, c => c.pop)})).sort((a, b) => b.pop - a.pop);
 const brD = qb(cells.map(c => c.v)), agDots = '<defs><radialGradient id="esfOro" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#d9f4f5"/><stop offset=".45" stop-color="#5ccdd5"/><stop offset="1" stop-color="#14808A"/></radialGradient></defs>' + agencias.map(a => dot(a.x, a.y, 150, 'url(#esfOro)', 0).replace('stroke="#0b1722" stroke-width="0"', 'stroke="#fff" stroke-width="30" fill-opacity=".85"')).join('');
 
@@ -241,7 +244,8 @@ $('iluPelu').insertAdjacentHTML('afterbegin', hexBg('#3CC0CA', '<circle cx="6" c
 $('iluDent').insertAdjacentHTML('afterbegin', hexBg('#3CC0CA', '<path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.5 4.5 2 7 .5 3 1 6.5 2.5 6.5s1.5-3 2.5-5 1.5-2 2-2 1 0 2 2 1 5 2.5 5 2-3.5 2.5-6.5c.5-2.5 2-4 2-7C21 5 19.5 3 17 3c-2 0-3 1-5 1S9 3 7 3z"/>'));
 
 /* ============ Piezas de las hojas ============ */
-const SRC = 'Fuente: elaboración propia con datos del INE, Ayuntamiento de Zaragoza y Gobierno de Aragón (demostración).';
+const SRC = DEMO_ON ? 'Fuente: elaboración propia con datos del INE, Ayuntamiento de Zaragoza y Gobierno de Aragón (demostración).' : `Fuente: elaboración propia con datos del INE, Ayuntamiento de Zaragoza, Gobierno de Aragón, IGN y OpenStreetMap (${FECHA_DATOS}).`;
+if (!DEMO_ON) $('pie').textContent = `Datos reales actualizados el ${FECHA_DATOS} · Se renuevan cada mes de forma automática.`;
 const card = (kick, title, body, extra = '', wide = false) => `<article class="tj${wide ? ' ancha' : ''}">${extra}<div class="tj-c"><span class="kick">${kick}</span><h3>${title}</h3>${body}</div></article>`;
 const figCard = (n, title, svg, leg, text, more = '') => `<article class="tj">${'<div class="map">' + svg + '</div>'}<div class="tj-c"><span class="kick">Figura ${n}</span><h3>${title}</h3><div class="leg">${leg}</div><p>${text}</p>${more}</div><p class="fuente">${SRC}</p></article>`;
 const carrusel = (id, items) => `<div class="carr"><div class="carril" id="${id}" tabindex="0" aria-label="Tarjetas: desliza o usa las flechas">${items.join('')}</div><div class="carr-nav"><button class="ib" data-c="${id}" data-d="-1" aria-label="Anterior">‹</button><span id="${id}-n">1 / ${items.length}</span><button class="ib" data-c="${id}" data-d="1" aria-label="Siguiente">›</button></div></div>`;
@@ -308,11 +312,11 @@ function pick(k){
 
 /* ============ Conclusiones ============ */
 const CONC = () => `<p class="intro">Tres decisiones, cada una con el mapa que la justifica.</p>` + carrusel('carCon', [
-  card('Decisión 1', '¿Dónde abrir?', `<p>La mejor ubicación está en <b>${esc(z1)}</b>: cubre la mayor bolsa de viajeros sin agencia a 10 minutos y se quedaría con el <b>${nf(cap / TOT * 100, 1)} %</b> del mercado, por encima de una agencia media.</p><p>Como alternativas, ${SITES.slice(1).map(s => `${esc(zonas[s.z].name)} (celda ${s.id})`).join(' y ')}.</p>`, `<div class="map">${mapSVG(c => c.site === 1 ? '#D6AD55' : c.site ? '#7a6635' : '#1b3048', agDots + SITES.map(s => dot(s.x, s.y, 300, '#fff', 60) + txt(s.x, s.y, s.n, 360, '#0b1722', false)).join(''), 'Ubicación recomendada')}</div><div class="tj-c" style="padding-bottom:0"><div class="leg">${sw('#D6AD55', 'Área de la ubicación 1')}${sw('#7a6635', 'Alternativas 2 y 3')}${sw('#3CC0CA', 'Agencias actuales')}</div></div>`),
+  card('Decisión 1', '¿Dónde abrir?', `<p>La mejor ubicación está en <b>${esc(z1)}</b>: cubre la mayor bolsa de viajeros sin agencia a 10 minutos y se quedaría con el <b>${nf(cap / TOT * 100, 1)} %</b> del mercado, por encima de una agencia media.</p><p>Como alternativas, ${SITES.slice(1).map(s => `${esc(zonaDe(s).name)} (celda ${s.id})`).join(' y ')}.</p>`, `<div class="map">${mapSVG(c => c.site === 1 ? '#D6AD55' : c.site ? '#7a6635' : '#1b3048', agDots + SITES.map(s => dot(s.x, s.y, 300, '#fff', 60) + txt(s.x, s.y, s.n, 360, '#0b1722', false)).join(''), 'Ubicación recomendada')}</div><div class="tj-c" style="padding-bottom:0"><div class="leg">${sw('#D6AD55', 'Área de la ubicación 1')}${sw('#7a6635', 'Alternativas 2 y 3')}${sw('#3CC0CA', 'Agencias actuales')}</div></div>`),
   card('Decisión 2', '¿Dónde anunciarse?', `<p>Las campañas por código postal deben empezar por <b>${esc(top3.map(z => z.name).join(', '))}</b>, que concentran más viajeros. La publicidad exterior rinde más en los puntos calientes.</p>`, `<div class="map">${mapSVG(c => c.gi >= 1.96 ? '#b9646c' : top3.some(z => z.i === c.z) ? '#14808A' : '#1d3a55', top3.map((z, i) => lab(z.cx, z.cy, `${i + 1}. ${z.name}`, 400)).join(''), 'Zonas para campañas')}</div><div class="tj-c" style="padding-bottom:0"><div class="leg">${sw('#14808A', 'Zonas prioritarias')}${sw('#b9646c', 'Puntos calientes')}</div></div>`),
   card('Decisión 3', '¿Qué vender en cada barrio?', `<table class="mini">${prof.map(p => `<tr><td>${sw(PAL.cl[p.k], '')}</td><td><b>${esc(p.name)}</b><br>${esc(p.prod)}</td></tr>`).join('')}</table>`, `<div class="map">${mapSVG(c => PAL.cl[c.k], '', 'Perfiles de barrio')}</div>`),
   card('Por perfil', 'La mejor zona para cada viajero', `<div class="perf">${segTop.map(s => `<div><b>${esc(s.t)}</b><span>${esc(s.top.name)}<em>índice ${nf(s.top.idx)}</em></span></div>`).join('')}</div><p style="font-size:13px;color:var(--muted)">Índice de potencial: 100 = media de la ciudad.</p>`),
-  card('Siguiente paso', 'De la demostración al estudio real', `<p>Con el repositorio en marcha, el flujo automático sustituye la rejilla por las secciones censales reales y todas las tarjetas se recalculan.</p><p>Después llegan las isócronas por calles y transporte público, la calibración del modelo de Huff y un informe por zona para presentar a clientes.</p>`)
+  card('Siguiente paso', DEMO_ON ? 'De la demostración al estudio real' : 'Cómo seguir mejorando', `<p>${DEMO_ON ? 'Con el repositorio en marcha, el flujo automático sustituye la rejilla por las secciones censales reales y todas las tarjetas se recalculan.' : 'Los datos se renuevan solos cada mes: población, renta, negocios y distancias por calles.'}</p><p>Después llegan las isócronas por calles y transporte público, la calibración del modelo de Huff y un informe por zona para presentar a clientes.</p>`)
 ]);
 
 /* ============ Navegación entre ficha y hojas ============ */
