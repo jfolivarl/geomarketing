@@ -12,12 +12,12 @@ const PROD = (() => {
   if (SECTOR !== 'agencias') return null;
 
   const LIST = [
-    {k:'gran', tl:'gran viaje', t:'Gran viaje', d:'Japón, Islandia, Egipto, circuitos a medida: de 8.000 a 20.000 € por viaje', base:.16, umbral:60000, w:{p2:.3, p65:.15, ext:-.25}, tau:10, on:.20, col:'#D6AD55'},
-    {k:'crucero', tl:'cruceros', t:'Cruceros', d:'Cruceros y circuitos organizados: de 2.000 a 5.000 € por persona', base:.10, umbral:40000, w:{p65:.55, p2:.2, p1:-.35}, tau:10, on:.25, col:'#5b9cc4'},
-    {k:'disney', tl:'Disney y parques', t:'Disney y parques', d:'Parques temáticos y paquetes familiares: de 3.000 a 6.000 € por familia', base:.07, umbral:40000, w:{k012:.85, hh:.2}, tau:8, on:.30, col:'#F28B82'},
+    {k:'gran', tl:'gran viaje', t:'Gran viaje', d:'Japón, Islandia, Egipto, circuitos a medida: de 8.000 a 20.000 € por viaje', base:.03, umbral:60000, w:{p2:.3, p65:.15, ext:-.25}, tau:10, on:.20, col:'#D6AD55'},
+    {k:'crucero', tl:'cruceros', t:'Cruceros', d:'Cruceros y circuitos organizados: de 2.000 a 5.000 € por persona', base:.05, umbral:40000, w:{p65:.55, p2:.2, p1:-.35}, tau:10, on:.25, col:'#5b9cc4'},
+    {k:'disney', tl:'Disney y parques', t:'Disney y parques', d:'Parques temáticos y paquetes familiares: de 3.000 a 6.000 € por familia', base:.04, umbral:40000, w:{k012:.85, hh:.2}, tau:8, on:.30, col:'#F28B82'},
     {k:'etnico', tl:'viaje étnico', t:'Viaje étnico', d:'Visitar a la familia en el país de origen', base:.10, w:{ext:1.1, renta:-.2}, tau:8, on:.35, col:'#7fd18b'},
-    {k:'vuelo', tl:'solo vuelo y billetes', t:'Solo vuelo y billetes', d:'Billetes de avión, tren y autobús', base:.32, w:{p1:.5, ext:.4, renta:.1}, tau:4, on:.55, col:'#a99af2'},
-    {k:'escapada', tl:'solo alojamiento y escapadas', t:'Solo alojamiento y escapadas', d:'Hotel, puentes y fines de semana', base:.25, umbral:25000, w:{p2:.3, p1:.2, k012:.1}, tau:5, on:.45, col:'#3CC0CA'}
+    {k:'vuelo', tl:'solo vuelo y billetes', t:'Solo vuelo y billetes', d:'Billetes de avión, tren y autobús', base:.43, w:{p1:.5, ext:.4, renta:.1}, tau:4, on:.55, col:'#a99af2'},
+    {k:'escapada', tl:'solo alojamiento y escapadas', t:'Solo alojamiento y escapadas', d:'Hotel, puentes y fines de semana', base:.35, umbral:25000, w:{p2:.3, p1:.2, k012:.1}, tau:5, on:.45, col:'#3CC0CA'}
   ];
 
   /* Población extranjera: dato real si viene; en la demostración, un patrón sintético */
@@ -87,8 +87,8 @@ const PROD = (() => {
     for (const o of g){ if (out.every(s => Math.hypot(s.c.x - o.c.x, s.c.y - o.c.y) > 1500)) out.push(o); if (out.length === 3) break; }
     return BEST[pi] = out.map((o, i) => ({...o.c, n:i + 1, cap:o.v, share:o.v / CITY[pi]}));
   }
-  /* Radio aproximado al que llega cada producto (tiempo = 1,5·τ) */
-  const alcance = p => Math.round(Math.max(p.tau * 1.5 * 80 / 1.3, Math.max(0, (p.tau * 1.5 - 350 / 80 - 6 - 250 / 80) * 250 / 1.2)) / 100) * 100;
+  /* Distancia a la que el atractivo de un local cae por debajo del 8 % (tiempo = 2,5·τ), a pie o en bus y tranvía */
+  const alcance = p => Math.round(Math.max(p.tau * 2.5 * 80 / 1.3, Math.max(0, (p.tau * 2.5 - 350 / 80 - 6 - 250 / 80) * 250 / 1.2)) / 100) * 100;
 
   return {LIST, CITY, CITYMIX, ONLINE, HAS_EXT, HAS_PT, PUEDE_CITY, mejores, alcance, capta, hogar};
 })();
