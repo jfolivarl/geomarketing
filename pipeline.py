@@ -433,12 +433,49 @@ def agencias_aragon():
     return out
 
 
-def fusiona(a, b, umbral=60):
-    """Une dos listas de puntos y descarta duplicados a menos de «umbral» metros."""
+MARCA_CLAVE = {'Viajes El Corte Inglés': 'corte ingl', 'Halcón Viajes': 'halc', 'B the travel brand': r'b ?the ?travel|b ?travel|barcel', 'Viajes Carrefour': 'carrefour',
+               'Azul Marino': r'azul ?marino', 'Nautalia': 'nautalia', 'Viajes Eroski': 'eroski'}
+
+
+def misma_marca(p, q):
+    """True si los dos puntos son de la misma marca de cadena (por el nombre)."""
+    for pat in MARCA_CLAVE.values():
+        if re.search(pat, p.get('name', ''), re.I) and re.search(pat, q.get('name', ''), re.I):
+            return True
+    return False
+
+
+def fusiona(a, b, umbral=60, umbral_marca=250):
+    """Une dos listas de puntos y descarta duplicados: a menos de «umbral» metros,
+    o a menos de «umbral_marca» si son de la misma cadena (las coordenadas de cada fuente difieren)."""
     out = list(a)
     for p in b:
-        if all(math.hypot(p['x'] - q['x'], p['y'] - q['y']) > umbral for q in out):
+        if all(math.hypot(p['x'] - q['x'], p['y'] - q['y']) > (umbral_marca if misma_marca(p, q) else umbral) for q in out):
             out.append(p)
+    return out
+
+
+def agencias_marcas():
+    """Oficinas físicas de las grandes cadenas (marcas.csv, mantenido a mano): no están en el registro de Aragón
+    porque se dan de alta en su comunidad de origen, y OpenStreetMap no las tiene todas."""
+    ruta = Path(__file__).resolve().with_name('marcas.csv')
+    if not ruta.exists():
+        return []
+    filas = list(csv.DictReader(open(ruta, encoding='utf-8'), delimiter=';'))
+    out, fallos = [], []
+    for f in filas:
+        q = limpia_direccion(f['direccion'])
+        g = geocodifica(q + ', Zaragoza')
+        time.sleep(0.25)
+        if not g:
+            fallos.append(f"{f['marca']}: {f['direccion']}")
+            continue
+        x, y = a_local(g[0], g[1])
+        out.append({'x': float(x), 'y': float(y), 'name': f['marca'], 'tipo': 'agencia', 'src': 'marca'})
+    log(f'oficinas de cadenas: {len(out)} de {len(filas)} geocodificadas' + (f" · sin resultado: {'; '.join(fallos)}" if fallos else ''))
+    if fallos:
+        aviso(f'{len(fallos)} oficinas de cadenas sin geocodificar: ' + '; '.join(fallos))
+    fuente('Oficinas de cadenas (marcas.csv)', 'ok' if out else 'error', f'{len(out)} de {len(filas)} geocodificadas con CartoCiudad')
     return out
 
 
@@ -637,9 +674,9 @@ def construir():
     prev = anteriores()
     comp = osm(bbox)
     if not any(comp.values()) and prev.get('comp'):
-        comp = {k: [{**p, 'src': 'anterior'} for p in v if p.get('src') != 'aragon'] for k, v in prev['comp'].items()}
+        comp = {k: [{**p, 'src': 'anterior'} for p in v if p.get('src') not in ('aragon', 'marca')] for k, v in prev['comp'].items()}
         aviso('Se reutilizan los negocios de OpenStreetMap de la ejecución anterior.')
-    comp['agencias'] = fusiona(agencias_aragon(), comp['agencias'])
+    comp['agencias'] = fusiona(fusiona(agencias_marcas(), agencias_aragon()), comp['agencias'])
     if not comp['agencias']:
         aviso('No hay agencias: el estudio de agencias usará la rejilla de demostración para la competencia.')
     lineas_rio = rio(bbox) or prev.get('rio', [])

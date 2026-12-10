@@ -67,6 +67,7 @@ Si una fuente falla, el flujo sigue con las demás y lo anota; si falla la pobla
 | Juntas municipales | Ayuntamiento de Zaragoza | Nombres de zona |
 | Agencias de viaje registradas | Gobierno de Aragón (Aragón Open Data) | Competencia |
 | CartoCiudad | Instituto Geográfico Nacional | Geocodificación |
+| Oficinas de cadenas (`marcas.csv`) | Webs de las marcas y directorios (Tiendeo, Páginas Amarillas) | Competencia: El Corte Inglés, Halcón, B the travel brand, Carrefour… |
 | Negocios, río Ebro y calles | OpenStreetMap (Overpass) | Competencia, cartografía y distancias |
 | Encuesta de Turismo de Residentes | INE | Probabilidad de viajar por edad e ingresos |
 
