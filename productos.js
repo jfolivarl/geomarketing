@@ -12,12 +12,12 @@ const PROD = (() => {
   if (SECTOR !== 'agencias') return null;
 
   const LIST = [
-    {k:'gran', t:'Gran viaje', d:'Larga distancia, circuitos y viajes a medida', base:.16, w:{renta:.75, p2:.3, ext:-.25}, tau:22, on:.20, col:'#D6AD55'},
-    {k:'crucero', t:'Cruceros', d:'Cruceros y circuitos organizados', base:.10, w:{renta:.4, p65:.55, p2:.2, p1:-.35}, tau:22, on:.25, col:'#5b9cc4'},
-    {k:'disney', t:'Disney y parques', d:'Parques temáticos y paquetes familiares', base:.07, w:{k012:.85, renta:.3, hh:.2}, tau:15, on:.30, col:'#F28B82'},
-    {k:'etnico', t:'Viaje étnico', d:'Visitar a la familia en el país de origen', base:.10, w:{ext:1.1, renta:-.2}, tau:15, on:.35, col:'#7fd18b'},
-    {k:'vuelo', t:'Solo vuelo y billetes', d:'Billetes de avión, tren y autobús', base:.32, w:{p1:.5, ext:.4, renta:.1}, tau:6, on:.55, col:'#a99af2'},
-    {k:'escapada', t:'Solo alojamiento y escapadas', d:'Hotel, puentes y fines de semana', base:.25, w:{p2:.3, renta:.25, p1:.2, k012:.1}, tau:8, on:.45, col:'#3CC0CA'}
+    {k:'gran', tl:'gran viaje', t:'Gran viaje', d:'Larga distancia, circuitos y viajes a medida', base:.16, w:{renta:.75, p2:.3, ext:-.25}, tau:22, on:.20, col:'#D6AD55'},
+    {k:'crucero', tl:'cruceros', t:'Cruceros', d:'Cruceros y circuitos organizados', base:.10, w:{renta:.4, p65:.55, p2:.2, p1:-.35}, tau:22, on:.25, col:'#5b9cc4'},
+    {k:'disney', tl:'Disney y parques', t:'Disney y parques', d:'Parques temáticos y paquetes familiares', base:.07, w:{k012:.85, renta:.3, hh:.2}, tau:15, on:.30, col:'#F28B82'},
+    {k:'etnico', tl:'viaje étnico', t:'Viaje étnico', d:'Visitar a la familia en el país de origen', base:.10, w:{ext:1.1, renta:-.2}, tau:15, on:.35, col:'#7fd18b'},
+    {k:'vuelo', tl:'solo vuelo y billetes', t:'Solo vuelo y billetes', d:'Billetes de avión, tren y autobús', base:.32, w:{p1:.5, ext:.4, renta:.1}, tau:6, on:.55, col:'#a99af2'},
+    {k:'escapada', tl:'solo alojamiento y escapadas', t:'Solo alojamiento y escapadas', d:'Hotel, puentes y fines de semana', base:.25, w:{p2:.3, renta:.25, p1:.2, k012:.1}, tau:8, on:.45, col:'#3CC0CA'}
   ];
 
   /* Población extranjera: dato real si viene; en la demostración, un patrón sintético */
@@ -38,7 +38,7 @@ const PROD = (() => {
   /* Mezcla de producto por tesela y viajeros por producto */
   const viajT = c => c.pop * SEG.todos.f(c) * CFG.renta(c);
   cells.forEach(c => {
-    const sc = LIST.map(p => p.base * Math.exp(Object.entries(p.w).reduce((a, [v, w]) => a + w * z(c, v), 0)));
+    const sc = LIST.map(p => p.base * Math.exp(.75 * Object.entries(p.w).reduce((a, [v, w]) => a + w * z(c, v), 0)));
     const tot = sc.reduce((a, b) => a + b, 0), vt = viajT(c);
     c.mix = sc.map(s => s / tot);
     c.dp = c.mix.map(m => m * vt);
@@ -56,18 +56,19 @@ const PROD = (() => {
   const tiempo = (c, d, dpsDest) => Math.min(d * 1.3 / 80, dC(c) / 80 + 6 + d * 1.2 / 250 + dpsDest / 80);
   const T_AG = cells.map(c => agencias.map(a => tiempo(c, Math.hypot(c.x - a.x, c.y - a.y), dA(a))));
 
-  /* Huff por producto con la compra online como alternativa: un local a 1,5·τ minutos empata con internet */
+  /* Huff por producto. Una parte de cada producto se compra por internet (p.on, supuesto); el resto elige
+     entre las agencias físicas según atractivo y tiempo, o no va a ninguna si todas quedan lejos (más de 1,5·τ) */
   const S_ = LIST.map(p => cells.map((c, ci) => agencias.reduce((a, ag, j) => a + (ag.A || 1) * Math.exp(-T_AG[ci][j] / p.tau), 0)));
   const O = LIST.map(p => Math.exp(-1.5));
   function capta(pi, site){
     const p = LIST[pi];
     return cells.reduce((acc, c, ci) => {
       const a = Math.exp(-tiempo(c, Math.hypot(c.x - site.x, c.y - site.y), site.dps ?? dC(site)) / p.tau);
-      return acc + c.dp[pi] * a / (a + S_[pi][ci] + O[pi]);
+      return acc + c.dp[pi] * (1 - p.on) * a / (a + S_[pi][ci] + O[pi]);
     }, 0);
   }
-  /* Cuota que hoy se va a internet o a ninguna agencia */
-  const ONLINE = LIST.map((p, pi) => cells.reduce((a, c, ci) => a + c.dp[pi] * O[pi] / (S_[pi][ci] + O[pi]), 0) / CITY[pi]);
+  /* Parte que hoy no compra en ninguna agencia física: internet (supuesto) + quien la tiene demasiado lejos */
+  const ONLINE = LIST.map((p, pi) => p.on + (1 - p.on) * cells.reduce((a, c, ci) => a + c.dp[pi] * O[pi] / (S_[pi][ci] + O[pi]), 0) / CITY[pi]);
 
   /* Mejores ubicaciones por producto: 3 teselas separadas al menos 1,5 km */
   const BEST = {};
