@@ -23,7 +23,7 @@ Estudios de localización y mercado con datos abiertos y análisis espacial. Cad
 - **Simulador de apertura** con el modelo gravitacional de Huff: cuota y canibalización.
 - **Zonas para campañas**: ranking copiable por zona (equivalente a código postal).
 - **Geocodificador** de direcciones con CartoCiudad (IGN).
-- **Productos**: mezcla de producto por tesela (gran viaje, cruceros, Disney y parques, viaje étnico, solo vuelo y billetes, solo alojamiento y escapadas) según edad, niños, población extranjera y poder adquisitivo (parte de los hogares que supera el umbral de renta de cada producto: 60.000 € para gran viaje, 40.000 € para cruceros y Disney); cercanía en tiempo a pie o en bus y tranvía, con un alcance distinto por producto; modelo de Huff por producto con la compra online como alternativa. Los pesos son supuestos (ver `productos.js`) que se pueden calibrar con ventas reales.
+- **Productos**: mezcla de producto por tesela (gran viaje, cruceros, Disney y parques, viaje étnico, solo vuelo y billetes, solo alojamiento y escapadas) según edad, niños, población extranjera y poder adquisitivo (parte de la población que supera el umbral de renta de cada producto: 25.000 € por persona para gran viaje, 19.000 € para cruceros, 40.000 € por hogar para Disney); cercanía en tiempo a pie o en bus y tranvía, con un alcance distinto por producto; modelo de Huff por producto con la compra online como alternativa. Los pesos son supuestos (ver `productos.js`) que se pueden calibrar con ventas reales.
 - **Mapas base**: azul oscuro, callejero (OpenStreetMap), mapa del IGN y satélite (ortofoto PNOA). La conclusión se abre sobre la ortofoto, a unos 3 km, con los límites y nombres de zona.
 
 ## Teselas hexagonales
