@@ -144,22 +144,30 @@ const HUF = [[.1, 'Residual (menos del 10 %)'], [.25, 'Disputada (10 – 25 %)']
 
 /* ============ Segmentación geodemográfica (k-means, k = 5) ============ */
 const VARS = ['p0', 'p1', 'p65', 'renta', 'hh'];
-const st = VARS.map(v => { const a = cells.map(c => c[v]), m = a.reduce((s, x) => s + x, 0) / a.length; return {m, s:Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / a.length)}; });
+/* Con datos reales cada tesela pesa según su población (las teselas rurales casi vacías no deforman los grupos) */
+const W = cells.map(c => DATOS ? Math.max(c.pop, 1) : 1), WT = W.reduce((a, b) => a + b, 0);
+const st = VARS.map(v => { const m = cells.reduce((s, c, i) => s + c[v] * W[i], 0) / WT; return {m, s:Math.sqrt(cells.reduce((s, c, i) => s + W[i] * (c[v] - m) ** 2, 0) / WT) || 1}; });
 const Z = cells.map(c => VARS.map((v, i) => (c[v] - st[i].m) / st[i].s));
 const d2 = (a, b) => a.reduce((s, x, i) => s + (x - b[i]) ** 2, 0);
-let cent = [Z[0]];
-while (cent.length < 5){ const w = Z.map(z => Math.min(...cent.map(c => d2(z, c)))), t = w.reduce((a, b) => a + b, 0); let r = rnd() * t, i = 0; while ((r -= w[i]) > 0) i++; cent.push(Z[i]); }
+let cent = [Z[DATOS ? W.indexOf(Math.max(...W)) : 0]];
+while (cent.length < 5){ const w = Z.map((z, i) => W[i] * Math.min(...cent.map(c => d2(z, c)))), t = w.reduce((a, b) => a + b, 0); let r = rnd() * t, i = 0; while ((r -= w[i]) > 0) i++; cent.push(Z[i]); }
 for (let it = 0; it < 60; it++){
   Z.forEach((z, i) => { let b = 0, bd = 1e9; cent.forEach((c, k) => { const d = d2(z, c); if (d < bd){ bd = d; b = k; } }); cells[i].k = b; });
-  cent = cent.map((c, k) => { const m = Z.filter((z, i) => cells[i].k === k); return m.length ? VARS.map((v, j) => m.reduce((s, z) => s + z[j], 0) / m.length) : c; });
+  cent = cent.map((c, k) => { const idx = Z.map((z, i) => i).filter(i => cells[i].k === k), wk = idx.reduce((s, i) => s + W[i], 0); return idx.length ? VARS.map((v, j) => idx.reduce((s, i) => s + Z[i][j] * W[i], 0) / wk) : c; });
 }
 const TRAIT = CFG.trait;
+/* Nombre de cada tipo: su rasgo más marcado y, si coincide con otro, el segundo rasgo o el nivel de renta */
+const MATIZ = {p0:'con niños', p1:'jóvenes', p65:'mayores', renta:'renta alta', hh:'hogares grandes'};
 const PERF = cent.map((c, k) => {
   const tr = VARS.map((v, i) => [v, c[i]]).filter(t => t[0] !== 'hh' || c[0] < .5).sort((a, b) => b[1] - a[1]);
   const top = tr[0][0], rz = c[3];
-  const name = TRAIT[top][0] + (top !== 'renta' && rz > .5 ? ' · renta alta' : rz < -.5 ? ' · renta modesta' : '');
-  const cs = cells.filter(x => x.k === k);
-  return {k, name, prod:TRAIT[top][1], cs};
+  const renta = top !== 'renta' && rz > .5 ? 'renta alta' : rz < -.5 ? 'renta modesta' : '';
+  return {k, top, tr, renta, name:TRAIT[top][0] + (renta ? ' · ' + renta : ''), prod:TRAIT[top][1], cs:cells.filter(x => x.k === k)};
+});
+PERF.forEach(p => {
+  if (PERF.filter(q => q.name === p.name).length < 2) return;
+  const sec = p.tr.find(t => t[0] !== p.top && t[0] !== 'renta' && t[1] > 0);
+  p.name = TRAIT[p.top][0] + ' · ' + (sec ? MATIZ[sec[0]] : p.renta || (p.tr[1] ? MATIZ[p.tr[1][0]] : ''));
 });
 const seen = {}; PERF.forEach(p => { seen[p.name] = (seen[p.name] || 0) + 1; if (seen[p.name] > 1) p.name += ' (' + seen[p.name] + ')'; });
 
@@ -192,6 +200,8 @@ function huff(stores){
   return sh;
 }
 
+/* Núcleo urbano: extensión que reúne el 95 % de la población (para encuadrar mapas sin los barrios rurales lejanos) */
+const CORE = (() => { const q = (k, lo, hi) => { const s = [...cells].sort((a, b) => a[k] - b[k]), tot = s.reduce((a, c) => a + c.pop, 0); let acc = 0, a = null, b = null; for (const c of s){ acc += c.pop; if (a === null && acc >= tot * lo) a = c[k]; if (b === null && acc >= tot * hi) b = c[k]; } return [a, b]; }; const [x0, x1] = q('x', .025, .975), [y0, y1] = q('y', .025, .975); return {x0:x0 - R * 2, x1:x1 + R * 2, y0:y0 - R * 2, y1:y1 + R * 2}; })();
 const zonas = DATOS ? DATOS.zonas.map((z, i) => ({i, name:z.name, cs:cells.filter(c => c.z === i), cx:z.cx, cy:z.cy})).filter(z => z.cs.length) : ZSEED.map((s, i) => { const cs = cells.filter(c => c.z === i); return {i, name:'Zona ' + (i + 1), cs, cx:cs.reduce((a, c) => a + c.x, 0) / cs.length, cy:cs.reduce((a, c) => a + c.y, 0) / cs.length}; });
 const zonaDe = c => zonas.find(z => z.i === c.z) || {name:'—'};
 const ranking = () => {
