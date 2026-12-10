@@ -1,0 +1,84 @@
+/* Geomarketing · Tipologías de producto (solo agencias de viajes)
+ *
+ * 1) Afinidad: cada tesela tiene una mezcla de producto según su población
+ *    (edad, niños, renta, población extranjera, tamaño del hogar). Pesos = supuestos
+ *    razonados a partir de estadísticas públicas de turismo; se pueden calibrar con ventas reales.
+ * 2) Cercanía según el transporte: tiempo = el menor entre ir a pie o en bus/tranvía.
+ *    Cada producto tiene su «paciencia» (τ, minutos): por un gran viaje se cruza la ciudad,
+ *    por un billete no.
+ * 3) Huff por producto con opción online: captación de un local nuevo en cada tesela.
+ */
+const PROD = (() => {
+  if (SECTOR !== 'agencias') return null;
+
+  const LIST = [
+    {k:'gran', t:'Gran viaje', d:'Larga distancia, circuitos y viajes a medida', base:.16, w:{renta:.75, p2:.3, ext:-.25}, tau:22, on:.20, col:'#D6AD55'},
+    {k:'crucero', t:'Cruceros', d:'Cruceros y circuitos organizados', base:.10, w:{renta:.4, p65:.55, p2:.2, p1:-.35}, tau:22, on:.25, col:'#5b9cc4'},
+    {k:'disney', t:'Disney y parques', d:'Parques temáticos y paquetes familiares', base:.07, w:{k012:.85, renta:.3, hh:.2}, tau:15, on:.30, col:'#F28B82'},
+    {k:'etnico', t:'Viaje étnico', d:'Visitar a la familia en el país de origen', base:.10, w:{ext:1.1, renta:-.2}, tau:15, on:.35, col:'#7fd18b'},
+    {k:'vuelo', t:'Solo vuelo y billetes', d:'Billetes de avión, tren y autobús', base:.32, w:{p1:.5, ext:.4, renta:.1}, tau:6, on:.55, col:'#a99af2'},
+    {k:'escapada', t:'Solo alojamiento y escapadas', d:'Hotel, puentes y fines de semana', base:.25, w:{p2:.3, renta:.25, p1:.2, k012:.1}, tau:8, on:.45, col:'#3CC0CA'}
+  ];
+
+  /* Población extranjera: dato real si viene; en la demostración, un patrón sintético */
+  const HAS_EXT = cells.some(c => c.ext != null) || DEMO_ON;
+  cells.forEach(c => {
+    if (c.k012 == null) c.k012 = c.p0 * .75;
+    if (c.ext == null) c.ext = HAS_EXT || !DEMO_ON ? null : Math.max(.03, .07 + .16 * gs(c.x, c.y, 3400, 400, 2300) + .06 * gs(c.x, c.y, 1500, -1700, 1600) - .04 * gs(c.x, c.y, -700, -1500, 2100));
+  });
+  const extMed = HAS_EXT ? cells.filter(c => c.ext != null).reduce((a, c) => a + c.ext * c.pop, 0) / cells.filter(c => c.ext != null).reduce((a, c) => a + c.pop, 0) : null;
+  cells.forEach(c => { if (c.ext == null) c.ext = extMed ?? .1; });
+
+  /* Variables estandarizadas (ponderadas por población) */
+  const V = ['renta', 'p0', 'k012', 'p1', 'p2', 'p65', 'ext', 'hh'];
+  const PW = cells.map(c => Math.max(c.pop, 1)), PT = PW.reduce((a, b) => a + b, 0);
+  const ST = Object.fromEntries(V.map(v => { const m = cells.reduce((s, c, i) => s + c[v] * PW[i], 0) / PT; return [v, {m, s:Math.sqrt(cells.reduce((s, c, i) => s + PW[i] * (c[v] - m) ** 2, 0) / PT) || 1}]; }));
+  const z = (c, v) => Math.max(-2.5, Math.min(2.5, (c[v] - ST[v].m) / ST[v].s));
+
+  /* Mezcla de producto por tesela y viajeros por producto */
+  const viajT = c => c.pop * SEG.todos.f(c) * CFG.renta(c);
+  cells.forEach(c => {
+    const sc = LIST.map(p => p.base * Math.exp(Object.entries(p.w).reduce((a, [v, w]) => a + w * z(c, v), 0)));
+    const tot = sc.reduce((a, b) => a + b, 0), vt = viajT(c);
+    c.mix = sc.map(s => s / tot);
+    c.dp = c.mix.map(m => m * vt);
+  });
+  const CITY = LIST.map((p, i) => cells.reduce((a, c) => a + c.dp[i], 0));
+  const CITYMIX = CITY.map(v => v / CITY.reduce((a, b) => a + b, 0));
+  cells.forEach(c => {
+    c.idx = c.mix.map((m, i) => m / CITYMIX[i] * 100);
+    c.dom = c.idx.indexOf(Math.max(...c.idx));
+  });
+
+  /* Tiempo de viaje: a pie (80 m/min, rodeo 1,3) o en bus/tranvía (andar a la parada + 6 min de espera + 250 m/min, rodeo 1,2) */
+  const HAS_PT = cells.some(c => c.dps != null);
+  const dC = c => c.dps ?? 350, dA = a => a.dps ?? 250;
+  const tiempo = (c, d, dpsDest) => Math.min(d * 1.3 / 80, dC(c) / 80 + 6 + d * 1.2 / 250 + dpsDest / 80);
+  const T_AG = cells.map(c => agencias.map(a => tiempo(c, Math.hypot(c.x - a.x, c.y - a.y), dA(a))));
+
+  /* Huff por producto con la compra online como alternativa: un local a 1,5·τ minutos empata con internet */
+  const S_ = LIST.map(p => cells.map((c, ci) => agencias.reduce((a, ag, j) => a + (ag.A || 1) * Math.exp(-T_AG[ci][j] / p.tau), 0)));
+  const O = LIST.map(p => Math.exp(-1.5));
+  function capta(pi, site){
+    const p = LIST[pi];
+    return cells.reduce((acc, c, ci) => {
+      const a = Math.exp(-tiempo(c, Math.hypot(c.x - site.x, c.y - site.y), site.dps ?? dC(site)) / p.tau);
+      return acc + c.dp[pi] * a / (a + S_[pi][ci] + O[pi]);
+    }, 0);
+  }
+  /* Cuota que hoy se va a internet o a ninguna agencia */
+  const ONLINE = LIST.map((p, pi) => cells.reduce((a, c, ci) => a + c.dp[pi] * O[pi] / (S_[pi][ci] + O[pi]), 0) / CITY[pi]);
+
+  /* Mejores ubicaciones por producto: 3 teselas separadas al menos 1,5 km */
+  const BEST = {};
+  function mejores(pi){
+    if (BEST[pi]) return BEST[pi];
+    const g = cells.filter(c => c.pop >= 300).map(c => ({c, v:capta(pi, c)})).sort((a, b) => b.v - a.v), out = [];
+    for (const o of g){ if (out.every(s => Math.hypot(s.c.x - o.c.x, s.c.y - o.c.y) > 1500)) out.push(o); if (out.length === 3) break; }
+    return BEST[pi] = out.map((o, i) => ({...o.c, n:i + 1, cap:o.v, share:o.v / CITY[pi]}));
+  }
+  /* Radio aproximado al que llega cada producto (tiempo = 1,5·τ) */
+  const alcance = p => Math.round(Math.max(p.tau * 1.5 * 80 / 1.3, Math.max(0, (p.tau * 1.5 - 350 / 80 - 6 - 250 / 80) * 250 / 1.2)) / 100) * 100;
+
+  return {LIST, CITY, CITYMIX, ONLINE, HAS_EXT, HAS_PT, mejores, alcance, capta};
+})();
