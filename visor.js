@@ -51,17 +51,6 @@ function chain(segs){
   });
   return out;
 }
-/* Núcleo urbano: teselas con 400 habitantes o más unidas al centro, sin contar los huecos interiores (parques) */
-const NUC = (() => {
-  const top = cells.reduce((a, b) => b.pop > a.pop ? b : a), comp = new Set([top]), st = [top];
-  while (st.length){ const c = st.pop(), [i, j] = ijOf(c); NB.forEach(([di, dj]) => { const n = CELLK.get(KEY(i + di, j + dj)); if (n && n.pop >= 400 && !comp.has(n)){ comp.add(n); st.push(n); } }); }
-  const IJ = [...comp].map(ijOf), in_ = new Set(IJ.map(p => KEY(...p))), i0 = Math.min(...IJ.map(p => p[0])) - 3, i1 = Math.max(...IJ.map(p => p[0])) + 3, j0 = Math.min(...IJ.map(p => p[1])) - 2, j1 = Math.max(...IJ.map(p => p[1])) + 2;
-  const fuera = new Set(), q = [[i0 + ((i0 - j0) & 1), j0]];
-  while (q.length){ const [i, j] = q.pop(), k = KEY(i, j); if (fuera.has(k) || in_.has(k) || i < i0 || i > i1 || j < j0 || j > j1) continue; fuera.add(k); NB.forEach(([di, dj]) => q.push([i + di, j + dj])); }
-  const segs = []; comp.forEach(c => { const [i, j] = ijOf(c); NB.forEach(([di, dj], k) => { if (fuera.has(KEY(i + di, j + dj))) segs.push([vert(c, k), vert(c, k + 1)]); }); });
-  return {n:comp.size, pop:[...comp].reduce((a, c) => a + c.pop, 0), lines:chain(segs)};
-})();
-const NUCLEO = L.layerGroup([L.polyline(NUC.lines, {color:'#0b1722', weight:5, opacity:.55, interactive:false}), L.polyline(NUC.lines, {color:'#fff', weight:2.2, dashArray:'8 6', interactive:false})]).addTo(map);
 /* Límites de zona: lados entre teselas de zonas distintas y borde exterior */
 const ZLIM_L = (() => { const segs = []; cells.forEach(c => { const [i, j] = ijOf(c); NB.forEach(([di, dj], k) => { const n = CELLK.get(KEY(i + di, j + dj)); if (!n || (n.z !== c.z && c.id < n.id)) segs.push([vert(c, k), vert(c, k + 1)]); }); }); return chain(segs); })();
 /* Leyenda: alto ajustado al hueco real del mapa, para que el scroll llegue al final */
@@ -114,9 +103,9 @@ const SEC = {
       const base = STORES(), after = huff([...base, {...SITES[0], A:1}]);
       CONC = {cap:after[after.length - 1], share:after[after.length - 1] / totV(), s:SITES[0]};
       S.seg = seg;
-    }, sites:true, agPlain:true, conc:true,
-    style:c => c.site ? {fillColor:c.site === 1 ? '#D6AD55' : '#C9A24A', fo:c.site === 1 ? .62 : .4, color:c.site === 1 ? '#D6AD55' : '#fff', weight:c.site === 1 ? 1.4 : .8, opacity:.9} : {fillColor:'#1b3048', fo:BASE === SAT ? 0 : 1, opacity:BASE === SAT ? 0 : .75},
-    legend:() => `<h3>Dónde abrir</h3><table><tr><td style="width:30px">${box('#D6AD55')}</td><td>Área ${T.cubreTxt} de la ubicación recomendada</td></tr><tr><td>${box('#7a6635')}</td><td>Áreas de las alternativas 2 y 3</td></tr><tr><td>${esfSVG(16)}</td><td>${T.Comp} existentes</td></tr></table>${how(`Responde a la pregunta principal del estudio. La ubicación 1 es la tesela que, con una ${T.compSg} nueva, llegaría a más ${T.uni} que hoy no tienen ninguna ${T.cubreTxt}: se elige con un modelo de máxima cobertura. Después, el modelo de Huff estima qué parte del mercado se quedaría frente a la competencia que ya existe. Las ubicaciones 2 y 3 son las siguientes mejores, sin pisar el área de la primera.`)}`
+    }, sites:true, conc:true,
+    style:c => ({fillColor:c.site === 1 ? '#D6AD55' : c.site ? '#7a6635' : '#1b3048', ...(c.site === 1 ? {color:'#F3DCA0', weight:1.6, opacity:1} : {})}),
+    legend:() => `<h3>Dónde abrir</h3><table><tr><td style="width:30px">${box('#D6AD55')}</td><td>Área ${T.cubreTxt} de la ubicación recomendada</td></tr><tr><td>${box('#7a6635')}</td><td>Áreas de las alternativas 2 y 3</td></tr></table>${how(`Responde a la pregunta principal del estudio. La ubicación 1 es la tesela que, con una ${T.compSg} nueva, llegaría a más ${T.uni} que hoy no tienen ninguna ${T.cubreTxt}: se elige con un modelo de máxima cobertura. Después, el modelo de Huff estima qué parte del mercado se quedaría frente a la competencia que ya existe. Las ubicaciones 2 y 3 son las siguientes mejores, sin pisar el área de la primera.`)}`
   },
   poblacion:{
     prep:() => { BR = qbreaks(cells.map(IND[S.ind].v)); },
@@ -195,6 +184,7 @@ function render(){
   siteLayer.clearLayers();
   if (sec.sites){ SITES.forEach(s => L.marker(ll(s.x, s.y), {icon:numIcon(s.n), pane:'sitios'}).bindPopup(`<strong>Ubicación propuesta ${s.n}</strong><br>${esc(zonaDe(s).name)}<br>${nf(s.gain)} ${T.uni} nuevos ${T.cubreTxt}`).addTo(siteLayer)); siteLayer.addTo(map); }
   else map.removeLayer(siteLayer);
+  apartaNombres(!!sec.sites);
   if (newMarker) active === 'simulador' ? newMarker.addTo(map) : map.removeLayer(newMarker);
   ring.clearLayers();
   if (sec.conc && CONC){
@@ -205,7 +195,7 @@ function render(){
     if (!CONCFIT){ CONCFIT = true; requestAnimationFrame(() => map.fitBounds(L.latLngBounds(ll(s.x - 1500, s.y - 1500), ll(s.x + 1500, s.y + 1500)), {paddingTopLeft:isMob() ? [10, 60] : [70, 20], paddingBottomRight:[10, ($('conc').hidden ? 0 : $('conc').offsetHeight) + (isMob() ? 110 : 60)]})); }
     $('concSim').onclick = () => { location.hash = 'simulador'; setTimeout(() => placeNew(L.latLng(ll(s.x, s.y))), 0); };
   } else { $('conc').hidden = true; $('concMin').hidden = true; map.removeLayer(ring); }
-  $('legend').innerHTML = sec.legend() + `<label class="rng" style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">Opacidad de las teselas <b id="opv">${nf(OPAC * 100)} %</b><input type="range" id="opac" min="10" max="100" step="1" value="${Math.round(OPAC * 100)}" aria-label="Opacidad de las teselas"></label><p class="nucl"><i></i>Núcleo urbano de Zaragoza · ${nf(NUC.pop / cells.reduce((a, c) => a + c.pop, 0) * 100)} % de la población</p>`; infoFill(); fitLegend();
+  $('legend').innerHTML = sec.legend() + `<label class="rng" style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">Opacidad de las teselas <b id="opv">${nf(OPAC * 100)} %</b><input type="range" id="opac" min="10" max="100" step="1" value="${Math.round(OPAC * 100)}" aria-label="Opacidad de las teselas"></label>`; infoFill(); fitLegend();
 }
 function go(id){
   if (!SEC[id]) id = 'conclusion';
@@ -260,9 +250,11 @@ const BASES = {
 const SAT = 'Satélite (ortofoto PNOA)', OSC = 'Azul oscuro';
 let BASE = OSC, BASEON = true, BASE_USER = false, ZON_USER = false;
 BASES[BASE].addTo(map);
-const zNames = L.layerGroup(zonas.map(z => L.marker(ll(z.cx, z.cy), {interactive:false, keyboard:false, icon:L.divIcon({className:'', iconSize:[0, 0]})}).bindTooltip(esc(z.name), {permanent:true, direction:'center', className:'lbl'})));
+const zNames = L.layerGroup(zonas.map(z => { const m = L.marker(ll(z.cx, z.cy), {interactive:false, keyboard:false, icon:L.divIcon({className:'', iconSize:[0, 0]})}).bindTooltip(esc(z.name), {permanent:true, direction:'center', className:'lbl'}); m.z = z; return m; }));
+/* Nombre de zona apartado si cae encima de una ubicación propuesta */
+const apartaNombres = on => zNames.eachLayer(m => { const t = m.getTooltip(), near = on && SITES.some(s => Math.hypot(s.x - m.z.cx, s.y - m.z.cy) < 700); t.options.offset = near ? [0, 30] : [0, 0]; if (m.isTooltipOpen()) t.update(); });
 const ZONAS = L.layerGroup([L.polyline(ZLIM_L, {color:'#fff', weight:1.4, opacity:.8, interactive:false}), zNames]);
-const CAPAS = L.control.layers(BASES, {'Núcleo urbano de Zaragoza':NUCLEO, 'Zonas (límites y nombres)':ZONAS, 'Rejilla de análisis':hexes, 'Río Ebro':RIVER, [T.Comp]:agPlain}, {collapsed:true, position:'topright'}).addTo(map);
+const CAPAS = L.control.layers(BASES, {'Zonas (límites y nombres)':ZONAS, 'Rejilla de análisis':hexes, 'Río Ebro':RIVER, [T.Comp]:agPlain}, {collapsed:true, position:'topright'}).addTo(map);
 /* Solo cuenta como elección del usuario lo que se toca en el selector de capas */
 let UCLK = false;
 CAPAS.getContainer().addEventListener('click', () => { UCLK = true; setTimeout(() => { UCLK = false; }); }, true);
