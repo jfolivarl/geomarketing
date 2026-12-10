@@ -240,14 +240,12 @@ const IGN = (srv, capa) => `https://www.ign.es/wmts/${srv}?service=WMTS&request=
 const azul = (base, ref, atr) => L.layerGroup([L.tileLayer(ESRI + base + '/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:16, maxZoom:19, className:'capa-azul', attribution:atr}), L.tileLayer(ESRI + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:16, maxZoom:19, className:'capa-azul'})]);
 const BASES = {
   'Azul oscuro':azul('Canvas/World_Dark_Gray_Base', 0, ESRI_A + ', HERE, Garmin · ' + OSM_A),
-  'Relieve oscuro':azul('Elevation/World_Hillshade_Dark', 0, ESRI_A + ', USGS, NASA · ' + OSM_A),
-  'Callejero (OpenStreetMap)':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:OSM_A}),
+  'Callejero':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:OSM_A}),
   'Mapa del IGN':L.tileLayer(IGN('ign-base', 'IGNBaseTodo'), {maxNativeZoom:17, maxZoom:19, attribution:'© Instituto Geográfico Nacional'}),
   /* Satélite: ortofoto PNOA del IGN; debajo, la imagen de Esri por si alguna tesela del IGN tarda o falla */
-  'Satélite (ortofoto PNOA)':L.layerGroup([L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:18, maxZoom:19, attribution:'Imágenes ' + ESRI_A + ', Maxar'}), L.tileLayer(IGN('pnoa-ma', 'OI.OrthoimageCoverage'), {maxNativeZoom:19, maxZoom:19, attribution:'PNOA © Instituto Geográfico Nacional'})]),
-  'Sin fondo':L.layerGroup()
+  'Satélite':L.layerGroup([L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:18, maxZoom:19, attribution:'Imágenes ' + ESRI_A + ', Maxar'}), L.tileLayer(IGN('pnoa-ma', 'OI.OrthoimageCoverage'), {maxNativeZoom:19, maxZoom:19, attribution:'PNOA © Instituto Geográfico Nacional'})])
 };
-const SAT = 'Satélite (ortofoto PNOA)', OSC = 'Azul oscuro';
+const SAT = 'Satélite', OSC = 'Azul oscuro';
 let BASE = OSC, BASEON = true, BASE_USER = false, ZON_USER = false;
 BASES[BASE].addTo(map);
 const zNames = L.layerGroup(zonas.map(z => { const m = L.marker(ll(z.cx, z.cy), {interactive:false, keyboard:false, icon:L.divIcon({className:'', iconSize:[0, 0]})}).bindTooltip(esc(z.name), {permanent:true, direction:'center', className:'lbl'}); m.z = z; return m; }));
