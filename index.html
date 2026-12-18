@@ -82,7 +82,7 @@ p{margin:0}
       </div>
     </article>
   </section>
-  <p class="pie" id="pie">Versión con datos de demostración · El flujo automático del repositorio carga las secciones censales reales.</p>
+  <p class="pie" id="pie" aria-live="polite"></p>
 </main>
 
 <style>
@@ -241,7 +241,8 @@ const hexBg = (accent, icon) => `<svg viewBox="0 0 320 170" preserveAspectRatio=
 
 /* ============ Piezas de las hojas ============ */
 const SRC = DEMO_ON ? 'Fuente: elaboración propia con datos del INE, Ayuntamiento de Zaragoza y Gobierno de Aragón (demostración).' : `Fuente: elaboración propia con datos del INE, Ayuntamiento de Zaragoza, Gobierno de Aragón, IGN y OpenStreetMap (${FECHA_DATOS}).`;
-if (!DEMO_ON) $('pie').textContent = `Datos reales actualizados el ${FECHA_DATOS} · Se renuevan cada mes de forma automática.`;
+/* Aviso de datos: uno u otro según datos.js traiga datos reales, nunca los dos */
+$('pie').textContent = DEMO_ON ? 'Versión con datos de demostración · El flujo automático del repositorio carga las secciones censales reales.' : `Datos reales actualizados el ${FECHA_DATOS} · Se renuevan cada mes de forma automática.`;
 const card = (kick, title, body, extra = '', wide = false) => `<article class="tj${wide ? ' ancha' : ''}">${extra}<div class="tj-c"><span class="kick">${kick}</span><h3>${title}</h3>${body}</div></article>`;
 const figCard = (n, title, svg, leg, text, more = '') => `<article class="tj">${'<div class="map">' + svg + '</div>'}<div class="tj-c"><span class="kick">Figura ${n}</span><h3>${title}</h3><div class="leg">${leg}</div><p>${text}</p>${more}</div><p class="fuente">${SRC}</p></article>`;
 const carrusel = (id, items) => `<div class="carr"><div class="carril" id="${id}" tabindex="0" aria-label="Tarjetas: desliza o usa las flechas">${items.join('')}</div><div class="carr-nav"><button class="ib" data-c="${id}" data-d="-1" aria-label="Anterior">‹</button><span id="${id}-n">1 / ${items.length}</span><button class="ib" data-c="${id}" data-d="1" aria-label="Siguiente">›</button></div></div>`;
