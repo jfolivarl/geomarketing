@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Geomarketing · Estudios</title>
-<meta name="claude:search" content="Cuadro de mando de estudios de geomarketing con una ficha por sector. La ficha de agencias de viajes abre el visor, una memoria en tarjetas deslizables con mapas, un mapa conceptual interactivo de la metodología y las conclusiones. Estilo oscuro y plano en azul, turquesa y dorado. Funciona con datos de demostración.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -66,7 +65,7 @@ p{margin:0}
 <main class="caja">
   <header class="cab">
     <img src="logo.png" alt="Logotipo Geomarketing" width="84" height="84">
-    <div><h1>Geomarketing</h1><p>Estudios de localización y mercado con datos abiertos y análisis espacial. Cada ficha es un estudio completo.</p></div>
+    <div><h1>Geomarketing</h1><p>Estudios de localización y mercado con datos abiertos y análisis espacial. El primer estudio: agencias de viajes en Zaragoza.</p></div>
   </header>
   <section class="tarjetas" aria-label="Estudios">
     <article class="tarjeta activa">
@@ -81,14 +80,6 @@ p{margin:0}
           <a class="pill" href="#memoria">Memoria</a><a class="pill" href="#metodologia">Metodología</a><a class="pill" href="#conclusiones">Conclusiones</a>
         </div>
       </div>
-    </article>
-    <article class="tarjeta">
-      <div class="tarjeta-ilu" id="iluPelu"><span class="chip">Ejemplo</span></div>
-      <div class="tarjeta-c"><h3>Peluquería infantil</h3><p class="fecha">Negocio de barrio · Zaragoza</p><p class="lugares"><span>Niños de 0 a 12</span><span>Cortes al año</span></p><p>Dónde abrir una peluquería para niños: familias con hijos, renta y las peluquerías infantiles que ya existen.</p><div class="acciones"><a class="pill pri grande" href="visor-peluqueria.html"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Abrir el visor</a></div></div>
-    </article>
-    <article class="tarjeta pronto">
-      <div class="tarjeta-ilu" id="iluDent"><span class="chip">En preparación</span></div>
-      <div class="tarjeta-c"><h3>Clínicas dentales</h3><p class="fecha">Negocio profesional</p><p>Población mayor con renta alta y pocas clínicas en su área de influencia.</p><div class="acciones"><button class="pill grande" disabled>Próximamente</button></div></div>
     </article>
   </section>
   <p class="pie" id="pie">Versión con datos de demostración · El flujo automático del repositorio carga las secciones censales reales.</p>
@@ -247,8 +238,6 @@ const brD = qb(cells.map(c => c.v)), agDots = '<defs><radialGradient id="esfOro"
 $('iluAg').insertAdjacentHTML('afterbegin', mapSVG(c => PAL.dem[cl(c.v, brD)], top3.map((z, i) => lab(z.cx, z.cy, `${i + 1}. ${z.name}`, 420)).join(''), 'Mapa de demanda de viajes', false, 'xMidYMid slice'));
 $('leadAg').innerHTML = `Tres zonas reúnen el <b>${nf(sum(top3, z => z.v) / TOT * 100, 0)} %</b> de los viajeros estimados, y la mejor ubicación para abrir está en <b>${esc(z1)}</b>.`;
 const hexBg = (accent, icon) => `<svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({length:60}, (_, i) => { const r = i / 10 | 0, c = i % 10, x = c * 34 + (r & 1) * 17, y = r * 30; return `<path d="M${x} ${y - 18}l15 9v18l-15 9-15-9v-18z" fill="${(i * 7) % 5 ? '#172D43' : '#1d4a5c'}" stroke="#0c1925" stroke-width="2"/>`; }).join('')}<circle cx="160" cy="88" r="44" fill="#0b1722" stroke="${accent}" stroke-width="2"/><g transform="translate(136 64) scale(2)" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${icon}</g></svg>`;
-$('iluPelu').insertAdjacentHTML('afterbegin', hexBg('#3CC0CA', '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/>'));
-$('iluDent').insertAdjacentHTML('afterbegin', hexBg('#3CC0CA', '<path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.5 4.5 2 7 .5 3 1 6.5 2.5 6.5s1.5-3 2.5-5 1.5-2 2-2 1 0 2 2 1 5 2.5 5 2-3.5 2.5-6.5c.5-2.5 2-4 2-7C21 5 19.5 3 17 3c-2 0-3 1-5 1S9 3 7 3z"/>'));
 
 /* ============ Piezas de las hojas ============ */
 const SRC = DEMO_ON ? 'Fuente: elaboración propia con datos del INE, Ayuntamiento de Zaragoza y Gobierno de Aragón (demostración).' : `Fuente: elaboración propia con datos del INE, Ayuntamiento de Zaragoza, Gobierno de Aragón, IGN y OpenStreetMap (${FECHA_DATOS}).`;

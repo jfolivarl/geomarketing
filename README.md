@@ -9,8 +9,6 @@ Estudios de localización y mercado con datos abiertos y análisis espacial. Cad
 | Estudio | Estado | Pregunta que responde |
 |---|---|---|
 | Agencias de viajes en Zaragoza | Completo | Dónde abrir, dónde anunciarse y qué vender en cada barrio |
-| Peluquería infantil | Ejemplo | Dónde abrir una peluquería para niños |
-| Clínicas dentales | En preparación | Dónde hay población mayor con renta y pocas clínicas |
 
 ## Qué hace
 
@@ -36,7 +34,7 @@ Los datos se reúnen en una rejilla de hexágonos de 450 m de lado (unos 0,53 km
 |---|---|
 | `index.html` | Inicio con las fichas; memoria, metodología y conclusiones |
 | `visor.html` | Visor del estudio de agencias de viajes |
-| `visor-peluqueria.html` | Visor del ejemplo de peluquería infantil |
+| `visor-peluqueria.html` | Visor de ejemplo (peluquería infantil), sin enlace en la portada de momento |
 | `visor.js` · `visor.css` | Visor compartido por todos los sectores |
 | `modelo.js` | Motor de cálculo y fichas de configuración de cada sector |
 | `pipeline.py` | Flujo de datos reales: descarga, teselas y distancias por calles |

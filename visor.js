@@ -264,7 +264,7 @@ function toggleInfo(o){ $('infoP').classList.toggle('open', o); $('infoB').setAt
 $('infoB').onclick = () => toggleInfo(!$('infoP').classList.contains('open'));
 $('legHead').addEventListener('click', () => { if (!$('legHead').parentElement.classList.contains('collapsed')) toggleInfo(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape') toggleInfo(false); });
-/* Capas base, las mismas de «Mis viajes» y «Mi ruta» más el mapa del IGN (en GitHub Pages cargan; la vista previa de Claude bloquea imágenes externas) */
+/* Capas base, las mismas de «Mis viajes» y «Mi ruta» más el mapa del IGN (se cargan desde los servidores de cada proveedor) */
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/', ESRI_A = '© Esri', OSM_A = '© OpenStreetMap';
 const IGN = (srv, capa) => `https://www.ign.es/wmts/${srv}?service=WMTS&request=GetTile&version=1.0.0&layer=${capa}&style=default&tilematrixset=GoogleMapsCompatible&format=image/jpeg&TileMatrix={z}&TileRow={y}&TileCol={x}`;
 const azul = (base, ref, atr) => L.layerGroup([L.tileLayer(ESRI + base + '/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:16, maxZoom:19, className:'capa-azul', attribution:atr}), L.tileLayer(ESRI + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:16, maxZoom:19, className:'capa-azul'})]);
