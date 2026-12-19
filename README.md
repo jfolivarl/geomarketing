@@ -45,7 +45,9 @@ Los datos se reúnen en una rejilla de hexágonos de 450 m de lado (unos 0,53 km
 | `config/parametros.yaml` | Parámetros del flujo: origen de coordenadas, lado de la tesela, fuentes y umbrales |
 | `data/manual/marcas.csv` | Oficinas físicas de las grandes cadenas, mantenidas a mano |
 | `data/raw/` · `data/processed/manifest.json` | Descargas (fuera del repositorio) y registro de la última ejecución |
-| `docs/` · `tests/` · `paper/` | Documentación técnica, pruebas y artículo |
+| `docs/` | Documentación técnica: metodología, diccionario de datos y sistema de referencia |
+| `analisis/` | Sensibilidad, Monte Carlo y validación indirecta del modelo |
+| `tests/` · `paper/` | Pruebas y artículo (referencias en `paper/referencias.bib`) |
 | `borradores/visor-peluqueria.html` | Borrador de otro sector (peluquería infantil), fuera del estudio y sin enlace |
 | `requirements.txt` · `requirements-dev.txt` | Dependencias del flujo con versiones fijas; herramientas de pruebas y estilo |
 | `pyproject.toml` | Configuración del paquete, de pytest y de ruff |
@@ -85,6 +87,14 @@ Si una fuente falla, el flujo sigue con las demás y lo anota; si falla la pobla
 | Encuesta de Turismo de Residentes | INE | Probabilidad de viajar por edad e ingresos |
 
 Para ejecutarlo en local: `pip install -r requirements.txt` y `python pipeline.py`. Los parámetros se cambian en `config/parametros.yaml`.
+
+## Documentación técnica
+
+- [Metodología](docs/METODOLOGIA.md): fórmulas de cada paso, supuestos con su origen, sensibilidad, incertidumbre, validación indirecta, limitaciones y referencias.
+- [Diccionario de datos](docs/DATA.md): fuentes, fechas, cobertura y cada campo de `datos.js`.
+- [Sistema de referencia](docs/SISTEMA_REFERENCIA.md).
+
+**Robustez del resultado.** Con un área de influencia de 10 minutos a pie (800 m), Oliver - Valdefierro es la mejor ubicación en las 1.000 combinaciones de supuestos simuladas. La elección sí cambia si se define otra área de influencia (ver [Metodología, apartados 11 y 12](docs/METODOLOGIA.md#11-análisis-de-sensibilidad)).
 
 ## Reproducibilidad
 
