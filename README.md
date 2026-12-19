@@ -91,6 +91,7 @@ Para ejecutarlo en local: `pip install -r requirements.txt` y `python pipeline.p
 ## Documentación técnica
 
 - [Metodología](docs/METODOLOGIA.md): fórmulas de cada paso, supuestos con su origen, sensibilidad, incertidumbre, validación indirecta, limitaciones y referencias.
+- [Hallazgos metodológicos](docs/HALLAZGOS.md): conclusiones sobre el método, fase a fase.
 - [Diccionario de datos](docs/DATA.md): fuentes, fechas, cobertura y cada campo de `datos.js`.
 - [Sistema de referencia](docs/SISTEMA_REFERENCIA.md).
 
