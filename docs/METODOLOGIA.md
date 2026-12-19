@@ -99,3 +99,45 @@ Valores por encima de 1,65, 1,96 y 2,58 son puntos calientes al 90, 95 y 99 %. N
 ## 9. Perfiles de barrio: k-means
 
 Las teselas se agrupan en cinco perfiles con k-means sobre $p_0$, $p_1$, $p_{65}$, renta y personas por hogar, estandarizadas y ponderadas por población. Los centros iniciales se eligen como en k-means++ (Arthur y Vassilvitskii, 2007), empezando por la tesela más poblada y con semilla fija, y se hacen 60 iteraciones. El nombre de cada perfil sale de su rasgo más marcado.
+
+---
+
+## 10. Supuestos
+
+Todo valor que no sale directamente de un dato publicado es un supuesto. Origen: **ETR** = Encuesta de Turismo de Residentes del INE; **autor** = supuesto razonado del autor, sin fuente publicada, pendiente de calibrar con ventas reales; **técnico** = decisión de método.
+
+### Productos (`productos.js`)
+
+| Producto | Gasto medio por viajero $T_i$ | Parte online $o_i$ | Peso base $b_i$ | Umbral de renta $U_i$ | Paciencia $\tau_i$ | Afinidad $w_{iv}$ | Origen |
+|---|---|---|---|---|---|---|---|
+| Gran viaje | 6.000 € | 0,20 | 0,03 | 25.000 €/persona | 10 min | 35–64: +0,15 · 65+: +0,10 · extranjeros: −0,10 | autor |
+| Crucero | 2.500 € | 0,25 | 0,05 | 19.000 €/persona | 10 min | 65+: +0,55 · 35–64: +0,20 · 16–34: −0,35 | autor |
+| Disney y parques | 1.200 € | 0,30 | 0,04 | 40.000 €/hogar | 8 min | niños 0–12: +0,85 · personas por hogar: +0,20 | autor |
+| Viaje étnico | 900 € | 0,35 | 0,10 | — | 8 min | extranjeros: +1,10 · renta: −0,20 | autor |
+| Solo vuelo y billetes | 200 € | 0,55 | 0,43 | — | 4 min | 16–34: +0,50 · extranjeros: +0,40 · renta: +0,10 | autor |
+| Escapadas y alojamiento | 300 € | 0,45 | 0,35 | 13.000 €/persona | 5 min | 35–64: +0,30 · 16–34: +0,20 · niños 0–12: +0,10 | autor |
+
+### Resto del modelo
+
+| Supuesto | Valor | Dónde | Origen |
+|---|---|---|---|
+| Probabilidad de viajar por edad (16–34, 35–64, 65+, <16) | 0,788 · 0,729 · 0,533 · 0,729 | `modelo.js`, `segs.todos` | ETR, media nacional [VERIFICAR tabla y año de la ETR de origen] |
+| Probabilidad de viajar por ingreso mensual del hogar | 0,415 · 0,568 · 0,707 · 0,836 · 0,88 | `modelo.js`, `pInc` | ETR [VERIFICAR tabla y año]; el tramo de 3.500 € o más es un supuesto del autor |
+| Dispersión de la renta dentro de la tesela $\sigma$ | 0,55 | `productos.js` | autor |
+| Intensidad de la afinidad $a$ | 0,75 | `productos.js` | autor |
+| Opción de no ir a ninguna agencia | $e^{-1{,}5}$ | `productos.js` | autor |
+| Velocidad a pie y rodeo | 80 m/min · 1,3 | `productos.js` | autor |
+| Transporte público: velocidad, espera y rodeo | 250 m/min · 6 min · 1,2 | `productos.js` | autor |
+| Distancia a parada si no hay dato | 350 m (tesela) · 250 m (agencia) | `productos.js` | autor |
+| Radio de cobertura $r$ | 800 m (≈ 10 min a pie) | `modelo.js`, `radio` | técnico |
+| Número de ubicaciones $k$ | 3 | `modelo.js` | técnico |
+| Exponente de Huff $\beta$ · distancia mínima | 2 · 150 m | `modelo.js` | técnico (valor habitual en la literatura, sin calibrar) |
+| Atractivo de las agencias $A_j$ | 1 (todas iguales) | `modelo.js` | autor |
+| Vecindad de Gi* | 1.000 m, pesos binarios | `modelo.js` | técnico |
+| Perfiles de k-means | 5 · 60 iteraciones · semilla 7 | `modelo.js` | técnico |
+| Lado de la tesela | 450 m | `config/parametros.yaml` | técnico |
+| Población mínima por tesela | 20 habitantes | `config/parametros.yaml` | técnico |
+| Rejilla en secciones sin manzanas | 75 m | `config/parametros.yaml` | técnico |
+| 16–34 años a partir de 15–39 | × 19/25 | `src/geomk/construir.py` | técnico (reparto uniforme por edad) |
+| Renta si una sección no la tiene | mediana de la ciudad (13.500 € si no hay ninguna) | `config/parametros.yaml` | técnico |
+| Fusión de agencias duplicadas | 60 m · 250 m si es la misma cadena | `config/parametros.yaml` | técnico |
