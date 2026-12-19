@@ -1,0 +1,42 @@
+# Registro de cambios
+
+Todos los cambios relevantes del proyecto se anotan aquí.
+
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/). Antes de la versión 1.0.0 no hubo versiones numeradas; el historial anterior se resume por fechas.
+
+## [Sin publicar]
+
+### Añadido
+- Licencia MIT para el código (`LICENSE`).
+- Licencias de datos y textos con atribuciones obligatorias (`LICENSE-DATA.md`): `datos.js` bajo ODbL 1.0 y textos y figuras bajo CC BY 4.0.
+- Metadatos de cita (`CITATION.cff`) y de Zenodo (`.zenodo.json`).
+- Este registro de cambios.
+- Nota de transparencia sobre el uso de herramientas de IA en el README.
+- `.gitignore` para Python, macOS y editores.
+
+### Cambiado
+- La portada muestra un único aviso de datos: reales con su fecha o de demostración, nunca los dos.
+- La portada explica que la unidad de análisis son teselas hexagonales de 450 m de lado, con la sección censal como origen de los datos.
+- Las fuentes de la portada se separan en oficiales, colaborativa (OpenStreetMap) y comerciales.
+- El visor de peluquería infantil pasa a `borradores/`, fuera del estudio.
+
+### Eliminado
+- Archivos compilados de Python (`__pycache__`).
+
+## Historial anterior
+
+### 2026-12-18
+- La portada se centra solo en el estudio de agencias de viajes.
+
+### 2026-12-11
+- El autor enlaza con el portfolio.
+
+### 2026-12-10
+- Flujo mensual de datos reales con GitHub Actions (INE, Ayuntamiento de Zaragoza, Aragón Open Data, IGN CartoCiudad y OpenStreetMap), con reintentos y reutilización de los datos anteriores si una fuente falla.
+- Cuatro mapas base (azul oscuro, callejero, IGN y satélite) y ortofoto en la conclusión.
+- Oficinas físicas de las grandes cadenas como competencia (`marcas.csv`), geocodificadas y filtradas al término municipal.
+- Productos turísticos con umbral de poder adquisitivo, afinidad por tesela, tiempo en transporte público y modelo de Huff por producto.
+- «¿Dónde abrir?» elige por facturación potencial de todos los productos.
+
+### 2026-12-09
+- Primera versión: estudio de geomarketing con visor y memoria.
