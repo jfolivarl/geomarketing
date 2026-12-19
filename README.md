@@ -136,4 +136,4 @@ Atribuciones obligatorias: © colaboradores de OpenStreetMap (ODbL) · CartoCiud
 
 ## Autor
 
-[Juan Felipe Olivar Londoño](https://jfolivarl.github.io/geomarketing/autor.html) · Consultor territorial · [jfolivarl.github.io](https://jfolivarl.github.io)
+[Juan Felipe Olivar Londoño](https://jfolivarl.github.io/geomarketing/autor.html) · Data & GIS Developer · [jfolivarl.github.io](https://jfolivarl.github.io)
