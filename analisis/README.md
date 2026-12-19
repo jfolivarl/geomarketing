@@ -5,6 +5,7 @@ Comprobaciones del modelo que no forman parte de la web. Ejecutan el **mismo** `
 | Archivo | Qué hace |
 |---|---|
 | `ejecutar_modelo.js` | Ejecuta el modelo con una lista de escenarios de supuestos (`window.SUPUESTOS`) |
+| `figuras.py` | Mapa estático de resultados con norte, escala, leyenda, fuentes y sistema de referencia (`docs/figuras/ubicaciones.svg`) |
 | `sensibilidad.py` | Sensibilidad (±20 %, un supuesto cada vez), Monte Carlo (1.000 combinaciones, con el radio fijo y variable) y validación indirecta |
 | `resultados.json` | Resultados de la última ejecución |
 

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Geomarketing · Estudios</title>
+<meta name="description" content="Estudio de geomarketing con datos abiertos: dónde abrir una agencia de viajes en Zaragoza, con teselas hexagonales, modelo de Huff y máxima cobertura.">
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -22,10 +23,10 @@
 body{margin:0;background:var(--bg);color:var(--texto);font:16px/1.55 'Roboto',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;overflow-x:clip}
 h1,h2,h3,h4{color:var(--titulo);margin:0;line-height:1.15;text-wrap:balance}
 p{margin:0}
-:focus{outline:2px solid var(--tturq);outline-offset:2px}:focus:not(:focus-visible){outline:none}
+:focus{outline:2px solid var(--tturq);outline-offset:2px}.saltar{position:absolute;left:12px;top:-60px;z-index:3000;padding:10px 16px;border-radius:999px;background:#0b1722;color:#fff;border:2px solid #3CC0CA;font-weight:500;text-decoration:none}.saltar:focus{top:12px}:focus:not(:focus-visible){outline:none}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--titulo);font:500 15px 'Roboto',Arial,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
 .pill:hover{border-color:var(--tturq)}
-.pill.pri{background:var(--acento);border-color:var(--acento);color:#fff}.pill.pri:hover{background:var(--turq);border-color:var(--turq)}
+.pill.pri{background:var(--acento);border-color:var(--acento);color:#fff}.pill.pri:hover{background:#0f6f77;border-color:var(--tturq)}
 .pill[disabled]{opacity:.6;cursor:default}
 .pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* Tablet y tele: en pantallas grandes todo crece en proporción para verse desde lejos */
@@ -66,7 +67,8 @@ p{margin:0}
 @media(max-width:760px){.tarjeta.activa{grid-template-columns:minmax(0,1fr)}.tarjeta.activa .tarjeta-ilu{border-right:0;border-bottom:1px solid var(--line);min-height:220px}}
 .pie{color:var(--muted);font-size:13px;text-align:center}
 </style>
-<main class="caja">
+<a class="saltar" href="#principal">Saltar al contenido</a>
+<main class="caja" id="principal" tabindex="-1">
   <header class="cab">
     <img src="logo.png" alt="Logotipo Geomarketing" width="84" height="84">
     <div><h1>Geomarketing</h1><p>Estudios de localización y mercado con datos abiertos y análisis espacial. El primer estudio: agencias de viajes en Zaragoza.</p></div>
@@ -76,7 +78,7 @@ p{margin:0}
       <div class="tarjeta-ilu" id="iluAg"><span class="chip">Estudio completo</span></div>
       <div class="tarjeta-c">
         <h3>Agencias de viajes en Zaragoza</h3>
-        <p class="fecha">Diciembre de 2026 · <a href="https://jfolivarl.github.io/">Juan Felipe Olivar Londoño</a></p>
+        <p class="fecha">Diciembre de 2026 · <a href="autor.html">Juan Felipe Olivar Londoño</a></p>
         <p class="lugares"><span>Zaragoza</span><span>Teselas hexagonales de 450 m de lado (origen: sección censal)</span><span>4 organismos oficiales · OpenStreetMap · 3 directorios comerciales</span><span>5 modelos</span></p>
         <p id="leadAg"></p>
         <div class="acciones">
@@ -87,6 +89,7 @@ p{margin:0}
     </article>
   </section>
   <p class="pie" id="pie" aria-live="polite"></p>
+  <p class="pie"><a href="autor.html" class="enl">Sobre el autor</a> · <a href="https://github.com/jfolivarl/geomarketing" class="enl">Código y datos</a></p>
 </main>
 
 <style>
@@ -143,6 +146,7 @@ p{margin:0}
 .chips span small{color:var(--muted);font-size:12px}
 .fgrupo{margin:14px 0 8px;font-size:13px;font-weight:500;color:var(--tturq)}
 .nota{margin-top:12px;font-size:12.5px;color:var(--muted)}
+.enlaces{display:flex;flex-wrap:wrap;gap:8px 16px;margin:4px 0 0;font-size:14px}.enlaces a,.enl{color:var(--tturq);text-decoration:underline;text-underline-offset:3px}
 .bar{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px}
 .bar div{height:11px;border-radius:999px;background:var(--rojo)}
 .bar em{font-style:normal;color:var(--titulo);font-variant-numeric:tabular-nums}
@@ -193,6 +197,24 @@ p{margin:0}
 .perf b{color:var(--titulo);font-weight:500;font-size:14.5px}
 .perf span{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-size:14px}
 .perf em{font-style:normal;color:var(--oro);font-variant-numeric:tabular-nums}
+
+/* Impresión: fondo blanco, sin botones, tarjetas una debajo de otra y enlaces escritos */
+@media print{
+  @page{margin:16mm}
+  :root{color-scheme:light;--bg:#fff;--surface:#fff;--card:#fff;--head:#fff;--titulo:#172D43;--texto:#1d2a36;--muted:#4f5f6e;--line:#c9d3dc;--tturq:#0f6f77;--oro:#8a6a1f}
+  html,body{background:#fff!important;overflow:visible!important;font-size:11pt}
+  body:has(.hoja:not([hidden])) .caja{display:none}
+  .hoja{position:static;display:block}
+  .hoja-cab{border-bottom:1px solid var(--line);padding:0 0 8px}
+  .hoja-cuerpo{overflow:visible}
+  .tabs,.ib,.carr-nav,.mas,.desliza,.saltar{display:none!important}
+  .carril{display:block;overflow:visible;padding:0}
+  .tj{width:auto!important;height:auto!important;margin:0 0 12px;break-inside:avoid;border:1px solid var(--line);box-shadow:none}
+  .tj.corta .mas{display:none}
+  .tarjetas{display:block}.tarjeta{break-inside:avoid;margin-bottom:12px}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:9pt;color:var(--muted);word-break:break-all}
+  .enlaces{display:block}.enlaces a{display:block}
+}
 </style>
 <script src="datos.js"></script>
 <script src="modelo.js"></script>
@@ -270,7 +292,7 @@ const MEMORIA = () => `<p class="intro">Desliza las tarjetas: el planteamiento, 
   figCard(7, `Simulación de apertura`, mapSVG(c => PAL.huf[[.1, .25, .5, .75, 1.01].findIndex(h => c.pn < h)], agDots + dot(s1.x, s1.y, 300, '#fff', 60) + txt(s1.x, s1.y, 1, 360, '#0b1722', false), 'Mapa del modelo de Huff'), ['< 10 %', '10 – 25 %', '25 – 50 %', '50 – 75 %', '> 75 %'].map((t, i) => sw(PAL.huf[i], t)).join(''), `Una agencia en ${esc(z1)} se quedaría con el <b>${nf(cap / TOT * 100, 1)} %</b> del mercado. Las que más clientes perderían:`, `<div>${loss.slice(0, 3).map(l => `<div class="bar"><span>${esc(l.name)}</span><div style="width:${(l.d / loss[0].d * 100).toFixed(0)}%"></div><em>−${nf(l.pc * 100, 1)} %</em></div>`).join('')}</div>`),
   ...(PROD ? [(() => { const sc = cells.find(c => c.id === SITES[0].id) || cells[0], top = PROD.LIST.map((p, i) => [p, sc.idx[i]]).sort((a, b) => b[1] - a[1]); const dom = PROD.LIST.map((p, i) => [p, cells.filter(c => c.dom === i).reduce((a, c) => a + c.pop, 0)]).sort((a, b) => b[1] - a[1]);
     return figCard(8, 'Qué vender en cada zona', mapSVG(c => PROD.LIST[c.dom].col, '', 'Mapa de producto con más afinidad'), PROD.LIST.map(p => sw(p.col, p.t)).join(''), `Cada barrio tiene su mezcla de producto según quién vive en él: edad, niños, población extranjera y poder adquisitivo; un gran viaje de 8.000 a 20.000 € solo entra en los hogares que se lo pueden permitir. En la ubicación 1 destacan <b>${esc(top[0][0].tl)}</b> (índice ${nf(top[0][1])}) y <b>${esc(top[1][0].tl)}</b> (índice ${nf(top[1][1])}). La cercanía se mide en tiempo, a pie o en bus y tranvía, y cada producto tiene su propio alcance: por un gran viaje la gente se desplaza unos ${nf(PROD.alcance(PROD.LIST[0]) / 1000, 1)} km; por un billete, apenas sale del barrio.`); })()] : []),
-  card('Limitaciones', 'Lo que el estudio no dice', `<p>La probabilidad de viajar es una media nacional por edad e ingresos, y el tramo más alto de ingresos usa un valor supuesto porque no se publica. La renta oficial llega con unos dos años de retraso.</p><p>La mezcla de producto y la parte que se compra por internet son supuestos razonados con estadísticas públicas de turismo; todas las agencias pesan igual. Con ventas reales por código postal y producto se podrían calibrar.</p>`)
+  card('Limitaciones', 'Lo que el estudio no dice', `<p>La probabilidad de viajar es una media nacional por edad e ingresos, y el tramo más alto de ingresos usa un valor supuesto porque no se publica. La renta oficial llega con unos dos años de retraso.</p><p>La mezcla de producto y la parte que se compra por internet son supuestos razonados con estadísticas públicas de turismo; todas las agencias pesan igual. Con ventas reales por código postal y producto se podrían calibrar.</p><p>La ubicación recomendada <b>depende del área de influencia</b> del local (10 minutos a pie): con otra distancia, cambia. Con la misma distancia, resiste los cambios en todos los supuestos de demanda.</p><p class="enlaces"><a href="https://github.com/jfolivarl/geomarketing/blob/main/docs/METODOLOGIA.md">Metodología técnica</a><a href="https://github.com/jfolivarl/geomarketing/blob/main/docs/HALLAZGOS.md">Hallazgos</a><a href="paper/salida/geomarketing.pdf">Artículo (PDF)</a></p>`)
 ]);
 
 /* ============ Mapa conceptual de la metodología ============ */
@@ -284,12 +306,12 @@ const N = {
   vr:[1, 'Renta del hogar', 'Ingresos mensuales del hogar: renta por persona × personas por hogar ÷ 12.'],
   ve:[1, 'Estructura de edad', 'Peso de menores de 16, jóvenes de 16 a 34, adultos y mayores de 65 en cada sección.'],
   vh:[1, 'Tamaño del hogar', 'Personas por hogar: distingue barrios de familias de barrios de hogares unipersonales.'],
-  vd:[1, 'Distancia a agencias', 'Distancia de cada sección a la agencia más cercana; base de la cobertura y del modelo de Huff.'],
+  vd:[1, 'Distancia a agencias', 'Distancia por la red de calles de cada tesela a la agencia más cercana; base de la cobertura y del modelo de Huff.'],
   vc:[1, 'Código postal', 'Cada sección se asigna al código postal de la mayoría de sus portales.'],
   md:[2, 'Demanda estimada', 'Población de cada grupo de edad × su probabilidad de viajar, corregida por los ingresos del hogar.', 'V<sub>i</sub> = Σ<sub>g</sub> P<sub>ig</sub> · p<sub>g</sub> · f(I<sub>i</sub>)'],
   mk:[2, 'Segmentación k-means', 'Agrupa las secciones en cinco tipos según edad, renta y hogar, con variables tipificadas.', 'min Σ<sub>k</sub> Σ<sub>i∈k</sub> ‖z<sub>i</sub> − μ<sub>k</sub>‖²'],
   mg:[2, 'Getis-Ord Gi*', 'Detecta dónde la demanda alta se agrupa con significación estadística (vecindad de 1 km).', 'G<sub>i</sub>* = (Σ w<sub>ij</sub> x<sub>j</sub> − x̄ Σ w<sub>ij</sub>) / S·√[…]'],
-  mc:[2, 'Máxima cobertura', 'Modelo de Church y ReVelle: elige los locales que cubren más viajeros sin agencia a 800 m.', 'max Σ<sub>i</sub> V<sub>i</sub> y<sub>i</sub> · sujeto a Σ x<sub>j</sub> = k'],
+  mc:[2, 'Máxima cobertura', 'Modelo de Church y ReVelle: elige los locales que cubren más facturación potencial sin agencia a 800 m por calles.', 'max Σ<sub>i</sub> V<sub>i</sub> y<sub>i</sub> · sujeto a Σ x<sub>j</sub> = k'],
   mh:[2, 'Modelo de Huff', 'Probabilidad de elegir cada agencia según su atractivo y la distancia.', 'P<sub>ij</sub> = A<sub>j</sub> d<sub>ij</sub><sup>−β</sup> / Σ<sub>k</sub> A<sub>k</sub> d<sub>ik</sub><sup>−β</sup>'],
   rp:[3, 'Perfiles de barrio', 'Cinco tipos de barrio, cada uno con su producto turístico recomendado.'],
   rh:[3, 'Puntos calientes', 'Núcleos de demanda significativa: dónde la publicidad exterior rinde más.'],
@@ -304,7 +326,7 @@ const E = [['ine','vr'],['pad','ve'],['pad','vh'],['etr','md'],['age','vd'],['cc
 const NW = 172, NH = 40, CX = [20, 222, 424, 626, 828], VH = 420;
 const pos = {}; COLS.forEach((_, ci) => { const ids = Object.keys(N).filter(k => N[k][0] === ci), gap = (VH - 50 - ids.length * NH) / (ids.length + 1); ids.forEach((k, i) => { pos[k] = {x:CX[ci], y:50 + gap * (i + 1) + NH * i}; }); });
 const reach = (k, dir) => { const out = new Set([k]), st = [k]; while (st.length){ const n = st.pop(); E.forEach(([a, b]) => { const [f, t] = dir > 0 ? [a, b] : [b, a]; if (f === n && !out.has(t)){ out.add(t); st.push(t); } }); } return out; };
-const METODO = () => `<p class="intro">Toca cualquier elemento: se ilumina su camino, desde los datos de origen hasta la decisión de negocio a la que lleva.</p><div class="cmap-wrap"><svg class="cmap" id="cmap" viewBox="0 0 1020 ${VH}" role="group" aria-label="Mapa conceptual de la metodología">
+const METODO = () => `<p class="intro">Toca cualquier elemento: se ilumina su camino, desde los datos de origen hasta la decisión de negocio a la que lleva. Las fórmulas, los supuestos y el análisis de sensibilidad están en la <a class="enl" href="https://github.com/jfolivarl/geomarketing/blob/main/docs/METODOLOGIA.md">metodología técnica</a>.</p><div class="cmap-wrap"><svg class="cmap" id="cmap" viewBox="0 0 1020 ${VH}" role="group" aria-label="Mapa conceptual de la metodología">
   ${COLS.map((c, i) => `<text class="col" x="${CX[i]}" y="28">${c}</text>`).join('')}
   ${E.map(([a, b], i) => { const A = pos[a], B = pos[b], x1 = A.x + NW, y1 = A.y + NH / 2, x2 = B.x, y2 = B.y + NH / 2, m = (x1 + x2) / 2; return `<path class="ed" data-e="${i}" d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}"/>`; }).join('')}
   ${Object.entries(N).map(([k, n]) => `<g class="nd" data-k="${k}" tabindex="0" role="button" aria-label="${esc(n[1])}"><rect x="${pos[k].x}" y="${pos[k].y}" width="${NW}" height="${NH}" rx="20"/><text x="${pos[k].x + NW / 2}" y="${pos[k].y + NH / 2 + 4.5}" text-anchor="middle">${esc(n[1])}</text></g>`).join('')}
@@ -320,12 +342,13 @@ function pick(k){
 }
 
 /* ============ Conclusiones ============ */
-const CONC = () => `<p class="intro">Tres decisiones, cada una con el mapa que la justifica.</p>` + carrusel('carCon', [
+const CONC = () => `<p class="intro">El resumen para decidir y, después, tres decisiones, cada una con el mapa que la justifica.</p>` + carrusel('carCon', [
+  card('Resumen ejecutivo', 'En pocas palabras', `<p>Con un área de influencia de <b>10 minutos a pie</b>, la mejor ubicación para una agencia de viajes nueva está en <b>${esc(z1)}</b>: ${PROD ? `cubre unos <b>${eur(s1.gain)} al año</b> de facturación potencial que hoy no tiene agencia cerca` : 'cubre la mayor bolsa de viajeros sin agencia cerca'} y captaría el <b>${nf(cap / TOT * 100, 1)} %</b> del mercado de la ciudad. Le siguen ${SITES.slice(1).map(s => esc(zonaDe(s).name)).join(' y ')}.</p><p><b>La recomendación es sólida en los supuestos de demanda, pero depende de cómo se defina el área de influencia.</b> En el análisis de diciembre de 2026, la primera ubicación se mantuvo en las 1.000 simulaciones con 10 minutos a pie; con otra distancia, cambia. Antes de invertir conviene fijar esa distancia con la procedencia real de los clientes.</p><p class="nota">Las cifras en euros son orientativas: ordenan los barrios por potencial, no son una previsión de ventas.</p><p class="enlaces"><a href="https://github.com/jfolivarl/geomarketing/blob/main/docs/METODOLOGIA.md">Metodología técnica</a><a href="https://github.com/jfolivarl/geomarketing/blob/main/docs/HALLAZGOS.md">Hallazgos</a><a href="paper/salida/geomarketing.pdf">Artículo (PDF)</a></p>`),
   card('Decisión 1', '¿Dónde abrir?', `<p>La mejor ubicación está en <b>${esc(z1)}</b>: cubre la mayor bolsa de ${PROD ? `facturación potencial sin agencia a 10 minutos (<b>${eur(s1.gain)} al año</b>, sumando todo tipo de viajes)` : 'viajeros sin agencia a 10 minutos'} y se quedaría con el <b>${nf(cap / TOT * 100, 1)} %</b> del mercado, por encima de una agencia media.</p><p>Como alternativas, ${SITES.slice(1).map(s => `${esc(zonaDe(s).name)} (celda ${s.id})`).join(' y ')}.</p>`, `<div class="map">${mapSVG(c => c.site === 1 ? '#D6AD55' : c.site ? '#7a6635' : '#223c59', agDots + SITES.map(s => dot(s.x, s.y, 300, '#fff', 60) + txt(s.x, s.y, s.n, 360, '#0b1722', false)).join(''), 'Ubicación recomendada')}</div><div class="tj-c" style="padding-bottom:0"><div class="leg">${sw('#D6AD55', 'Área de la ubicación 1')}${sw('#7a6635', 'Alternativas 2 y 3')}${sw('#3CC0CA', 'Agencias actuales')}</div></div>`),
   card('Decisión 2', '¿Dónde anunciarse?', `<p>Las campañas por código postal deben empezar por <b>${esc(top3.map(z => z.name).join(', '))}</b>, que concentran más viajeros. La publicidad exterior rinde más en los puntos calientes.</p>`, `<div class="map">${mapSVG(c => c.gi >= 1.96 ? '#b9646c' : top3.some(z => z.i === c.z) ? '#14808A' : '#1d3a55', top3.map((z, i) => lab(z.cx, z.cy, `${i + 1}. ${z.name}`, 400)).join(''), 'Zonas para campañas')}</div><div class="tj-c" style="padding-bottom:0"><div class="leg">${sw('#14808A', 'Zonas prioritarias')}${sw('#b9646c', 'Puntos calientes')}</div></div>`),
   card('Decisión 3', '¿Qué vender en cada barrio?', `<table class="mini">${prof.map(p => `<tr><td>${sw(PAL.cl[p.k], '')}</td><td><b>${esc(p.name)}</b><br>${esc(p.prod)}</td></tr>`).join('')}</table>`, `<div class="map">${mapSVG(c => PAL.cl[c.k], '', 'Perfiles de barrio')}</div>`),
   card('Por perfil', 'La mejor zona para cada viajero', `<div class="perf">${segTop.map(s => `<div><b>${esc(s.t)}</b><span>${esc(s.top.name)}<em>índice ${nf(s.top.idx)}</em></span></div>`).join('')}</div><p style="font-size:13px;color:var(--muted)">Índice de potencial: 100 = media de la ciudad.</p>`),
-  card('Siguiente paso', DEMO_ON ? 'De la demostración al estudio real' : 'Cómo seguir mejorando', `<p>${DEMO_ON ? 'Con el repositorio en marcha, el flujo automático sustituye la rejilla por las secciones censales reales y todas las tarjetas se recalculan.' : 'Los datos se renuevan solos cada mes: población, renta, negocios y distancias por calles.'}</p><p>Después llegan las isócronas por calles y transporte público, la calibración del modelo de Huff y un informe por zona para presentar a clientes.</p>`)
+  card('Siguiente paso', DEMO_ON ? 'De la demostración al estudio real' : 'Cómo seguir mejorando', `<p>${DEMO_ON ? 'Con el repositorio en marcha, el flujo automático sustituye la rejilla por las secciones censales reales y todas las tarjetas se recalculan.' : 'Los datos se renuevan solos cada mes: población, renta, negocios y distancias por calles.'}</p><p>El primer paso es fijar el área de influencia con la procedencia real de los clientes, porque es lo que más pesa en la recomendación. Después llegan las isócronas por calles y transporte público, la calibración del modelo de Huff y un informe por zona.</p>`)
 ]);
 
 /* ============ Navegación entre ficha y hojas ============ */

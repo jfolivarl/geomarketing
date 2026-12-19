@@ -1,16 +1,38 @@
-# Geomarketing
+# Geomarketing · ¿Dónde abrir una agencia de viajes en Zaragoza?
 
-Estudios de localización y mercado con datos abiertos y análisis espacial. Cada estudio es una ficha con su visor cartográfico, su memoria, su metodología y sus conclusiones.
+[![Comprobaciones](https://github.com/jfolivarl/geomarketing/actions/workflows/ci.yml/badge.svg)](https://github.com/jfolivarl/geomarketing/actions/workflows/ci.yml)
+[![Datos reales](https://github.com/jfolivarl/geomarketing/actions/workflows/datos.yml/badge.svg)](https://github.com/jfolivarl/geomarketing/actions/workflows/datos.yml)
+[![Código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-1DA0AB)](LICENSE)
+[![Datos: ODbL](https://img.shields.io/badge/datos-ODbL%201.0-1DA0AB)](LICENSE-DATA.md)
 
-**Web:** https://jfolivarl.github.io/geomarketing/
+Estudio de geomarketing con datos abiertos que ordena los barrios de Zaragoza por su potencial para una agencia de viajes física. Reparte el padrón en teselas hexagonales de 450 m, estima la facturación potencial de seis productos turísticos y elige ubicaciones con un modelo de máxima cobertura y el modelo de Huff. Los datos se actualizan solos cada mes.
 
-## Estudios
+## Resultado
 
-| Estudio | Estado | Pregunta que responde |
-|---|---|---|
-| Agencias de viajes en Zaragoza | Completo | Dónde abrir, dónde anunciarse y qué vender en cada barrio |
+- **Dónde abrir:** con un área de influencia de 10 minutos a pie, la mejor ubicación está en **Oliver - Valdefierro**, que cubre unos 9,8 M€ anuales de facturación potencial sin agencia cerca; le siguen Actur - Rey Fernando y Miralbueno.
+- **Robustez:** la recomendación es sólida en los supuestos de demanda (primera en las 1.000 simulaciones), pero depende de cómo se defina el área de influencia.
+- **Validación indirecta:** las agencias que ya existen están en teselas con más facturación potencial por habitante de la que daría el azar.
 
-## Qué hace
+Cifras de la ejecución de diciembre de 2026; la web se recalcula con cada actualización de datos.
+
+## Enlaces
+
+| | |
+|---|---|
+| **Web y visor** | https://jfolivarl.github.io/geomarketing/ |
+| **Artículo** | [PDF](https://jfolivarl.github.io/geomarketing/paper/salida/geomarketing.pdf) · [HTML](https://jfolivarl.github.io/geomarketing/paper/salida/geomarketing.html) |
+| **Metodología técnica** | [docs/METODOLOGIA.md](docs/METODOLOGIA.md) |
+| **Hallazgos metodológicos** | [docs/HALLAZGOS.md](docs/HALLAZGOS.md) |
+| **Diccionario de datos** | [docs/DATA.md](docs/DATA.md) |
+| **Autor** | [Sobre el autor](https://jfolivarl.github.io/geomarketing/autor.html) |
+
+## Cómo citar
+
+> Olivar Londoño, J. F. (2026). *Geomarketing: estudio y visor para decidir dónde abrir una agencia de viajes en Zaragoza* (Versión 1.0.0) [Software]. https://github.com/jfolivarl/geomarketing
+
+Los metadatos están en [CITATION.cff](CITATION.cff); GitHub muestra el botón «Cite this repository».
+
+## Qué incluye el visor
 
 - **¿Dónde abrir?** Ubicación recomendada y dos alternativas, con su cuota de mercado prevista.
 - **Población, renta y perfiles de barrio** (segmentación geodemográfica con k-means).
@@ -24,43 +46,7 @@ Estudios de localización y mercado con datos abiertos y análisis espacial. Cad
 - **Productos**: mezcla de producto por tesela (gran viaje, cruceros, Disney y parques, viaje étnico, solo vuelo y billetes, solo alojamiento y escapadas) según edad, niños, población extranjera y poder adquisitivo (parte de la población que supera el umbral de renta de cada producto: 25.000 € por persona para gran viaje, 19.000 € para cruceros, 40.000 € por hogar para Disney); cercanía en tiempo a pie o en bus y tranvía, con un alcance distinto por producto; modelo de Huff por producto con la compra online como alternativa. Los pesos son supuestos (ver `productos.js`) que se pueden calibrar con ventas reales.
 - **Mapas base**: azul oscuro, callejero (OpenStreetMap), mapa del IGN y satélite (ortofoto PNOA). La conclusión se abre sobre la ortofoto, a unos 3 km, con los límites y nombres de zona.
 
-## Teselas hexagonales
-
-Los datos se reúnen en una rejilla de hexágonos de 450 m de lado (unos 0,53 km²). Todas las teselas son iguales y comparables, y cada una tiene seis vecinas a la misma distancia, lo que da cálculos de vecindad y distancia más fiables que con secciones censales de tamaños muy distintos.
-
-## Archivos
-
-| Ruta | Qué es |
-|---|---|
-| `index.html` | Inicio con las fichas; memoria, metodología y conclusiones |
-| `visor.html` | Visor del estudio de agencias de viajes |
-| `visor.js` · `visor.css` | Visor compartido por todos los sectores |
-| `modelo.js` | Motor de cálculo (Huff, Gi*, máxima cobertura) y fichas de cada sector |
-| `productos.js` | Productos turísticos: ticket, umbral de poder adquisitivo y alcance |
-| `datos.js` | Datos reales generados por el flujo (no se edita a mano) |
-| `logo.png` | Logotipo |
-| `apple-touch-icon.png` · `icono-192.png` · `icono-512.png` · `manifest.webmanifest` | Icono y nombre al añadir la web a la pantalla de inicio del móvil |
-| `pipeline.py` | Lanzador del flujo de datos reales |
-| `src/geomk/` | Código del flujo: fuentes, geometría, agencias, red de calles y construcción de `datos.js` |
-| `config/parametros.yaml` | Parámetros del flujo: origen de coordenadas, lado de la tesela, fuentes y umbrales |
-| `data/manual/marcas.csv` | Oficinas físicas de las grandes cadenas, mantenidas a mano |
-| `data/raw/` · `data/processed/manifest.json` | Descargas (fuera del repositorio) y registro de la última ejecución |
-| `docs/` | Documentación técnica: metodología, diccionario de datos y sistema de referencia |
-| `analisis/` | Sensibilidad, Monte Carlo y validación indirecta del modelo |
-| `tests/` · `paper/` | Pruebas y artículo (referencias en `paper/referencias.bib`) |
-| `borradores/visor-peluqueria.html` | Borrador de otro sector (peluquería infantil), fuera del estudio y sin enlace |
-| `requirements.txt` · `requirements-dev.txt` | Dependencias del flujo con versiones fijas; herramientas de pruebas y estilo |
-| `pyproject.toml` | Configuración del paquete, de pytest y de ruff |
-| `Dockerfile` | Entorno reproducible para ejecutar el flujo y las pruebas |
-| `.github/workflows/datos.yml` | Tarea automática mensual de GitHub Actions |
-| `.github/workflows/ci.yml` | Comprobaciones en cada cambio: ruff, pytest, CITATION.cff y Docker |
-| `LICENSE` · `LICENSE-DATA.md` · `CITATION.cff` · `.zenodo.json` · `CHANGELOG.md` | Licencias, cita, metadatos de Zenodo y registro de cambios |
-
-Los archivos de la web están en la raíz para que sus direcciones públicas no cambien.
-
-Para añadir un sector nuevo basta con escribir su ficha en `modelo.js` (clientes, demanda, competencia, radio y productos) y copiar `borradores/visor-peluqueria.html` a la raíz, quitando `../` de sus rutas y cambiando el nombre del sector.
-
-## Datos reales: cómo se construyen
+## Cómo se construyen los datos
 
 El flujo (`pipeline.py`, con el código en `src/geomk`) se ejecuta en GitHub Actions el día 3 de cada mes (y a mano desde la pestaña **Actions → Datos reales → Run workflow**):
 
@@ -88,15 +74,6 @@ Si una fuente falla, el flujo sigue con las demás y lo anota; si falla la pobla
 
 Para ejecutarlo en local: `pip install -r requirements.txt` y `python pipeline.py`. Los parámetros se cambian en `config/parametros.yaml`.
 
-## Documentación técnica
-
-- [Metodología](docs/METODOLOGIA.md): fórmulas de cada paso, supuestos con su origen, sensibilidad, incertidumbre, validación indirecta, limitaciones y referencias.
-- [Hallazgos metodológicos](docs/HALLAZGOS.md): conclusiones sobre el método, fase a fase.
-- [Diccionario de datos](docs/DATA.md): fuentes, fechas, cobertura y cada campo de `datos.js`.
-- [Sistema de referencia](docs/SISTEMA_REFERENCIA.md).
-
-**Robustez del resultado.** Con un área de influencia de 10 minutos a pie (800 m), Oliver - Valdefierro es la mejor ubicación en las 1.000 combinaciones de supuestos simuladas. La elección sí cambia si se define otra área de influencia (ver [Metodología, apartados 11 y 12](docs/METODOLOGIA.md#11-análisis-de-sensibilidad)).
-
 ## Reproducibilidad
 
 - **Versiones fijas:** `requirements.txt` fija la versión exacta de cada librería (Python 3.12).
@@ -105,12 +82,44 @@ Para ejecutarlo en local: `pip install -r requirements.txt` y `python pipeline.p
 - **Pruebas:** `pip install -r requirements-dev.txt` y `pytest`. Comprueban Huff y Gi* sobre el `modelo.js` real (necesitan Node.js), el reparto dasimétrico, Dijkstra y la geometría. GitHub las ejecuta en cada cambio junto con `ruff check .`.
 - **Coordenadas:** datos de entrada en EPSG:25830, cálculos en un plano local en metros; detalle y error de escala en [docs/SISTEMA_REFERENCIA.md](docs/SISTEMA_REFERENCIA.md).
 
-## Limitaciones conocidas
+## Estructura del repositorio
 
-- La probabilidad de viajar es una media nacional por edad e ingresos; el tramo de 3.500 € o más al mes es un supuesto.
-- La renta oficial llega con unos dos años de retraso.
-- Los cortes de pelo al año por niño son supuestos orientativos.
-- El modelo de Huff usa un atractivo fijo por tipo de local; se puede calibrar con datos de ventas.
+| Ruta | Qué es |
+|---|---|
+| `index.html` | Inicio con las fichas; memoria, metodología y conclusiones |
+| `visor.html` | Visor del estudio de agencias de viajes |
+| `visor.js` · `visor.css` | Visor compartido por todos los sectores |
+| `modelo.js` | Motor de cálculo (Huff, Gi*, máxima cobertura) y fichas de cada sector |
+| `productos.js` | Productos turísticos: ticket, umbral de poder adquisitivo y alcance |
+| `datos.js` | Datos reales generados por el flujo (no se edita a mano) |
+| `logo.png` | Logotipo |
+| `apple-touch-icon.png` · `icono-192.png` · `icono-512.png` · `manifest.webmanifest` | Icono y nombre al añadir la web a la pantalla de inicio del móvil |
+| `pipeline.py` | Lanzador del flujo de datos reales |
+| `src/geomk/` | Código del flujo: fuentes, geometría, agencias, red de calles y construcción de `datos.js` |
+| `config/parametros.yaml` | Parámetros del flujo: origen de coordenadas, lado de la tesela, fuentes y umbrales |
+| `data/manual/marcas.csv` | Oficinas físicas de las grandes cadenas, mantenidas a mano |
+| `data/raw/` · `data/processed/manifest.json` | Descargas (fuera del repositorio) y registro de la última ejecución |
+| `docs/` | Documentación técnica: metodología, diccionario de datos y sistema de referencia |
+| `analisis/` | Sensibilidad, Monte Carlo y validación indirecta del modelo |
+| `tests/` | Pruebas automáticas (pytest) |
+| `paper/` | Artículo en Quarto, referencias y artículo generado en `salida/` |
+| `autor.html` | Página «Sobre el autor» |
+| `borradores/visor-peluqueria.html` | Borrador de otro sector (peluquería infantil), fuera del estudio y sin enlace |
+| `requirements.txt` · `requirements-dev.txt` | Dependencias del flujo con versiones fijas; herramientas de pruebas y estilo |
+| `pyproject.toml` | Configuración del paquete, de pytest y de ruff |
+| `Dockerfile` | Entorno reproducible para ejecutar el flujo y las pruebas |
+| `.github/workflows/datos.yml` | Tarea automática mensual de GitHub Actions |
+| `.github/workflows/ci.yml` | Comprobaciones en cada cambio: ruff, pytest, CITATION.cff y Docker |
+| `.github/workflows/articulo.yml` | Genera el artículo en HTML y PDF |
+| `LICENSE` · `LICENSE-DATA.md` · `CITATION.cff` · `.zenodo.json` · `CHANGELOG.md` | Licencias, cita, metadatos de Zenodo y registro de cambios |
+
+Los archivos de la web están en la raíz para que sus direcciones públicas no cambien.
+
+Para añadir un sector nuevo basta con escribir su ficha en `modelo.js` (clientes, demanda, competencia, radio y productos) y copiar `borradores/visor-peluqueria.html` a la raíz, quitando `../` de sus rutas y cambiando el nombre del sector.
+
+## Limitaciones
+
+Sin datos de ventas, las cifras en euros son orientativas y los supuestos de cada producto están sin calibrar; la probabilidad de viajar es una media nacional; la renta es de 2022; todas las agencias pesan igual; y el resultado depende del área de influencia. La lista completa está en la [metodología](docs/METODOLOGIA.md#14-limitaciones).
 
 ## Transparencia sobre el uso de IA
 
@@ -126,4 +135,4 @@ Atribuciones obligatorias: © colaboradores de OpenStreetMap (ODbL) · CartoCiud
 
 ## Autor
 
-Juan Felipe Olivar Londoño · Consultor territorial · [jfolivarl.github.io](https://jfolivarl.github.io)
+[Juan Felipe Olivar Londoño](https://jfolivarl.github.io/geomarketing/autor.html) · Consultor territorial · [jfolivarl.github.io](https://jfolivarl.github.io)

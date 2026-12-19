@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobre el autor · Geomarketing</title>
+<meta name="description" content="Juan Felipe Olivar Londoño, consultor territorial: autor del estudio de geomarketing de agencias de viajes en Zaragoza.">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Geomarketing">
+<meta name="theme-color" content="#172D43">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Misma marca que la portada: azul #172D43, turquesa y dorado, siempre oscuro y plano; Roboto. */
+:root{color-scheme:dark;--bg:#0f1e2d;--card:#172D43;--titulo:#e8eef4;--texto:#dbe3ea;--muted:#9fb0c0;--line:#27405a;--tturq:#3CC0CA;--oro:#D6AD55;--acento:#14808A;--mar:#0c1925}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--texto);font:16px/1.6 'Roboto',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+h1,h2{color:var(--titulo);margin:0;line-height:1.15;text-wrap:balance}
+p{margin:0}
+a{color:var(--tturq);text-underline-offset:3px}
+:focus{outline:2px solid var(--tturq);outline-offset:2px}:focus:not(:focus-visible){outline:none}
+.saltar{position:absolute;left:12px;top:-60px;z-index:10;padding:10px 16px;border-radius:999px;background:#0b1722;color:#fff;border:2px solid #3CC0CA;font-weight:500;text-decoration:none}.saltar:focus{top:12px}
+.caja{max-width:760px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 40px;display:grid;gap:20px}
+.volver{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--texto);text-decoration:none;font-weight:500}
+.volver span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);font-size:20px}
+.cab{display:flex;align-items:center;gap:16px}
+.cab img{width:72px;height:72px;flex:none;border-radius:50%}
+.cab h1{font-size:clamp(28px,6vw,40px)}
+.cab p{color:var(--oro);font-size:15px;margin-top:6px}
+.tj{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;display:grid;gap:10px}
+.tj h2{font-size:19px}
+.kick{color:var(--oro);font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
+.kick::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--oro)}
+.enlaces{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.enlaces a{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:14px;color:var(--texto);text-decoration:none;font-weight:500;background:var(--mar)}
+.enlaces a small{color:var(--muted);font-weight:400}
+.enlaces a:hover{border-color:var(--acento)}
+.cita{background:var(--mar);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14.5px;overflow-wrap:anywhere}
+.pie{color:var(--muted);font-size:13px;text-align:center}
+@media(min-width:1600px){body{font-size:18px}.caja{max-width:900px}}
+@media print{
+  @page{margin:16mm}
+  :root{color-scheme:light;--bg:#fff;--card:#fff;--mar:#fff;--titulo:#172D43;--texto:#1d2a36;--muted:#4f5f6e;--line:#c9d3dc;--tturq:#0f6f77;--oro:#8a6a1f}
+  .volver,.saltar{display:none}
+  .tj{break-inside:avoid}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:9pt;color:var(--muted);word-break:break-all}
+}
+</style>
+</head>
+<body>
+<a class="saltar" href="#principal">Saltar al contenido</a>
+<main class="caja" id="principal" tabindex="-1">
+  <a class="volver" href="index.html"><span aria-hidden="true">‹</span>Volver a los estudios</a>
+
+  <header class="cab">
+    <img src="logo.png" alt="Logotipo Geomarketing" width="72" height="72">
+    <div>
+      <h1>Juan Felipe Olivar Londoño</h1>
+      <p>Consultor territorial</p>
+    </div>
+  </header>
+
+  <section class="tj" aria-labelledby="t-perfil">
+    <span class="kick">Perfil</span>
+    <h2 id="t-perfil">Territorio, datos y decisiones</h2>
+    <p>Trabajo en sistemas de información geográfica, ordenación del territorio y consultoría medioambiental. Me interesa convertir datos abiertos en mapas y modelos que ayuden a tomar decisiones sobre el territorio.</p>
+  </section>
+
+  <section class="tj" aria-labelledby="t-estudio">
+    <span class="kick">Este estudio</span>
+    <h2 id="t-estudio">Geomarketing de agencias de viajes en Zaragoza</h2>
+    <p>Soy autor del planteamiento, de los modelos, del flujo de datos y del visor. Los datos se actualizan solos cada mes y todo el código es abierto, para que cualquiera pueda repetir y revisar el análisis.</p>
+    <p>Parte del código y de la redacción se desarrolló con asistencia de herramientas de inteligencia artificial. El planteamiento, los supuestos, la revisión de resultados y la validación son míos.</p>
+  </section>
+
+  <section class="tj" aria-labelledby="t-enlaces">
+    <span class="kick">Enlaces</span>
+    <h2 id="t-enlaces">Dónde ver mi trabajo</h2>
+    <ul class="enlaces">
+      <li><a href="https://jfolivarl.github.io/">Portfolio <small>jfolivarl.github.io</small></a></li>
+      <li><a href="https://github.com/jfolivarl">GitHub <small>github.com/jfolivarl</small></a></li>
+      <li><a href="https://github.com/jfolivarl/geomarketing">Código y datos de este estudio <small>Repositorio</small></a></li>
+      <li><a href="paper/salida/geomarketing.pdf">Artículo del estudio <small>PDF</small></a></li>
+    </ul>
+  </section>
+
+  <section class="tj" aria-labelledby="t-cita">
+    <span class="kick">Cómo citar</span>
+    <h2 id="t-cita">Si usas este estudio</h2>
+    <p class="cita">Olivar Londoño, J. F. (2026). <i>Geomarketing: estudio y visor para decidir dónde abrir una agencia de viajes en Zaragoza</i> (Versión 1.0.0) [Software]. https://github.com/jfolivarl/geomarketing</p>
+  </section>
+
+  <p class="pie">Código bajo licencia MIT · datos derivados bajo ODbL · textos y figuras bajo CC BY 4.0</p>
+</main>
+</body>
+</html>

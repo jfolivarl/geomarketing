@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visor · Agencias de viajes</title>
+<meta name="description" content="Visor cartográfico del estudio de geomarketing de agencias de viajes en Zaragoza: población, renta, competencia, puntos calientes y dónde abrir.">
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,6 +17,7 @@
 <link rel="stylesheet" href="visor.css">
 </head>
 <body>
+<a class="saltar" href="#map">Saltar al mapa</a>
 
 <nav>
   <a class="brand" href="index.html" aria-label="Volver a las fichas de estudios"><img src="logo.png" alt="" width="42" height="42"><div><b>Agencias de viajes</b><small>Geomarketing · Zaragoza</small></div></a>
@@ -27,7 +29,7 @@
   </div>
 </nav>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="esfOro" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#d9f4f5"/><stop offset=".45" stop-color="#5ccdd5"/><stop offset="1" stop-color="#14808A"/></radialGradient></defs></svg>
-<div id="map" style="position:relative"><div class="conc" id="conc" hidden></div><button class="conc-min" id="concMin" hidden>Ver la conclusión</button></div>
+<div id="map" style="position:relative" role="region" aria-label="Mapa del estudio" tabindex="-1"><div class="conc" id="conc" hidden></div><button class="conc-min" id="concMin" hidden>Ver la conclusión</button></div>
 <div class="secs" id="secs" hidden></div>
 <aside class="infop" id="infoP" aria-label="Información del estudio"></aside>
 

@@ -22,17 +22,26 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - `docs/HALLAZGOS.md`: hallazgos metodológicos de cada fase.
 - `docs/METODOLOGIA.md`: fórmulas, supuestos, sensibilidad, incertidumbre, validación indirecta, limitaciones y referencias en APA 7; `paper/referencias.bib`.
 - `analisis/`: análisis de sensibilidad (tornado en `docs/figuras/tornado.svg`), Monte Carlo y validación indirecta, ejecutando el mismo modelo que la web.
+- Artículo en Quarto (`paper/geomarketing.qmd`) con salida HTML y PDF generada por GitHub Actions; estilo de citas APA 7.
+- Mapa estático de resultados (`docs/figuras/ubicaciones.svg`) con norte, escala, leyenda, fuentes y sistema de referencia.
+- Resumen ejecutivo al principio de las conclusiones y enlaces a la metodología técnica, los hallazgos y el artículo.
+- Página «Sobre el autor» (`autor.html`).
+- Estilos de impresión para la portada, las hojas y el visor.
+- Accesibilidad: enlace para saltar al contenido, descripciones de página, mapa con nombre y contraste AA en los botones.
 - `modelo.js` y `productos.js` aceptan supuestos alternativos (`window.SUPUESTOS`) solo para el análisis; la web no cambia.
 - Nota de transparencia sobre el uso de herramientas de IA en el README.
 - `.gitignore` para Python, macOS y editores.
 
 ### Corregido
+- Los textos de la ficha de competencia y del mapa conceptual ya dicen que las distancias se miden por calles desde cada tesela.
 - Al añadir la web a la pantalla de inicio del móvil sale el logotipo de Geomarketing en lugar del de la web personal.
 
 ### Cambiado
 - El flujo de datos se divide en el paquete `src/geomk`, con los parámetros en `config/parametros.yaml`; `pipeline.py` queda como lanzador. Los resultados no cambian.
 - `marcas.csv` pasa a `data/manual/`.
 - El flujo mensual guarda también `data/processed/manifest.json`.
+- README reorganizado: resultado, enlaces y cómo citar al principio.
+- La atribución del visor indica el sistema de referencia de los cálculos.
 - La portada muestra un único aviso de datos: reales con su fecha o de demostración, nunca los dos.
 - La portada explica que la unidad de análisis son teselas hexagonales de 450 m de lado, con la sección censal como origen de los datos.
 - Las fuentes de la portada se separan en oficiales, colaborativa (OpenStreetMap) y comerciales.

@@ -20,3 +20,8 @@ venv/
 
 # Datos descargados (instantáneas de cada ejecución)
 data/raw/
+
+# Quarto: archivos intermedios del artículo
+paper/*_files/
+paper/.quarto/
+paper/*.tex

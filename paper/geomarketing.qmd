@@ -1,0 +1,125 @@
+---
+title: "¿Dónde abrir una agencia de viajes? Un modelo de geomarketing con teselas hexagonales y datos abiertos para Zaragoza"
+author:
+  - name: Juan Felipe Olivar Londoño
+    url: https://jfolivarl.github.io/
+date: 2026-12-19
+lang: es-ES
+abstract: |
+  Se presenta un modelo reproducible para elegir la ubicación de una agencia de viajes física en Zaragoza a partir de datos abiertos. La población del padrón por sección censal se reparte en 198 teselas hexagonales de 450 m mediante un reparto dasimétrico por manzanas. En cada tesela se estima la demanda de seis productos turísticos, con una probabilidad de viajar por edad e ingresos, un umbral de poder adquisitivo log-normal y la parte que se compra por internet, y se traduce en facturación potencial en agencia física. Las ubicaciones se eligen con un modelo de máxima cobertura sobre la facturación no atendida por las 107 agencias existentes, cuya cobertura se mide por la red de calles, y la cuota de mercado se estima con el modelo de Huff. La mejor ubicación resulta ser Oliver - Valdefierro, con unos 9,8 M€ anuales de facturación potencial no atendida en su área de 800 m. El análisis de sensibilidad y una simulación de Monte Carlo muestran que la recomendación es sólida frente a los supuestos de demanda, pero depende de cómo se defina el área de influencia del local. Una validación indirecta indica que las agencias existentes se sitúan en teselas con más facturación potencial por habitante de la que cabría esperar por azar.
+keywords: [geomarketing, SIG, modelo de Huff, máxima cobertura, reparto dasimétrico, teselas hexagonales, agencias de viajes, Zaragoza]
+bibliography: referencias.bib
+csl: apa.csl
+link-citations: true
+number-sections: true
+format:
+  html:
+    toc: true
+    toc-title: Contenido
+    html-math-method: mathjax
+    embed-resources: true
+    theme: cosmo
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry: margin=2.5cm
+    fontsize: 11pt
+    toc: false
+    colorlinks: true
+---
+
+# Introducción
+
+Una agencia de viajes física ya no compite solo con la de la esquina, sino con la venta por internet. Elegir dónde abrir exige saber dónde vive quien viaja, cuánto gasta y qué tipo de viaje compra, y qué parte de ese gasto queda lejos de las agencias que ya existen. Los modelos de localización comercial abordan esta pregunta desde hace décadas: el modelo de Huff estima la probabilidad de que un cliente elija cada establecimiento según su atractivo y la distancia [@huff1964], y el problema de máxima cobertura elige las ubicaciones que atienden más demanda dentro de un radio dado [@church1974mclp].
+
+Este trabajo aplica ambos modelos a Zaragoza con tres rasgos propios: (1) una rejilla de teselas hexagonales iguales en lugar de secciones censales de tamaños muy distintos; (2) una demanda en euros que distingue seis productos turísticos y su poder adquisitivo, de modo que un gran viaje de 6.000 € y un billete de 200 € no pesan lo mismo; y (3) un flujo de datos abiertos que se actualiza solo cada mes y un código que cualquiera puede ejecutar. Además, se mide la robustez de la recomendación frente a sus supuestos.
+
+# Datos
+
+Las fuentes son abiertas y se descargan de forma automática (@tbl-fuentes). El detalle de cada campo está en el diccionario de datos del repositorio.
+
+| Fuente | Organismo | Uso |
+|---|---|---|
+| Secciones censales y padrón (2025) | Ayuntamiento de Zaragoza | Población por edad y hogares |
+| Población por manzana (2024) | Ayuntamiento de Zaragoza | Variable auxiliar del reparto dasimétrico |
+| Atlas de Distribución de Renta (2022) | INE | Renta por persona y por hogar |
+| Encuesta de Turismo de Residentes | INE | Probabilidad de viajar por edad e ingresos |
+| Registro de agencias de viajes | Gobierno de Aragón | Competencia |
+| Oficinas de cadenas | Recopilación propia | Competencia |
+| Negocios, calles y paradas | OpenStreetMap | Competencia, distancias por calles y transporte público |
+| CartoCiudad | IGN | Geocodificación de direcciones |
+
+: Fuentes de datos. {#tbl-fuentes}
+
+En la ejecución de diciembre de 2026 se procesaron 502 secciones, 2.783 manzanas y 380.102 nodos de la red de calles, y se identificaron 107 agencias tras fusionar los duplicados entre fuentes. Los datos se publican en ETRS89 / UTM 30N (EPSG:25830) y los cálculos se hacen en un plano local en metros con un error de escala máximo del 0,08 %.
+
+# Métodos
+
+## Teselas y reparto dasimétrico
+
+La ciudad se cubre con hexágonos de lado $R = 450$ m, que dan seis vecinos a la misma distancia y menos efecto de borde que una rejilla cuadrada [@birch2007hexagonal]. La población de cada sección $j$ se reparte entre sus manzanas $k$ en proporción a su población [@mennis2003]:
+
+$$P_k = P_j \, \frac{w_k}{\sum_{k' \in j} w_{k'}}$$
+
+y la población de cada tesela es la suma de las manzanas que contiene. El reparto conserva la población de cada sección.
+
+## Demanda y facturación potencial
+
+Los viajeros de una tesela combinan su estructura de edad con la probabilidad de viajar por edad y por ingresos del hogar de la Encuesta de Turismo de Residentes. La demanda se divide en seis productos $i$ (gran viaje, crucero, parques temáticos, viaje étnico, solo vuelo y escapadas). Para los productos caros se supone una renta log-normal dentro de la tesela, con $\sigma = 0{,}55$, y se calcula la parte de la población por encima del umbral $U_i$ del producto:
+
+$$\pi_i(c) = \tfrac12\left[1 - \operatorname{erf}\!\left(\frac{\ln(U_i/m_c)}{\sigma\sqrt2}\right)\right]$$
+
+Con los viajeros de cada producto $D_i(c)$, su gasto medio $T_i$ y la parte que se compra por internet $o_i$, la facturación potencial en agencia física de la tesela es:
+
+$$F(c) = \sum_i D_i(c)\, T_i\, (1 - o_i)$$
+
+## Máxima cobertura y cuota de mercado
+
+Una tesela está atendida si tiene una agencia a menos de $r = 800$ m por calles, unos 10 minutos a pie, con distancias calculadas por el algoritmo de @dijkstra1959 sobre la red de OpenStreetMap. Las tres ubicaciones se eligen con un algoritmo voraz que, en cada paso, toma la tesela que cubre más facturación aún no atendida a menos de $r$. La cuota de mercado de la primera se estima con el modelo de Huff:
+
+$$P_{cj} = \frac{A_j\, d_{cj}^{-\beta}}{\sum_k A_k\, d_{ck}^{-\beta}}, \qquad \beta = 2$$
+
+El territorio se describe, además, con puntos calientes de Getis-Ord $G_i^*$ [@getis1992; @ord1995] y cinco perfiles de barrio obtenidos con k-means [@arthur2007kmeans], que no intervienen en la elección.
+
+## Sensibilidad, incertidumbre y validación
+
+Cada uno de los 26 supuestos que intervienen en la elección se mueve un 20 % hacia abajo y hacia arriba, de uno en uno [@saltelli2008]. Después se simulan 1.000 combinaciones al azar en las que todos los supuestos varían a la vez dentro de ese rango, con el radio fijo y con el radio también variable. Como no hay datos de ventas, la validación es indirecta: se compara la facturación potencial de las teselas que ya tienen agencia con la de teselas elegidas al azar. Todo el análisis ejecuta el mismo código que la web.
+
+# Resultados
+
+La facturación potencial en agencia física de la ciudad es de unos 275 M€ al año. La mejor ubicación está en **Oliver - Valdefierro**, que cubre unos 9,8 M€ anuales de facturación hoy no atendida y captaría alrededor del 1 % del mercado de la ciudad; le siguen Actur - Rey Fernando y Miralbueno (@fig-ubicaciones).
+
+![Facturación potencial por tesela, teselas ya cubiertas por la competencia y ubicaciones propuestas.](../docs/figuras/ubicaciones.svg){#fig-ubicaciones}
+
+## Sensibilidad
+
+El radio de cobertura es, con diferencia, el supuesto que más pesa (@fig-tornado): con 640 m la facturación cubierta cae un 44 % y la primera ubicación pasa a Actur - Rey Fernando; con 960 m cae un 22 % y pasa a El Rabal. El radio decide a la vez qué barrios cuentan como atendidos por la competencia y qué área cubre el local nuevo. Ningún supuesto de demanda cambia la primera ubicación: los que más mueven la facturación cubierta, el gasto y el peso del gran viaje, no pasan del ±8 %. El orden de la segunda y la tercera ubicación sí es sensible.
+
+![Variación de la facturación cubierta por la ubicación 1 al mover cada supuesto un 20 %.](../docs/figuras/tornado.svg){#fig-tornado}
+
+## Incertidumbre
+
+Con el radio fijo en 800 m, Oliver - Valdefierro es la primera ubicación en las 1.000 combinaciones simuladas, con una facturación cubierta de entre 8,5 y 11,4 M€ anuales en el 90 % de ellas y una cuota de entre el 0,93 % y el 1,09 %. Si el radio también varía entre 640 y 960 m, solo lo es en el 22 %, y la primera posición se reparte entre Actur - Rey Fernando (37 %), Torrero - la Paz (28 %), Oliver - Valdefierro (22 %) y El Rabal (13 %).
+
+## Validación indirecta
+
+Las 44 teselas con alguna agencia tienen una facturación potencial media de 4,20 M€, frente a 1,39 M€ del conjunto (p < 0,001 en 10.000 permutaciones). Descontado el efecto de la población, su facturación por habitante es de 423 €, un 9 % más que en teselas elegidas al azar en proporción a su población (387 €; p = 0,018). La población total del estudio, 728.956 habitantes, coincide con el padrón municipal.
+
+# Discusión
+
+La recomendación es sólida en los supuestos de demanda, pero depende de cómo se defina el área de influencia. Esto tiene una consecuencia práctica: antes de invertir, el área de influencia debería fijarse con datos reales de procedencia de los clientes, por ejemplo los códigos postales de las ventas, y no con un radio convencional.
+
+Las cifras en euros son orientativas. Los gastos medios, las partes online y las afinidades de cada producto son supuestos sin calibrar, y la probabilidad de viajar es una media nacional. El modelo tampoco tiene en cuenta la población flotante ni el paso de peatones, que pesan mucho en un comercio de calle, ni el tamaño de cada competidor. La validación indirecta es coherente con el modelo, pero no lo valida: las agencias también buscan el centro comercial de la ciudad. Por último, la máxima cobertura se resuelve con un algoritmo voraz y los resultados dependen del tamaño de la tesela.
+
+# Conclusiones
+
+Un modelo de geomarketing con datos abiertos, teselas hexagonales y una demanda en euros por producto permite ordenar los barrios de Zaragoza por su potencial para una agencia de viajes física. Con un área de influencia de 10 minutos a pie, la mejor ubicación es Oliver - Valdefierro, y esa conclusión resiste la incertidumbre de todos los supuestos de demanda. La definición del área de influencia es el siguiente paso para pasar del potencial a una decisión de inversión. El código, los datos y este análisis se actualizan cada mes y son reproducibles.
+
+# Disponibilidad de datos y código {.unnumbered}
+
+Código (licencia MIT), datos derivados (ODbL 1.0) y documentación (CC BY 4.0): <https://github.com/jfolivarl/geomarketing>. Visor web: <https://jfolivarl.github.io/geomarketing/>.
+
+# Referencias {.unnumbered}
+
+::: {#refs}
+:::
