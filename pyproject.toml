@@ -1,0 +1,11 @@
+[project]
+name = "geomk"
+version = "1.0.0"
+description = "Flujo de datos del estudio de geomarketing de agencias de viajes en Zaragoza"
+authors = [{ name = "Juan Felipe Olivar Londoño" }]
+license = "MIT"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
