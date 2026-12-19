@@ -80,6 +80,14 @@ Para ejecutarlo en local: `pip install -r requirements.txt` y `python pipeline.p
 - Los cortes de pelo al año por niño son supuestos orientativos.
 - El modelo de Huff usa un atractivo fijo por tipo de local; se puede calibrar con datos de ventas.
 
+## Licencias y atribuciones
+
+- **Código:** [MIT](LICENSE).
+- **`datos.js`:** [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), porque incluye datos derivados de OpenStreetMap.
+- **Textos, memoria, figuras y mapas:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
+
+Atribuciones obligatorias: © colaboradores de OpenStreetMap (ODbL) · CartoCiudad y PNOA CC BY 4.0 ign.es · Instituto Nacional de Estadística (INE) · Ayuntamiento de Zaragoza · Gobierno de Aragón (Aragón Open Data). El detalle está en [LICENSE-DATA.md](LICENSE-DATA.md).
+
 ## Autor
 
 Juan Felipe Olivar Londoño · Consultor territorial · [jfolivarl.github.io](https://jfolivarl.github.io)
