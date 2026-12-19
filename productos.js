@@ -19,6 +19,7 @@ const PROD = (() => {
     {k:'vuelo', ticket:200, tl:'solo vuelo y billetes', t:'Solo vuelo y billetes', d:'Billetes de avión, tren y autobús', base:.43, w:{p1:.5, ext:.4, renta:.1}, tau:4, on:.55, col:'#a99af2'},
     {k:'escapada', ticket:300, tl:'solo alojamiento y escapadas', t:'Solo alojamiento y escapadas', d:'Hotel, puentes y fines de semana', base:.35, umbral:13000, por:'ps', w:{p2:.3, p1:.2, k012:.1}, tau:5, on:.45, col:'#3CC0CA'}
   ];
+  LIST.forEach(p => Object.assign(p, (SUP.productos || {})[p.k]));   /* análisis de sensibilidad; en la web no cambia nada */
 
   /* Población extranjera: dato real si viene; en la demostración, un patrón sintético */
   const HAS_EXT = cells.some(c => c.ext != null) || DEMO_ON;
@@ -41,7 +42,7 @@ const PROD = (() => {
      el umbral va sobre la renta por persona (una familia numerosa con renta de hogar media no paga Japón para cinco).
      Disney se compra por familia: umbral sobre la renta del hogar. */
   const erf = x => { const t = 1 / (1 + .3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
-  const SIG = .55, hogar = c => c.renta * c.hh;
+  const SIG = SUP.sigma ?? .55, hogar = c => c.renta * c.hh;
   const puede = (c, U, por) => { if (!U) return 1; const med = (por === 'hg' ? hogar(c) : c.renta) * Math.exp(-SIG * SIG / 2); return .5 * (1 - erf(Math.log(U / med) / (SIG * Math.SQRT2))); };
   const PUEDE_CITY = LIST.map(p => cells.reduce((a, c) => a + puede(c, p.umbral, p.por) * c.pop, 0) / cells.reduce((a, c) => a + c.pop, 0));
 
@@ -49,7 +50,7 @@ const PROD = (() => {
   const viajT = c => c.pop * SEG.todos.f(c) * CFG.renta(c);
   cells.forEach(c => {
     c.puede = LIST.map(p => puede(c, p.umbral, p.por));
-    const sc = LIST.map((p, i) => p.base * (c.puede[i] / PUEDE_CITY[i]) * Math.exp(.75 * Object.entries(p.w).reduce((a, [v, w]) => a + w * z(c, v), 0)));
+    const sc = LIST.map((p, i) => p.base * (c.puede[i] / PUEDE_CITY[i]) * Math.exp((SUP.afinidad ?? .75) * Object.entries(p.w).reduce((a, [v, w]) => a + w * z(c, v), 0)));
     const tot = sc.reduce((a, b) => a + b, 0), vt = viajT(c);
     c.sc = sc; c.mix = sc.map(s => s / tot);
     c.dp = c.mix.map(m => m * vt);
@@ -71,7 +72,7 @@ const PROD = (() => {
   /* Huff por producto. Una parte de cada producto se compra por internet (p.on, supuesto); el resto elige
      entre las agencias físicas según atractivo y tiempo, o no va a ninguna si todas quedan lejos (más de 1,5·τ) */
   const S_ = LIST.map(p => cells.map((c, ci) => agencias.reduce((a, ag, j) => a + (ag.A || 1) * Math.exp(-T_AG[ci][j] / p.tau), 0)));
-  const O = LIST.map(p => Math.exp(-1.5));
+  const O = LIST.map(p => Math.exp(-(SUP.noIr ?? 1.5)));
   function capta(pi, site){
     const p = LIST[pi];
     return cells.reduce((acc, c, ci) => {

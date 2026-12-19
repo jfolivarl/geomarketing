@@ -105,6 +105,9 @@ const SECTORES = {
 };
 const SECTOR = (typeof window !== 'undefined' && window.SECTOR) || 'agencias';
 const CFG = SECTORES[SECTOR], T = CFG.t;
+/* Supuestos alternativos, solo para el análisis de sensibilidad (carpeta analisis/). En la web no existen y no cambian nada. */
+const SUP = (typeof window !== 'undefined' && window.SUPUESTOS) || {};
+if (SUP.radio != null) CFG.radio = SUP.radio;
 const ATRACTIVO = {agencia:1, infantil:2.5, general:.6, dentista:1};
 const REAL_COMP = DATOS && DATOS.comp && DATOS.comp[SECTOR] && DATOS.comp[SECTOR].length ? DATOS.comp[SECTOR] : null;
 const agencias = REAL_COMP ? REAL_COMP.map((a, i) => ({...a, n:i + 1, A:ATRACTIVO[a.tipo] || 1})) : CFG.comp();
@@ -115,7 +118,7 @@ cells.forEach((c, i) => {
   c.dist = Math.min(...cand.map(a => Math.hypot(c.x - a.x, c.y - a.y)));
 });
 const SEG = CFG.segs;
-const S = {seg:'todos', ind:'pop', k:3, beta:2, attr:1, newAg:null};
+const S = {seg:'todos', ind:'pop', k:3, beta:SUP.beta ?? 2, attr:1, newAg:null};
 const viaj = c => c.pop * SEG[S.seg].f(c) * CFG.renta(c);
 const xy = latlng => ({x:(latlng.lng - LON0) * KX, y:(latlng.lat - LAT0) * KY});
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);

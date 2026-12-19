@@ -18,6 +18,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Quince pruebas con pytest: Huff, Gi*, reparto dasimétrico, Dijkstra, geometría y direcciones.
 - Comprobaciones automáticas en GitHub Actions: ruff, pytest, CITATION.cff y Docker.
 - `docs/SISTEMA_REFERENCIA.md` con el error de escala medido de las coordenadas locales.
+- `docs/DATA.md`: diccionario de datos.
+- `docs/METODOLOGIA.md`: fórmulas, supuestos, sensibilidad, incertidumbre, validación indirecta, limitaciones y referencias en APA 7; `paper/referencias.bib`.
+- `analisis/`: análisis de sensibilidad (tornado en `docs/figuras/tornado.svg`), Monte Carlo y validación indirecta, ejecutando el mismo modelo que la web.
+- `modelo.js` y `productos.js` aceptan supuestos alternativos (`window.SUPUESTOS`) solo para el análisis; la web no cambia.
 - Nota de transparencia sobre el uso de herramientas de IA en el README.
 - `.gitignore` para Python, macOS y editores.
 
