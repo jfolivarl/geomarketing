@@ -73,7 +73,7 @@ p{margin:0}
       <div class="tarjeta-c">
         <h3>Agencias de viajes en Zaragoza</h3>
         <p class="fecha">Diciembre de 2026 · <a href="https://jfolivarl.github.io/">Juan Felipe Olivar Londoño</a></p>
-        <p class="lugares"><span>Zaragoza</span><span>Sección censal</span><span>7 fuentes oficiales</span><span>5 modelos</span></p>
+        <p class="lugares"><span>Zaragoza</span><span>Teselas hexagonales de 450 m de lado (origen: sección censal)</span><span>4 organismos oficiales · OpenStreetMap · 3 directorios comerciales</span><span>5 modelos</span></p>
         <p id="leadAg"></p>
         <div class="acciones">
           <a class="pill pri grande" href="visor.html"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Abrir el visor</a>
@@ -82,7 +82,7 @@ p{margin:0}
       </div>
     </article>
   </section>
-  <p class="pie" id="pie">Versión con datos de demostración · El flujo automático del repositorio carga las secciones censales reales.</p>
+  <p class="pie" id="pie" aria-live="polite"></p>
 </main>
 
 <style>
@@ -137,6 +137,8 @@ p{margin:0}
 .chips span{padding:7px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:13.5px;line-height:1.3}
 .chips span b{display:block;color:var(--titulo);font-weight:500}
 .chips span small{color:var(--muted);font-size:12px}
+.fgrupo{margin:14px 0 8px;font-size:13px;font-weight:500;color:var(--tturq)}
+.nota{margin-top:12px;font-size:12.5px;color:var(--muted)}
 .bar{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px}
 .bar div{height:11px;border-radius:999px;background:var(--rojo)}
 .bar em{font-style:normal;color:var(--titulo);font-variant-numeric:tabular-nums}
@@ -241,15 +243,20 @@ const hexBg = (accent, icon) => `<svg viewBox="0 0 320 170" preserveAspectRatio=
 
 /* ============ Piezas de las hojas ============ */
 const SRC = DEMO_ON ? 'Fuente: elaboración propia con datos del INE, Ayuntamiento de Zaragoza y Gobierno de Aragón (demostración).' : `Fuente: elaboración propia con datos del INE, Ayuntamiento de Zaragoza, Gobierno de Aragón, IGN y OpenStreetMap (${FECHA_DATOS}).`;
-if (!DEMO_ON) $('pie').textContent = `Datos reales actualizados el ${FECHA_DATOS} · Se renuevan cada mes de forma automática.`;
+/* Aviso de datos: uno u otro según datos.js traiga datos reales, nunca los dos */
+$('pie').textContent = DEMO_ON ? 'Versión con datos de demostración · El flujo automático del repositorio carga las secciones censales reales.' : `Datos reales actualizados el ${FECHA_DATOS} · Se renuevan cada mes de forma automática.`;
 const card = (kick, title, body, extra = '', wide = false) => `<article class="tj${wide ? ' ancha' : ''}">${extra}<div class="tj-c"><span class="kick">${kick}</span><h3>${title}</h3>${body}</div></article>`;
 const figCard = (n, title, svg, leg, text, more = '') => `<article class="tj">${'<div class="map">' + svg + '</div>'}<div class="tj-c"><span class="kick">Figura ${n}</span><h3>${title}</h3><div class="leg">${leg}</div><p>${text}</p>${more}</div><p class="fuente">${SRC}</p></article>`;
 const carrusel = (id, items) => `<div class="carr"><div class="carril" id="${id}" tabindex="0" aria-label="Tarjetas: desliza o usa las flechas">${items.join('')}</div><div class="carr-nav"><button class="ib" data-c="${id}" data-d="-1" aria-label="Anterior">‹</button><span id="${id}-n">1 / ${items.length}</span><button class="ib" data-c="${id}" data-d="1" aria-label="Siguiente">›</button></div></div>`;
 
 const MEMORIA = () => `<p class="intro">Desliza las tarjetas: el planteamiento, las fuentes y, después, los resultados mapa a mapa.</p>` + carrusel('carMem', [
-  card('Objeto', 'El reto', `<p>Una agencia de viajes ya no compite solo con la de la esquina: compite con internet. Para decidir bien hay que saber <b>dónde vive quien viaja</b>, cuánto gana y qué tiene cerca.</p><p>Este estudio cruza la población, la renta y la probabilidad de viajar de cada sección censal con la red de agencias existente, y lo convierte en tres decisiones: <b>dónde abrir</b>, <b>dónde anunciarse</b> y <b>qué vender en cada barrio</b>.</p>`),
-  card('Ámbito', 'Zaragoza, sección a sección', `<p>El análisis cubre el término municipal de Zaragoza con la sección censal como unidad, la escala más fina con datos oficiales de renta y población. Los datos se reúnen en una rejilla de <b>${nf(cells.length)} teselas hexagonales</b> de 450 m de lado (0,53 km² cada una): todas iguales y comparables, con seis vecinas a la misma distancia, lo que da cálculos de vecindad y distancia más fiables que con secciones de tamaños muy distintos.</p><p>Sirve igual para elegir un local que para segmentar campañas digitales por código postal.</p>`, `<div class="map">${mapSVG(c => '#1d3a55', '', 'Ámbito de estudio')}</div>`),
-  card('Fuentes', 'Siete fuentes oficiales y abiertas', `<p>Todas públicas y gratuitas; el repositorio las descarga y actualiza solo, una vez al mes.</p><div class="chips">${[['Renta de los hogares','INE · sección censal'],['Edad y hogares','Ayuntamiento de Zaragoza'],['Turismo de residentes','INE · probabilidad de viajar'],['Agencias de viaje','Gobierno de Aragón'],['Direcciones y CP','CartoCiudad · IGN'],['Secciones censales','INE · cartografía'],['Bus y tranvía','Ministerio de Transportes']].map(([b, s]) => `<span><b>${b}</b><small>${s}</small></span>`).join('')}</div>`),
+  card('Objeto', 'El reto', `<p>Una agencia de viajes ya no compite solo con la de la esquina: compite con internet. Para decidir bien hay que saber <b>dónde vive quien viaja</b>, cuánto gana y qué tiene cerca.</p><p>Este estudio cruza la población, la renta y la probabilidad de viajar de cada tesela con la red de agencias existente, y lo convierte en tres decisiones: <b>dónde abrir</b>, <b>dónde anunciarse</b> y <b>qué vender en cada barrio</b>.</p>`),
+  card('Ámbito', 'Zaragoza, tesela a tesela', `<p>El análisis cubre el término municipal de Zaragoza. Los datos de origen llegan por sección censal, la escala más fina con datos oficiales de renta y población, y se reparten en una rejilla de <b>${nf(cells.length)} teselas hexagonales</b> de 450 m de lado (0,53 km² cada una): todas iguales y comparables, con seis vecinas a la misma distancia, lo que da cálculos de vecindad y distancia más fiables que con secciones de tamaños muy distintos.</p><p>Sirve igual para elegir un local que para segmentar campañas digitales por código postal.</p>`, `<div class="map">${mapSVG(c => '#1d3a55', '', 'Ámbito de estudio')}</div>`),
+  card('Fuentes', 'Tres tipos de fuentes', `<p>El repositorio descarga y actualiza solo las fuentes oficiales y colaborativas una vez al mes; la lista de oficinas de cadenas se mantiene a mano.</p>${[
+    ['Oficiales · 4 organismos, 7 conjuntos', [['Renta de los hogares','INE · Atlas de Distribución de Renta'],['Probabilidad de viajar','INE · Encuesta de Turismo de Residentes (parámetros)'],['Secciones y padrón','Ayuntamiento de Zaragoza · IDEZar'],['Población por manzana','Ayuntamiento de Zaragoza · IDEZar'],['Juntas municipales','Ayuntamiento de Zaragoza · IDEZar'],['Agencias registradas','Gobierno de Aragón · Aragón Open Data'],['Geocodificación','IGN · CartoCiudad']]],
+    ['Colaborativa · 1 fuente, 4 capas', [['Negocios, calles, paradas y río','OpenStreetMap · © colaboradores de OpenStreetMap']]],
+    ['Comerciales · 3 directorios', [['Oficinas de cadenas','Tiendeo, Páginas Amarillas y bodas.net, más conocimiento local']]]
+  ].map(([t, l]) => `<h4 class="fgrupo">${t}</h4><div class="chips">${l.map(([b, x]) => `<span><b>${b}</b><small>${x}</small></span>`).join('')}</div>`).join('')}<p class="nota">Los mapas de fondo del visor (IGN, PNOA, Esri y OpenStreetMap) son solo de visualización.</p>`),
   figCard(1, 'Renta por persona', mapSVG(c => PAL.ren[cl(c.renta, [12000, 14000, 16000, 18000])], '', 'Mapa de renta'), brL([12000, 14000, 16000, 18000], v => nf(v / 1000) + ' mil €').map((t, i) => sw(PAL.ren[i], t)).join(''), `La renta media ponderada es de <b>${nf(rentaMed)} €</b> por persona. Es el factor que más cambia la probabilidad de viajar.`),
   figCard(2, 'Perfiles de barrio', mapSVG(c => PAL.cl[c.k], '', 'Mapa de perfiles'), PERF.map(p => sw(PAL.cl[p.k], p.name)).join(''), `La segmentación agrupa los barrios en cinco tipos. El más extendido es <b>${esc(prof[0].name)}</b>, con el ${nf(prof[0].pop / POP * 100, 0)} % de la población.`),
   figCard(3, 'Demanda estimada de viajes', mapSVG(c => PAL.dem[cl(c.v, brD)], RK.slice(0, 5).map((z, i) => lab(z.cx, z.cy, `${i + 1}. ${z.name}`, 380)).join(''), 'Mapa de demanda'), brL(brD, v => nf(v)).map((t, i) => sw(PAL.dem[i], t)).join(''), `<b>${esc(RK[0].name)}</b> encabeza la demanda. Las etiquetas marcan las cinco zonas con más viajeros estimados.`),

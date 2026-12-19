@@ -34,7 +34,7 @@ Los datos se reúnen en una rejilla de hexágonos de 450 m de lado (unos 0,53 km
 |---|---|
 | `index.html` | Inicio con las fichas; memoria, metodología y conclusiones |
 | `visor.html` | Visor del estudio de agencias de viajes |
-| `visor-peluqueria.html` | Visor de ejemplo (peluquería infantil), sin enlace en la portada de momento |
+| `borradores/visor-peluqueria.html` | Borrador de otro sector (peluquería infantil), fuera del estudio y sin enlace |
 | `visor.js` · `visor.css` | Visor compartido por todos los sectores |
 | `modelo.js` | Motor de cálculo y fichas de configuración de cada sector |
 | `pipeline.py` | Flujo de datos reales: descarga, teselas y distancias por calles |
@@ -43,7 +43,7 @@ Los datos se reúnen en una rejilla de hexágonos de 450 m de lado (unos 0,53 km
 | `.github/workflows/datos.yml` | Tarea automática mensual de GitHub Actions |
 | `logo.png` | Logotipo |
 
-Para añadir un sector nuevo basta con escribir su ficha en `modelo.js` (clientes, demanda, competencia, radio y productos) y copiar `visor-peluqueria.html` cambiando el nombre del sector.
+Para añadir un sector nuevo basta con escribir su ficha en `modelo.js` (clientes, demanda, competencia, radio y productos) y copiar `borradores/visor-peluqueria.html` a la raíz, quitando `../` de sus rutas y cambiando el nombre del sector.
 
 ## Datos reales: cómo se construyen
 
