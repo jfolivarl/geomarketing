@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [1.0.0] - 2026-12-19
+
+Primera versión publicada del estudio de agencias de viajes en Zaragoza. El DOI de Zenodo queda pendiente (ver [docs/PENDIENTES.md](docs/PENDIENTES.md)).
+
 ### Añadido
 - Licencia MIT para el código (`LICENSE`).
 - Licencias de datos y textos con atribuciones obligatorias (`LICENSE-DATA.md`): `datos.js` bajo ODbL 1.0 y textos y figuras bajo CC BY 4.0.
@@ -68,3 +72,6 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### 2026-12-09
 - Primera versión: estudio de geomarketing con visor y memoria.
+
+[Sin publicar]: https://github.com/jfolivarl/geomarketing/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/jfolivarl/geomarketing/releases/tag/v1.0.0

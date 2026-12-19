@@ -17,6 +17,7 @@ repository-code: "https://github.com/jfolivarl/geomarketing"
 url: "https://jfolivarl.github.io/geomarketing/"
 license: MIT
 version: "1.0.0"
+date-released: "2026-12-19"
 keywords:
   - geomarketing
   - sistemas de información geográfica
