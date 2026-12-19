@@ -194,6 +194,24 @@ p{margin:0}
 .perf b{color:var(--titulo);font-weight:500;font-size:14.5px}
 .perf span{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-size:14px}
 .perf em{font-style:normal;color:var(--oro);font-variant-numeric:tabular-nums}
+
+/* Impresión: fondo blanco, sin botones, tarjetas una debajo de otra y enlaces escritos */
+@media print{
+  @page{margin:16mm}
+  :root{color-scheme:light;--bg:#fff;--surface:#fff;--card:#fff;--head:#fff;--titulo:#172D43;--texto:#1d2a36;--muted:#4f5f6e;--line:#c9d3dc;--tturq:#0f6f77;--oro:#8a6a1f}
+  html,body{background:#fff!important;overflow:visible!important;font-size:11pt}
+  body:has(.hoja:not([hidden])) .caja{display:none}
+  .hoja{position:static;display:block}
+  .hoja-cab{border-bottom:1px solid var(--line);padding:0 0 8px}
+  .hoja-cuerpo{overflow:visible}
+  .tabs,.ib,.carr-nav,.mas,.desliza,.saltar{display:none!important}
+  .carril{display:block;overflow:visible;padding:0}
+  .tj{width:auto!important;height:auto!important;margin:0 0 12px;break-inside:avoid;border:1px solid var(--line);box-shadow:none}
+  .tj.corta .mas{display:none}
+  .tarjetas{display:block}.tarjeta{break-inside:avoid;margin-bottom:12px}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:9pt;color:var(--muted);word-break:break-all}
+  .enlaces{display:block}.enlaces a{display:block}
+}
 </style>
 <script src="datos.js"></script>
 <script src="modelo.js"></script>

@@ -23,6 +23,9 @@ control('topleft', 'leaflet-bar', d => { d.innerHTML = '<a href="#" role="button
 control('topleft', 'infow', d => { d.innerHTML = '<button class="infob" id="infoB" aria-expanded="false" aria-controls="infoP" aria-label="Información de esta sección" title="Información">i</button>'; });
 control('topleft', 'legwrap', d => { d.innerHTML = '<div class="legend collapsed"><button class="legend-header" id="legHead" aria-expanded="false"><span>Leyenda</span><span class="x" aria-hidden="true">×</span></button><div class="legend-content" id="legend"></div></div>'; });
 L.control.scale({position:'bottomleft', imperial:false, maxWidth:150}).addTo(map);
+/* Al imprimir, el mapa cambia de tamaño: se recoloca para que salga entero */
+addEventListener('beforeprint', () => map.invalidateSize({animate:false}));
+addEventListener('afterprint', () => map.invalidateSize({animate:false}));
 control('bottomleft', 'm-norte', d => { d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'Norte arriba'); d.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="lleno" d="M12 2.5l4 9.5-4-2-4 2z"/><path d="M9.5 21.5v-6l5 6v-6"/></svg>'; });
 $('legHead').onclick = () => { const c = $('legHead').parentElement.classList.toggle('collapsed'); $('legHead').setAttribute('aria-expanded', !c); fitLegend(); };
 
