@@ -16,7 +16,7 @@ menu.addEventListener('keydown', e => { if (e.key !== 'ArrowRight' && e.key !== 
 
 /* ============ Mapa y controles ============ */
 const map = L.map('map', {zoomControl:false, attributionControl:false, minZoom:10, maxZoom:17, zoomSnap:.5});
-L.control.attribution({position:isMob() ? 'bottomleft' : 'bottomright', prefix:'<strong>Autor: Juan Felipe Olivar Londoño</strong> · ' + (DEMO_ON ? 'Datos de demostración' : 'Datos: INE, Ayto. de Zaragoza, Gobierno de Aragón, IGN y OSM · ' + FECHA_DATOS) + ' · Leaflet'}).addTo(map);
+L.control.attribution({position:isMob() ? 'bottomleft' : 'bottomright', prefix:'<strong>Autor: Juan Felipe Olivar Londoño</strong> · ' + (DEMO_ON ? 'Datos de demostración' : 'Datos: INE, Ayto. de Zaragoza, Gobierno de Aragón, IGN y OSM · ' + FECHA_DATOS) + ' · Cálculos en EPSG:25830 · Leaflet'}).addTo(map);
 L.control.zoom({position:'topleft', zoomInTitle:'Acercar', zoomOutTitle:'Alejar'}).addTo(map);
 const control = (pos, cl, build) => new (L.Control.extend({onAdd(){ const d = L.DomUtil.create('div', cl); build(d); L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d); return d; }}))({position:pos}).addTo(map);
 control('topleft', 'leaflet-bar', d => { d.innerHTML = '<a href="#" role="button" title="Ver toda la ciudad" aria-label="Ver toda la ciudad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></a>'; d.firstChild.onclick = e => { e.preventDefault(); fitAll(); }; });
