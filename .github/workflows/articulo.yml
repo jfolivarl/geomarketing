@@ -1,0 +1,58 @@
+# Genera el artículo (paper/geomarketing.qmd) en HTML y PDF con Quarto.
+# En peticiones de cambios solo comprueba que se genera; en main guarda el resultado en paper/salida/.
+name: Artículo
+
+on:
+  push:
+    branches: [main]
+    paths: ['paper/**', 'docs/figuras/**', '.github/workflows/articulo.yml']
+  pull_request:
+    paths: ['paper/**', 'docs/figuras/**', '.github/workflows/articulo.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: articulo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar rsvg-convert (figuras SVG en el PDF)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends librsvg2-bin
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          tinytex: true
+
+      - name: Generar HTML y PDF
+        run: |
+          quarto render paper/geomarketing.qmd --to html
+          quarto render paper/geomarketing.qmd --to pdf
+          mkdir -p paper/salida
+          mv paper/geomarketing.html paper/geomarketing.pdf paper/salida/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: articulo
+          path: paper/salida/
+
+      - name: Guardar en el repositorio
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          if [ -n "$(git status --porcelain paper/salida)" ]; then
+            git config user.name "jfolivarl"
+            git config user.email "153923660+jfolivarl@users.noreply.github.com"
+            git add paper/salida
+            git commit -m "Artículo generado ($(date -u +%Y-%m-%d))"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          else
+            echo "Sin cambios en el artículo."
+          fi
