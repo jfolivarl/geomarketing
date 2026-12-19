@@ -1,5 +1,5 @@
 # Flujo de datos reales: descarga las fuentes oficiales, construye datos.js y lo publica.
-# Ubicación en el repo: .github/workflows/datos.yml
+# Código en src/geomk, parámetros en config/parametros.yaml; pipeline.py es el lanzador.
 name: Datos reales
 
 on:
@@ -25,9 +25,13 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
+          cache-dependency-path: requirements.txt
 
       - name: Instalar dependencias
         run: pip install -r requirements.txt
+
+      - name: Comprobar que el paquete y la configuración cargan
+        run: python -c "import sys; sys.path.insert(0, 'src'); import geomk.construir"
 
       - name: Descargar fuentes y construir datos.js
         run: python pipeline.py
