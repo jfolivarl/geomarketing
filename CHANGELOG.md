@@ -6,6 +6,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Cambiado
+- Nueva paleta de los mapas y gráficos, en tonos naturales y apagados (azules fríos, verde azulado, grises helados, musgo y tierra) y con transparencia en las teselas; categorías comprobadas para daltonismo. La ubicación recomendada y todos los resultados no cambian.
+
 ## [1.0.0] - 2026-12-19
 
 Primera versión publicada del estudio de agencias de viajes en Zaragoza. El DOI de Zenodo queda pendiente (ver [docs/PENDIENTES.md](docs/PENDIENTES.md)).
