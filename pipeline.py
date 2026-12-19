@@ -515,7 +515,7 @@ def fusiona(a, b, umbral=60, umbral_marca=250):
 def agencias_marcas():
     """Oficinas físicas de las grandes cadenas (marcas.csv, mantenido a mano): no están en el registro de Aragón
     porque se dan de alta en su comunidad de origen, y OpenStreetMap no las tiene todas."""
-    ruta = Path(__file__).resolve().with_name('marcas.csv')
+    ruta = Path(__file__).resolve().parent / 'data' / 'manual' / 'marcas.csv'
     if not ruta.exists():
         return []
     filas = list(csv.DictReader(open(ruta, encoding='utf-8'), delimiter=';'))
