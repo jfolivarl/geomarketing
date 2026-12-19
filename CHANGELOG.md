@@ -42,6 +42,7 @@ Primera versión publicada del estudio de agencias de viajes en Zaragoza. El DOI
 - Al añadir la web a la pantalla de inicio del móvil sale el logotipo de Geomarketing en lugar del de la web personal.
 
 ### Cambiado
+- Referencias comprobadas: DOI de Getis y Ord (1992), nota del INE del Atlas de Renta 2022 y tabla 25815 de la Encuesta de Turismo de Residentes.
 - El flujo de datos se divide en el paquete `src/geomk`, con los parámetros en `config/parametros.yaml`; `pipeline.py` queda como lanzador. Los resultados no cambian.
 - `marcas.csv` pasa a `data/manual/`.
 - El flujo mensual guarda también `data/processed/manifest.json`.
