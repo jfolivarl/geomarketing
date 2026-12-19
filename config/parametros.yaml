@@ -1,0 +1,49 @@
+# Parámetros del flujo de datos (src/geomk). Las unidades van en el nombre.
+# Cambiar un valor cambia los resultados: anótalo en CHANGELOG.md.
+
+rutas:
+  salida: datos.js                    # lo lee la web; se queda en la raíz
+  marcas: data/manual/marcas.csv      # oficinas de cadenas, mantenidas a mano
+
+user_agent: "geomarketing-jfolivarl/1.0 (+https://jfolivarl.github.io/geomarketing/)"
+
+# Coordenadas locales en metros: x = (lon - lon0)·kx, y = (lat - lat0)·ky.
+# Debe coincidir con el origen de modelo.js.
+origen:
+  lon0: -0.885
+  lat0: 41.648
+  kx: 83300.0
+  ky: 111000.0
+
+tesela:
+  lado_m: 450.0                       # lado del hexágono (0,53 km²)
+
+reparto:
+  rejilla_m: 75                       # rejilla fina en secciones sin manzanas
+  pob_min_tesela: 20                  # habitantes mínimos para conservar una tesela
+  renta_defecto: 13500.0              # €/persona si no hay renta publicada
+  hogar_defecto: 2.4                  # personas por hogar si no hay dato
+
+fusion:                               # duplicados entre fuentes de agencias
+  umbral_m: 60
+  umbral_marca_m: 250                 # misma cadena con coordenadas distintas
+
+red:
+  tope_m: 8000                        # corte de Dijkstra
+  celda_m: 250                        # celda del índice de nodos
+
+urls:
+  secciones: "https://idezar-sig.zaragoza.es/servicios/geoserver/ctsvg/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&typeName=ctsvg:cusec_sociobasic&outputFormat=application%2Fjson"
+  secciones_ogc: "https://idezar-sig.zaragoza.es/servicios/geoserver/ogc/features/v1/collections/cusec_sociobasic/items?f=json&limit=10000"
+  manzanas: "https://www.zaragoza.es/contenidos/datosabiertos/SOCIO24/ETRS89/MZN_SUPMEDIAVIV_24_anominazado.geojson"
+  juntas: "https://www.zaragoza.es/contenidos/datosabiertos/SOCIO24/ETRS89/DSTMUN_SUPMEDIAVIV_24_anominazado.geojson"
+  renta:
+    - "https://www.zaragoza.es/contenidos/datosabiertos/SOCIO24/ETRS89/CUSEC_RENTA22_PERSONAHOGAR_24.geojson"
+    - "https://www.zaragoza.es/contenidos/datosabiertos/SOCIO24/ETRS89/DSTMUN_RENTA22_PERSONAHOGAR_24.geojson"
+  ckan: "https://opendata.aragon.es/ckan/api/3/action/package_search"
+  cartociudad: "https://www.cartociudad.es/geocoder/api/geocoder/find"
+  overpass:
+    - "https://overpass-api.de/api/interpreter"
+    - "https://overpass.private.coffee/api/interpreter"
+    - "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+    - "https://overpass.kumi.systems/api/interpreter"
