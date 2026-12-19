@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 774" width="760" height="774" font-family="Roboto, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Ubicaciones propuestas para una agencia de viajes en Zaragoza</title>
+<desc id="d">Facturación potencial en agencia física por tesela hexagonal de 450 m, teselas ya cubiertas por una agencia a menos de 800 m por calles y las tres ubicaciones propuestas por el modelo de máxima cobertura.</desc>
+<rect width="760" height="774" fill="#ffffff"/>
+<text x="20" y="26" font-size="16" font-weight="500" fill="#172D43">¿Dónde abrir una agencia de viajes en Zaragoza?</text>
+<text x="20" y="46" font-size="12.5" fill="#5a6b7b">Facturación potencial en agencia física por tesela y ubicaciones propuestas (área de 800 m, unos 10 min a pie)</text>
+<clipPath id="marco"><rect x="20" y="64" width="720" height="578.5"/></clipPath>
+<g clip-path="url(#marco)">
+<polygon points="482.5,340.1 459.7,326.9 436.9,340.1 436.9,366.4 459.7,379.5 482.5,366.4" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Casco Histórico · 3,31 M€/año · ya cubierta</title></polygon>
+<polygon points="528.0,340.1 505.2,326.9 482.4,340.1 482.4,366.4 505.2,379.5 528.0,366.4" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Casco Histórico · 2,84 M€/año · ya cubierta</title></polygon>
+<polygon points="505.2,379.5 482.4,366.4 459.7,379.5 459.7,405.8 482.4,419.0 505.2,405.8" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Centro · 7,81 M€/año · ya cubierta</title></polygon>
+<polygon points="414.2,300.6 391.4,287.5 368.6,300.6 368.6,326.9 391.4,340.1 414.2,326.9" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>La Almozara · 6,27 M€/año · ya cubierta</title></polygon>
+<polygon points="436.9,340.1 414.1,326.9 391.4,340.1 391.4,366.4 414.1,379.5 436.9,366.4" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Casco Histórico · 3,67 M€/año · ya cubierta</title></polygon>
+<polygon points="459.7,300.6 436.9,287.5 414.1,300.6 414.1,326.9 436.9,340.1 459.7,326.9" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Actur - Rey Fernando · 1,02 M€/año</title></polygon>
+<polygon points="459.7,379.5 436.9,366.4 414.1,379.5 414.1,405.8 436.9,419.0 459.7,405.8" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Centro · 9,42 M€/año · ya cubierta</title></polygon>
+<polygon points="550.8,379.5 528.0,366.4 505.2,379.5 505.2,405.8 528.0,419.0 550.8,405.8" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Las Fuentes · 4,39 M€/año · ya cubierta</title></polygon>
+<polygon points="596.3,379.5 573.5,366.4 550.8,379.5 550.8,405.8 573.5,419.0 596.3,405.8" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Las Fuentes · 1,66 M€/año · ya cubierta</title></polygon>
+<polygon points="573.6,340.1 550.8,326.9 528.0,340.1 528.0,366.4 550.8,379.5 573.6,366.4" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>El Rabal · 1,80 M€/año</title></polygon>
+<polygon points="528.0,419.0 505.2,405.8 482.4,419.0 482.4,445.3 505.2,458.4 528.0,445.3" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>San José · 7,75 M€/año · ya cubierta</title></polygon>
+<polygon points="573.6,419.0 550.8,405.8 528.0,419.0 528.0,445.3 550.8,458.4 573.6,445.3" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Las Fuentes · 3,39 M€/año · ya cubierta</title></polygon>
+<polygon points="550.8,458.4 528.0,445.3 505.2,458.4 505.2,484.7 528.0,497.9 550.8,484.7" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>San José · 1,90 M€/año · ya cubierta</title></polygon>
+<polygon points="482.5,419.0 459.7,405.8 436.9,419.0 436.9,445.3 459.7,458.4 482.5,445.3" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Centro · 15,19 M€/año · ya cubierta</title></polygon>
+<polygon points="436.9,419.0 414.1,405.8 391.4,419.0 391.4,445.3 414.1,458.4 436.9,445.3" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Universidad · 6,85 M€/año · ya cubierta</title></polygon>
+<polygon points="505.2,458.4 482.4,445.3 459.7,458.4 459.7,484.7 482.4,497.9 505.2,484.7" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>San José · 5,48 M€/año · ya cubierta</title></polygon>
+<polygon points="414.2,379.5 391.4,366.4 368.6,379.5 368.6,405.8 391.4,419.0 414.2,405.8" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Delicias · 6,66 M€/año · ya cubierta</title></polygon>
+<polygon points="391.4,340.1 368.6,326.9 345.8,340.1 345.8,366.4 368.6,379.5 391.4,366.4" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Delicias · 5,96 M€/año · ya cubierta</title></polygon>
+<polygon points="368.6,379.5 345.8,366.4 323.0,379.5 323.0,405.8 345.8,419.0 368.6,405.8" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Delicias · 4,19 M€/año · ya cubierta</title></polygon>
+<polygon points="345.8,340.1 323.0,326.9 300.3,340.1 300.3,366.4 323.0,379.5 345.8,366.4" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Delicias · 4,87 M€/año · ya cubierta</title></polygon>
+<polygon points="323.1,379.5 300.3,366.4 277.5,379.5 277.5,405.8 300.3,419.0 323.1,405.8" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Delicias · 4,25 M€/año · ya cubierta</title></polygon>
+<polygon points="391.4,419.0 368.6,405.8 345.8,419.0 345.8,445.3 368.6,458.4 391.4,445.3" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Universidad · 1,80 M€/año · ya cubierta</title></polygon>
+<polygon points="414.2,458.4 391.4,445.3 368.6,458.4 368.6,484.7 391.4,497.9 414.2,484.7" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Universidad · 4,61 M€/año · ya cubierta</title></polygon>
+<polygon points="459.7,458.4 436.9,445.3 414.1,458.4 414.1,484.7 436.9,497.9 459.7,484.7" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Universidad · 4,30 M€/año · ya cubierta</title></polygon>
+<polygon points="436.9,497.9 414.1,484.7 391.4,497.9 391.4,524.2 414.1,537.3 436.9,524.2" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Torrero - la Paz · 2,93 M€/año · ya cubierta</title></polygon>
+<polygon points="414.2,537.3 391.4,524.2 368.6,537.3 368.6,563.6 391.4,576.7 414.2,563.6" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>Torrero - la Paz · 0,07 M€/año</title></polygon>
+<polygon points="482.5,497.9 459.7,484.7 436.9,497.9 436.9,524.2 459.7,537.3 482.5,524.2" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Torrero - la Paz · 3,55 M€/año · ya cubierta</title></polygon>
+<polygon points="505.2,537.3 482.4,524.2 459.7,537.3 459.7,563.6 482.4,576.7 505.2,563.6" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Torrero - la Paz · 2,74 M€/año · ya cubierta</title></polygon>
+<polygon points="528.0,497.9 505.2,484.7 482.4,497.9 482.4,524.2 505.2,537.3 528.0,524.2" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>San José · 0,73 M€/año · ya cubierta</title></polygon>
+<polygon points="459.7,537.3 436.9,524.2 414.1,537.3 414.1,563.6 436.9,576.7 459.7,563.6" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Torrero - la Paz · 0,46 M€/año</title></polygon>
+<polygon points="573.6,497.9 550.8,484.7 528.0,497.9 528.0,524.2 550.8,537.3 573.6,524.2" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>San José · 0,04 M€/año</title></polygon>
+<polygon points="300.3,340.1 277.5,326.9 254.7,340.1 254.7,366.4 277.5,379.5 300.3,366.4" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Delicias · 4,35 M€/año · ya cubierta</title></polygon>
+<polygon points="277.5,300.6 254.7,287.5 231.9,300.6 231.9,326.9 254.7,340.1 277.5,326.9" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>La Almozara · 0,67 M€/año</title></polygon>
+<polygon points="323.1,300.6 300.3,287.5 277.5,300.6 277.5,326.9 300.3,340.1 323.1,326.9" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>La Almozara · 0,27 M€/año · ya cubierta</title></polygon>
+<polygon points="505.2,142.9 482.4,129.7 459.7,142.9 459.7,169.2 482.4,182.3 505.2,169.2" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Actur - Rey Fernando · 1,78 M€/año</title></polygon>
+<polygon points="528.0,103.4 505.2,90.3 482.4,103.4 482.4,129.7 505.2,142.9 528.0,129.7" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Actur - Rey Fernando · 0,43 M€/año</title></polygon>
+<polygon points="482.5,103.4 459.7,90.3 436.9,103.4 436.9,129.7 459.7,142.9 482.5,129.7" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Juslibol - El Zorongo · 0,76 M€/año</title></polygon>
+<polygon points="505.2,221.8 482.4,208.6 459.7,221.8 459.7,248.1 482.4,261.2 505.2,248.1" fill="#14666d" stroke="#ffffff" stroke-width="1"><title>El Rabal · 3,56 M€/año</title></polygon>
+<polygon points="528.0,182.3 505.2,169.2 482.4,182.3 482.4,208.6 505.2,221.8 528.0,208.6" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>El Rabal · 1,94 M€/año · ya cubierta</title></polygon>
+<polygon points="482.5,182.3 459.7,169.2 436.9,182.3 436.9,208.6 459.7,221.8 482.5,208.6" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Actur - Rey Fernando · 0,96 M€/año</title></polygon>
+<polygon points="482.5,261.2 459.7,248.1 436.9,261.2 436.9,287.5 459.7,300.6 482.5,287.5" fill="#14666d" stroke="#ffffff" stroke-width="1"><title>Actur - Rey Fernando · 3,10 M€/año</title></polygon>
+<polygon points="528.0,261.2 505.2,248.1 482.4,261.2 482.4,287.5 505.2,300.6 528.0,287.5" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>El Rabal · 1,68 M€/año · ya cubierta</title></polygon>
+<polygon points="368.6,300.6 345.8,287.5 323.0,300.6 323.0,326.9 345.8,340.1 368.6,326.9" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>La Almozara · 3,91 M€/año · ya cubierta</title></polygon>
+<polygon points="391.4,261.2 368.6,248.1 345.8,261.2 345.8,287.5 368.6,300.6 391.4,287.5" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>La Almozara · 0,43 M€/año</title></polygon>
+<polygon points="414.2,221.8 391.4,208.6 368.6,221.8 368.6,248.1 391.4,261.2 414.2,248.1" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Actur - Rey Fernando · 2,35 M€/año · ya cubierta</title></polygon>
+<polygon points="459.7,221.8 436.9,208.6 414.1,221.8 414.1,248.1 436.9,261.2 459.7,248.1" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Actur - Rey Fernando · 5,49 M€/año · ya cubierta</title></polygon>
+<polygon points="391.4,182.3 368.6,169.2 345.8,182.3 345.8,208.6 368.6,221.8 391.4,208.6" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Actur - Rey Fernando · 0,36 M€/año</title></polygon>
+<polygon points="436.9,182.3 414.1,169.2 391.4,182.3 391.4,208.6 414.1,221.8 436.9,208.6" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Actur - Rey Fernando · 3,66 M€/año · ya cubierta</title></polygon>
+<polygon points="436.9,261.2 414.1,248.1 391.4,261.2 391.4,287.5 414.1,300.6 436.9,287.5" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Actur - Rey Fernando · 5,66 M€/año · ya cubierta</title></polygon>
+<polygon points="505.2,300.6 482.4,287.5 459.7,300.6 459.7,326.9 482.4,340.1 505.2,326.9" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>El Rabal · 3,90 M€/año · ya cubierta</title></polygon>
+<polygon points="550.8,300.6 528.0,287.5 505.2,300.6 505.2,326.9 528.0,340.1 550.8,326.9" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>El Rabal · 5,83 M€/año · ya cubierta</title></polygon>
+<polygon points="596.3,300.6 573.5,287.5 550.8,300.6 550.8,326.9 573.5,340.1 596.3,326.9" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>El Rabal · 3,45 M€/año · ya cubierta</title></polygon>
+<polygon points="619.1,340.1 596.3,326.9 573.5,340.1 573.5,366.4 596.3,379.5 619.1,366.4" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>El Rabal · 0,32 M€/año</title></polygon>
+<polygon points="573.6,261.2 550.8,248.1 528.0,261.2 528.0,287.5 550.8,300.6 573.6,287.5" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>El Rabal · 0,95 M€/año</title></polygon>
+<polygon points="619.1,261.2 596.3,248.1 573.5,261.2 573.5,287.5 596.3,300.6 619.1,287.5" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>El Rabal · 0,56 M€/año</title></polygon>
+<polygon points="641.9,221.8 619.1,208.6 596.3,221.8 596.3,248.1 619.1,261.2 641.9,248.1" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>El Rabal · 0,70 M€/año</title></polygon>
+<polygon points="664.6,261.2 641.8,248.1 619.1,261.2 619.1,287.5 641.8,300.6 664.6,287.5" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>El Rabal · 0,12 M€/año</title></polygon>
+<polygon points="277.5,379.5 254.7,366.4 231.9,379.5 231.9,405.8 254.7,419.0 277.5,405.8" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Oliver - Valdefierro · 2,09 M€/año · ya cubierta</title></polygon>
+<polygon points="254.8,340.1 232.0,326.9 209.2,340.1 209.2,366.4 232.0,379.5 254.8,366.4" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Oliver - Valdefierro · 1,65 M€/año</title></polygon>
+<polygon points="186.4,300.6 163.6,287.5 140.9,300.6 140.9,326.9 163.6,340.1 186.4,326.9" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Miralbueno · 1,37 M€/año</title></polygon>
+<polygon points="232.0,300.6 209.2,287.5 186.4,300.6 186.4,326.9 209.2,340.1 232.0,326.9" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Miralbueno · 3,04 M€/año · ya cubierta</title></polygon>
+<polygon points="209.2,340.1 186.4,326.9 163.6,340.1 163.6,366.4 186.4,379.5 209.2,366.4" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Miralbueno · 1,46 M€/año</title></polygon>
+<polygon points="232.0,379.5 209.2,366.4 186.4,379.5 186.4,405.8 209.2,419.0 232.0,405.8" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Oliver - Valdefierro · 1,21 M€/año</title></polygon>
+<polygon points="163.7,419.0 140.9,405.8 118.1,419.0 118.1,445.3 140.9,458.4 163.7,445.3" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Miralbueno · 0,56 M€/año</title></polygon>
+<polygon points="232.0,458.4 209.2,445.3 186.4,458.4 186.4,484.7 209.2,497.9 232.0,484.7" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Oliver - Valdefierro · 1,19 M€/año</title></polygon>
+<polygon points="209.2,419.0 186.4,405.8 163.6,419.0 163.6,445.3 186.4,458.4 209.2,445.3" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Oliver - Valdefierro · 1,19 M€/año</title></polygon>
+<polygon points="254.8,419.0 232.0,405.8 209.2,419.0 209.2,445.3 232.0,458.4 254.8,445.3" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Oliver - Valdefierro · 1,17 M€/año</title></polygon>
+<polygon points="277.5,458.4 254.7,445.3 231.9,458.4 231.9,484.7 254.7,497.9 277.5,484.7" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Casablanca · 0,32 M€/año</title></polygon>
+<polygon points="345.8,497.9 323.0,484.7 300.3,497.9 300.3,524.2 323.0,537.3 345.8,524.2" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Casablanca · 2,70 M€/año · ya cubierta</title></polygon>
+<polygon points="300.3,419.0 277.5,405.8 254.7,419.0 254.7,445.3 277.5,458.4 300.3,445.3" fill="#14666d" stroke="#ffffff" stroke-width="1"><title>Oliver - Valdefierro · 4,75 M€/año</title></polygon>
+<polygon points="323.1,458.4 300.3,445.3 277.5,458.4 277.5,484.7 300.3,497.9 323.1,484.7" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Casablanca · 2,89 M€/año · ya cubierta</title></polygon>
+<polygon points="323.1,537.3 300.3,524.2 277.5,537.3 277.5,563.6 300.3,576.7 323.1,563.6" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Casablanca · 1,03 M€/año · ya cubierta</title></polygon>
+<polygon points="300.3,497.9 277.5,484.7 254.7,497.9 254.7,524.2 277.5,537.3 300.3,524.2" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Casablanca · 0,26 M€/año</title></polygon>
+<polygon points="391.4,103.4 368.6,90.3 345.8,103.4 345.8,129.7 368.6,142.9 391.4,129.7" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>Juslibol - El Zorongo · 0,08 M€/año</title></polygon>
+<polygon points="368.6,64.0 345.8,50.9 323.0,64.0 323.0,90.3 345.8,103.4 368.6,90.3" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>Juslibol - El Zorongo · 0,06 M€/año</title></polygon>
+<polygon points="436.9,103.4 414.1,90.3 391.4,103.4 391.4,129.7 414.1,142.9 436.9,129.7" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>Juslibol - El Zorongo · 0,06 M€/año</title></polygon>
+<polygon points="710.2,261.2 687.4,248.1 664.6,261.2 664.6,287.5 687.4,300.6 710.2,287.5" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Movera · 1,38 M€/año · ya cubierta</title></polygon>
+<polygon points="733.0,221.8 710.2,208.6 687.4,221.8 687.4,248.1 710.2,261.2 733.0,248.1" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Santa Isabel · 1,09 M€/año</title></polygon>
+<polygon points="687.4,221.8 664.6,208.6 641.9,221.8 641.9,248.1 664.6,261.2 687.4,248.1" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Santa Isabel · 1,13 M€/año</title></polygon>
+<polygon points="755.7,261.2 732.9,248.1 710.2,261.2 710.2,287.5 732.9,300.6 755.7,287.5" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Santa Isabel · 1,61 M€/año</title></polygon>
+<polygon points="755.7,103.4 732.9,90.3 710.2,103.4 710.2,129.7 732.9,142.9 755.7,129.7" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Montañana · 0,15 M€/año</title></polygon>
+<polygon points="778.5,64.0 755.7,50.9 732.9,64.0 732.9,90.3 755.7,103.4 778.5,90.3" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Montañana · 0,19 M€/año</title></polygon>
+<polygon points="733.0,142.9 710.2,129.7 687.4,142.9 687.4,169.2 710.2,182.3 733.0,169.2" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Montañana · 0,49 M€/año</title></polygon>
+<polygon points="710.2,182.3 687.4,169.2 664.6,182.3 664.6,208.6 687.4,221.8 710.2,208.6" fill="#e4f3f4" stroke="#ffffff" stroke-width="1"><title>Montañana · 0,02 M€/año</title></polygon>
+<polygon points="778.5,142.9 755.7,129.7 732.9,142.9 732.9,169.2 755.7,182.3 778.5,169.2" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>Montañana · 0,10 M€/año</title></polygon>
+<polygon points="733.0,64.0 710.2,50.9 687.4,64.0 687.4,90.3 710.2,103.4 733.0,90.3" fill="#e4f3f4" stroke="#ffffff" stroke-width="1"><title>Montañana · 0,03 M€/año</title></polygon>
+<polygon points="573.6,103.4 550.8,90.3 528.0,103.4 528.0,129.7 550.8,142.9 573.6,129.7" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>San Gregorio · 0,16 M€/año</title></polygon>
+<polygon points="550.8,64.0 528.0,50.9 505.2,64.0 505.2,90.3 528.0,103.4 550.8,90.3" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>San Gregorio · 0,05 M€/año</title></polygon>
+<polygon points="710.2,340.1 687.4,326.9 664.6,340.1 664.6,366.4 687.4,379.5 710.2,366.4" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Movera · 0,15 M€/año</title></polygon>
+<polygon points="778.5,379.5 755.7,366.4 732.9,379.5 732.9,405.8 755.7,419.0 778.5,405.8" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Movera · 0,22 M€/año</title></polygon>
+<polygon points="755.7,340.1 732.9,326.9 710.2,340.1 710.2,366.4 732.9,379.5 755.7,366.4" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>Movera · 0,10 M€/año</title></polygon>
+<polygon points="733.0,379.5 710.2,366.4 687.4,379.5 687.4,405.8 710.2,419.0 733.0,405.8" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>Movera · 0,06 M€/año</title></polygon>
+<polygon points="755.7,419.0 732.9,405.8 710.2,419.0 710.2,445.3 732.9,458.4 755.7,445.3" fill="#e4f3f4" stroke="#ffffff" stroke-width="1"><title>Movera · 0,01 M€/año</title></polygon>
+<polygon points="755.7,655.6 732.9,642.5 710.2,655.6 710.2,681.9 732.9,695.1 755.7,681.9" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>La Cartuja Baja · 0,64 M€/año</title></polygon>
+<polygon points="641.9,537.3 619.1,524.2 596.3,537.3 596.3,563.6 619.1,576.7 641.9,563.6" fill="#e4f3f4" stroke="#ffffff" stroke-width="1"><title>La Cartuja Baja · 0,01 M€/año</title></polygon>
+<polygon points="300.3,576.7 277.5,563.6 254.7,576.7 254.7,603.0 277.5,616.2 300.3,603.0" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Casablanca · 2,39 M€/año · ya cubierta</title></polygon>
+<polygon points="254.8,576.7 232.0,563.6 209.2,576.7 209.2,603.0 232.0,616.2 254.8,603.0" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Sur · 3,10 M€/año · ya cubierta</title></polygon>
+<polygon points="232.0,537.3 209.2,524.2 186.4,537.3 186.4,563.6 209.2,576.7 232.0,563.6" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Sur · 3,91 M€/año · ya cubierta</title></polygon>
+<polygon points="209.2,497.9 186.4,484.7 163.6,497.9 163.6,524.2 186.4,537.3 209.2,524.2" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Sur · 1,86 M€/año</title></polygon>
+<polygon points="277.5,616.2 254.7,603.0 231.9,616.2 231.9,642.5 254.7,655.6 277.5,642.5" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>Casablanca · 0,06 M€/año</title></polygon>
+<polygon points="140.9,458.4 118.1,445.3 95.3,458.4 95.3,484.7 118.1,497.9 140.9,484.7" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Sur · 1,52 M€/año · ya cubierta</title></polygon>
+<polygon points="254.8,497.9 232.0,484.7 209.2,497.9 209.2,524.2 232.0,537.3 254.8,524.2" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Sur · 1,23 M€/año · ya cubierta</title></polygon>
+<polygon points="277.5,537.3 254.7,524.2 231.9,537.3 231.9,563.6 254.7,576.7 277.5,563.6" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Sur · 1,69 M€/año · ya cubierta</title></polygon>
+<polygon points="186.4,537.3 163.6,524.2 140.9,537.3 140.9,563.6 163.6,576.7 186.4,563.6" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Sur · 0,51 M€/año</title></polygon>
+<polygon points="186.4,458.4 163.6,445.3 140.9,458.4 140.9,484.7 163.6,497.9 186.4,484.7" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Sur · 1,31 M€/año</title></polygon>
+<polygon points="163.7,497.9 140.9,484.7 118.1,497.9 118.1,524.2 140.9,537.3 163.7,524.2" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Sur · 0,80 M€/año</title></polygon>
+<polygon points="368.6,458.4 345.8,445.3 323.0,458.4 323.0,484.7 345.8,497.9 368.6,484.7" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Universidad · 4,54 M€/año · ya cubierta</title></polygon>
+<polygon points="345.8,419.0 323.0,405.8 300.3,419.0 300.3,445.3 323.0,458.4 345.8,445.3" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Universidad · 11,67 M€/año · ya cubierta</title></polygon>
+<polygon points="72.6,340.1 49.8,326.9 27.0,340.1 27.0,366.4 49.8,379.5 72.6,366.4" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Miralbueno · 0,14 M€/año</title></polygon>
+<polygon points="528.0,24.6 505.2,11.4 482.4,24.6 482.4,50.9 505.2,64.0 528.0,50.9" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>Juslibol - El Zorongo · 0,13 M€/año</title></polygon>
+<polygon points="641.9,616.2 619.1,603.0 596.3,616.2 596.3,642.5 619.1,655.6 641.9,642.5" fill="#e4f3f4" stroke="#ffffff" stroke-width="1"><title>La Cartuja Baja · 0,03 M€/año</title></polygon>
+<polygon points="573.6,24.6 550.8,11.4 528.0,24.6 528.0,50.9 550.8,64.0 573.6,50.9" fill="#e4f3f4" stroke="#ffffff" stroke-width="1"><title>San Gregorio · 0,01 M€/año</title></polygon>
+<polygon points="687.4,142.9 664.6,129.7 641.9,142.9 641.9,169.2 664.6,182.3 687.4,169.2" fill="#e4f3f4" stroke="#ffffff" stroke-width="1"><title>Montañana · 0,02 M€/año</title></polygon>
+<polygon points="664.6,24.6 641.8,11.4 619.1,24.6 619.1,50.9 641.8,64.0 664.6,50.9" fill="#e4f3f4" stroke="#ffffff" stroke-width="1"><title>San Juan de Mozarrifar · 0,03 M€/año</title></polygon>
+<polygon points="778.5,458.4 755.7,445.3 732.9,458.4 732.9,484.7 755.7,497.9 778.5,484.7" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>Movera · 0,08 M€/año</title></polygon>
+<polygon points="550.8,142.9 528.0,129.7 505.2,142.9 505.2,169.2 528.0,182.3 550.8,169.2" fill="#e4f3f4" stroke="#ffffff" stroke-width="1"><title>Actur - Rey Fernando · 0,02 M€/año</title></polygon>
+<polygon points="254.8,261.2 232.0,248.1 209.2,261.2 209.2,287.5 232.0,300.6 254.8,287.5" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>La Almozara · 0,90 M€/año</title></polygon>
+<polygon points="528.0,576.7 505.2,563.6 482.4,576.7 482.4,603.0 505.2,616.2 528.0,603.0" fill="#14666d" stroke="#ffffff" stroke-width="1"><title>Torrero - la Paz · 5,00 M€/año</title></polygon>
+<polygon points="140.9,537.3 118.1,524.2 95.3,537.3 95.3,563.6 118.1,576.7 140.9,563.6" fill="#2f9aa3" stroke="#ffffff" stroke-width="1"><title>Sur · 1,46 M€/año</title></polygon>
+<polygon points="72.6,497.9 49.8,484.7 27.0,497.9 27.0,524.2 49.8,537.3 72.6,524.2" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Sur · 0,13 M€/año</title></polygon>
+<polygon points="95.4,537.3 72.6,524.2 49.8,537.3 49.8,563.6 72.6,576.7 95.4,563.6" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Sur · 0,49 M€/año</title></polygon>
+<polygon points="118.1,576.7 95.3,563.6 72.5,576.7 72.5,603.0 95.3,616.2 118.1,603.0" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Sur · 0,21 M€/año</title></polygon>
+<polygon points="49.8,537.3 27.0,524.2 4.2,537.3 4.2,563.6 27.0,576.7 49.8,563.6" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Sur · 0,24 M€/año</title></polygon>
+<polygon points="345.8,576.7 323.0,563.6 300.3,576.7 300.3,603.0 323.0,616.2 345.8,603.0" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Casablanca · 0,34 M€/año</title></polygon>
+<polygon points="391.4,497.9 368.6,484.7 345.8,497.9 345.8,524.2 368.6,537.3 391.4,524.2" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Universidad · 0,28 M€/año</title></polygon>
+<polygon points="550.8,616.2 528.0,603.0 505.2,616.2 505.2,642.5 528.0,655.6 550.8,642.5" fill="#e4f3f4" stroke="#ffffff" stroke-width="1"><title>Torrero - la Paz · 0,03 M€/año</title></polygon>
+<polygon points="163.7,261.2 140.9,248.1 118.1,261.2 118.1,287.5 140.9,300.6 163.7,287.5" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Venta del Olivar · 0,19 M€/año</title></polygon>
+<polygon points="27.0,103.4 4.2,90.3 -18.5,103.4 -18.5,129.7 4.2,142.9 27.0,129.7" fill="#e4f3f4" stroke="#ffffff" stroke-width="1"><title>Venta del Olivar · 0,03 M€/año</title></polygon>
+<polygon points="49.8,142.9 27.0,129.7 4.2,142.9 4.2,169.2 27.0,182.3 49.8,169.2" fill="#e4f3f4" stroke="#ffffff" stroke-width="1"><title>Venta del Olivar · 0,02 M€/año</title></polygon>
+<polygon points="27.0,182.3 4.2,169.2 -18.5,182.3 -18.5,208.6 4.2,221.8 27.0,208.6" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>Venta del Olivar · 0,05 M€/año</title></polygon>
+<polygon points="95.4,221.8 72.6,208.6 49.8,221.8 49.8,248.1 72.6,261.2 95.4,248.1" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Venta del Olivar · 0,24 M€/año</title></polygon>
+<polygon points="140.9,221.8 118.1,208.6 95.3,221.8 95.3,248.1 118.1,261.2 140.9,248.1" fill="#e4f3f4" stroke="#ffffff" stroke-width="1"><title>Venta del Olivar · 0,02 M€/año</title></polygon>
+<polygon points="72.6,182.3 49.8,169.2 27.0,182.3 27.0,208.6 49.8,221.8 72.6,208.6" fill="#77c3c9" stroke="#ffffff" stroke-width="1"><title>Venta del Olivar · 0,18 M€/año</title></polygon>
+<polygon points="118.1,182.3 95.3,169.2 72.5,182.3 72.5,208.6 95.3,221.8 118.1,208.6" fill="#e4f3f4" stroke="#ffffff" stroke-width="1"><title>Venta del Olivar · 0,02 M€/año</title></polygon>
+<polygon points="72.6,24.6 49.8,11.4 27.0,24.6 27.0,50.9 49.8,64.0 72.6,50.9" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Monzalbarba · 0,19 M€/año · ya cubierta</title></polygon>
+<polygon points="27.0,24.6 4.2,11.4 -18.5,24.6 -18.5,50.9 4.2,64.0 27.0,50.9" fill="#d4d9de" stroke="#ffffff" stroke-width="1"><title>Monzalbarba · 0,33 M€/año · ya cubierta</title></polygon>
+<polygon points="49.8,64.0 27.0,50.9 4.2,64.0 4.2,90.3 27.0,103.4 49.8,90.3" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>Monzalbarba · 0,06 M€/año</title></polygon>
+<polygon points="163.7,103.4 140.9,90.3 118.1,103.4 118.1,129.7 140.9,142.9 163.7,129.7" fill="#e4f3f4" stroke="#ffffff" stroke-width="1"><title>Monzalbarba · 0,03 M€/año</title></polygon>
+<polygon points="49.8,221.8 27.0,208.6 4.2,221.8 4.2,248.1 27.0,261.2 49.8,248.1" fill="#b4dfe2" stroke="#ffffff" stroke-width="1"><title>Venta del Olivar · 0,10 M€/año</title></polygon>
+</g>
+<circle cx="459.7" cy="274.4" r="11" fill="#D6AD55" stroke="#172D43" stroke-width="2"/>
+<text x="459.7" y="278.9" font-size="12.5" font-weight="700" fill="#172D43" text-anchor="middle">2</text>
+<text x="474.7" y="264.4" font-size="12" font-weight="500" fill="#172D43" stroke="#ffffff" stroke-width="3" paint-order="stroke">Actur - Rey Fernando</text>
+<circle cx="209.2" cy="313.8" r="11" fill="#D6AD55" stroke="#172D43" stroke-width="2"/>
+<text x="209.2" y="318.3" font-size="12.5" font-weight="700" fill="#172D43" text-anchor="middle">3</text>
+<text x="224.2" y="303.8" font-size="12" font-weight="500" fill="#172D43" stroke="#ffffff" stroke-width="3" paint-order="stroke">Miralbueno</text>
+<circle cx="232.0" cy="432.1" r="11" fill="#D6AD55" stroke="#172D43" stroke-width="2"/>
+<text x="232.0" y="436.6" font-size="12.5" font-weight="700" fill="#172D43" text-anchor="middle">1</text>
+<text x="247.0" y="422.1" font-size="12" font-weight="500" fill="#172D43" stroke="#ffffff" stroke-width="3" paint-order="stroke">Oliver - Valdefierro</text>
+<path d="M722 70 l7 18 l-7 -4 l-7 4 z" fill="#172D43"/>
+<text x="722" y="104" font-size="12" font-weight="700" fill="#172D43" text-anchor="middle">N</text>
+<rect x="20" y="664.4775198831359" width="58.4" height="5" fill="#172D43"/>
+<rect x="78.4" y="664.4775198831359" width="58.4" height="5" fill="#ffffff" stroke="#172D43" stroke-width="1"/>
+<text x="20" y="682.4775198831359" font-size="11" fill="#5a6b7b">0</text>
+<text x="78.4" y="682.4775198831359" font-size="11" fill="#5a6b7b" text-anchor="middle">1</text>
+<text x="136.9" y="682.4775198831359" font-size="11" fill="#5a6b7b" text-anchor="middle">2 km</text>
+<text x="186.86414543093656" y="658.4775198831359" font-size="11.5" font-weight="500" fill="#172D43">Facturación potencial por tesela (miles de € al año, quintiles)</text>
+<rect x="186.86414543093656" y="665.4775198831359" width="70" height="10" rx="2" fill="#e4f3f4"/>
+<text x="221.86414543093656" y="688.4775198831359" font-size="10.5" fill="#5a6b7b" text-anchor="middle">&lt; 37</text>
+<rect x="260.86414543093656" y="665.4775198831359" width="70" height="10" rx="2" fill="#b4dfe2"/>
+<text x="295.86414543093656" y="688.4775198831359" font-size="10.5" fill="#5a6b7b" text-anchor="middle">37–134</text>
+<rect x="334.86414543093656" y="665.4775198831359" width="70" height="10" rx="2" fill="#77c3c9"/>
+<text x="369.86414543093656" y="688.4775198831359" font-size="10.5" fill="#5a6b7b" text-anchor="middle">134–708</text>
+<rect x="408.86414543093656" y="665.4775198831359" width="70" height="10" rx="2" fill="#2f9aa3"/>
+<text x="443.86414543093656" y="688.4775198831359" font-size="10.5" fill="#5a6b7b" text-anchor="middle">708–2.725</text>
+<rect x="482.86414543093656" y="665.4775198831359" width="70" height="10" rx="2" fill="#14666d"/>
+<text x="517.8641454309366" y="688.4775198831359" font-size="10.5" fill="#5a6b7b" text-anchor="middle">&gt; 2.725</text>
+<rect x="186.86414543093656" y="698.4775198831359" width="16" height="10" rx="2" fill="#d4d9de"/>
+<text x="208.86414543093656" y="707.4775198831359" font-size="11" fill="#172D43">Ya cubierta: agencia a menos de 800 m por calles</text>
+<circle cx="516.8641454309366" cy="703.4775198831359" r="7" fill="#D6AD55" stroke="#172D43" stroke-width="1.5"/>
+<text x="528.8641454309366" y="707.4775198831359" font-size="11" fill="#172D43">Ubicación propuesta (1 = mejor)</text>
+<text x="20" y="748" font-size="10.5" fill="#5a6b7b">Fuentes: INE, Ayuntamiento de Zaragoza, Gobierno de Aragón, IGN (CartoCiudad) y © colaboradores de OpenStreetMap · Datos de 2026-12-10</text>
+<text x="20" y="764" font-size="10.5" fill="#5a6b7b">EPSG:25830 y plano local en metros · Núcleo urbano: 95 % de la población (71 teselas rurales fuera) · Autor: J. F. Olivar Londoño</text>
+</svg>
