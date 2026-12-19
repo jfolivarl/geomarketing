@@ -141,3 +141,51 @@ Todo valor que no sale directamente de un dato publicado es un supuesto. Origen:
 | 16–34 años a partir de 15–39 | × 19/25 | `src/geomk/construir.py` | técnico (reparto uniforme por edad) |
 | Renta si una sección no la tiene | mediana de la ciudad (13.500 € si no hay ninguna) | `config/parametros.yaml` | técnico |
 | Fusión de agencias duplicadas | 60 m · 250 m si es la misma cadena | `config/parametros.yaml` | técnico |
+
+---
+
+## 11. Análisis de sensibilidad
+
+**Cómo se hace.** `analisis/sensibilidad.py` ejecuta el mismo `modelo.js` y `productos.js` que la web, con Node.js y los datos reales. Mueve cada supuesto un 20 % hacia abajo y hacia arriba, uno cada vez, y mide dos cosas: la facturación que cubre la ubicación 1 y si cambian las tres ubicaciones. Se analizan 26 supuestos: el radio de cobertura, β, σ, la intensidad de la afinidad y, para cada producto, el gasto medio, la parte online, el peso base y el umbral de renta. La paciencia $\tau_i$, la opción de no ir y el tiempo de viaje no entran, porque no intervienen en la elección de ubicaciones (apartado 6).
+
+**Situación de partida.** Ubicación 1 en Oliver - Valdefierro (tesela 67), con 9,83 M€/año de facturación potencial cubierta; después Actur - Rey Fernando y Miralbueno.
+
+![Tornado: variación de la facturación cubierta por la ubicación 1](figuras/tornado.svg)
+
+**Resultados.**
+
+- **El radio de cobertura domina.** Con 640 m (−20 %) la facturación cubierta cae un 44 % y la ubicación 1 pasa a Actur - Rey Fernando; con 960 m (+20 %) cae un 22 % y pasa a El Rabal. El radio decide dos cosas a la vez: qué teselas cuentan como ya atendidas por la competencia y qué área cubre el local nuevo.
+- **Ningún supuesto de demanda cambia la ubicación 1.** Los que más mueven la facturación cubierta son el gasto del gran viaje (±7,3 %), su peso base (±6,2 %), el peso base de las escapadas (+5,8 / −5,0 %) y el gasto del crucero (±5,6 %). Ninguno pasa del ±8 %.
+- **El orden de las ubicaciones 2 y 3 sí es sensible.** Cambia con la intensidad de la afinidad, σ, los umbrales de renta de escapada y gran viaje, y el gasto del viaje étnico.
+- **β no afecta a la elección.** Solo cambia la cuota de mercado estimada (apartado 7).
+
+## 12. Incertidumbre
+
+`analisis/sensibilidad.py` hace dos simulaciones de Monte Carlo de 1.000 combinaciones cada una (semilla 2026). En cada combinación, cada supuesto se multiplica por un valor al azar entre 0,8 y 1,2, de forma independiente.
+
+| | Radio fijo en 800 m | Radio también variable (640–960 m) |
+|---|---|---|
+| Ubicación 1 en Oliver - Valdefierro | **100 %** de las combinaciones (siempre la tesela 67) | 22 % (tesela 67: 7 %) |
+| Otras ubicaciones 1 | — | Actur - Rey Fernando 37 % · Torrero - La Paz 28 % · El Rabal 13 % |
+| Facturación cubierta por la ubicación 1 (P5 – P50 – P95) | 8,48 – 9,86 – 11,39 M€/año | 4,51 – 6,89 – 9,53 M€/año |
+| Cuota de mercado de la ubicación 1 (P5 – P50 – P95) | 0,93 – 1,01 – 1,09 % | 1,02 – 1,49 – 1,92 % |
+| Entre las tres primeras, con radio fijo | Oliver - Valdefierro 100 % · Actur - Rey Fernando 73 % · Miralbueno 67 % · Sur 33 % · El Rabal 19 % | |
+
+**Lectura.** Con la definición de cobertura fijada (10 minutos a pie), la recomendación es robusta frente a la incertidumbre de todos los supuestos de demanda: Oliver - Valdefierro sale primera en las 1.000 combinaciones, con una facturación cubierta de entre 8,5 y 11,4 M€/año en el 90 % de ellas. La recomendación **depende de cómo se defina el área de influencia** del local: si se acepta otra distancia, la ubicación cambia. Esa distancia debería fijarse con datos reales de procedencia de los clientes (por ejemplo, códigos postales de las ventas) antes de tomar una decisión de inversión.
+
+Los rangos de ±20 % son una convención para comparar supuestos entre sí; no son intervalos de confianza estimados a partir de datos.
+
+## 13. Validación indirecta
+
+No hay datos de ventas de agencias por local, así que el modelo no se puede validar contra la facturación real. Se hacen dos comprobaciones indirectas.
+
+**Población.** La suma de las teselas es de 728.956 habitantes. Es la población del padrón municipal por sección que publica el Ayuntamiento, y el reparto la conserva por construcción (apartado 1). Es del mismo orden que los 727.475 empadronados que el Ayuntamiento comunicó en octubre de 2025. La cifra oficial del INE es más baja (el Ayuntamiento cita 686.986 habitantes en 2024), porque el INE depura empadronamientos duplicados; el estudio usa el padrón municipal, que es el que se publica por sección.
+
+**Ubicación de las agencias existentes.** Si el modelo describe bien la demanda, las agencias que ya existen deberían estar donde el modelo ve más facturación, porque el mercado ya ha elegido esas ubicaciones. De las 198 teselas, 44 tienen al menos una de las 107 agencias a menos de 450 m de su centro.
+
+| Comparación | Teselas con agencia | Referencia | p (10.000 permutaciones) |
+|---|---|---|---|
+| Facturación potencial media | 4,20 M€ | 1,39 M€ (todas las teselas) | < 0,001 |
+| Facturación potencial por habitante | 423 € | 387 € (teselas al azar elegidas en proporción a su población) | 0,018 |
+
+Las agencias están en teselas con tres veces más facturación potencial que la media. La primera comparación está muy influida por la población: las agencias están donde vive más gente. La segunda controla ese efecto y la diferencia sigue siendo significativa, aunque menor (+9 %): las agencias están, además, en barrios con más gasto por habitante según el modelo. Es coherente con el modelo, pero no lo valida: las agencias también se concentran en el centro por el paso de gente y el comercio, que el modelo no tiene en cuenta.
