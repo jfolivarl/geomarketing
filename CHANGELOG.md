@@ -12,6 +12,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Metadatos de cita (`CITATION.cff`) y de Zenodo (`.zenodo.json`).
 - Este registro de cambios.
 - Carpetas `data/`, `docs/`, `tests/` y `paper/`.
+- Versiones fijas de las dependencias (`requirements.txt`) y herramientas de desarrollo (`requirements-dev.txt`).
+- `Dockerfile` para ejecutar el flujo y las pruebas.
+- Registro de cada ejecución en `data/processed/manifest.json`.
+- Quince pruebas con pytest: Huff, Gi*, reparto dasimétrico, Dijkstra, geometría y direcciones.
+- Comprobaciones automáticas en GitHub Actions: ruff, pytest, CITATION.cff y Docker.
+- `docs/SISTEMA_REFERENCIA.md` con el error de escala medido de las coordenadas locales.
 - Nota de transparencia sobre el uso de herramientas de IA en el README.
 - `.gitignore` para Python, macOS y editores.
 
@@ -21,6 +27,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Cambiado
 - El flujo de datos se divide en el paquete `src/geomk`, con los parámetros en `config/parametros.yaml`; `pipeline.py` queda como lanzador. Los resultados no cambian.
 - `marcas.csv` pasa a `data/manual/`.
+- El flujo mensual guarda también `data/processed/manifest.json`.
 - La portada muestra un único aviso de datos: reales con su fecha o de demostración, nunca los dos.
 - La portada explica que la unidad de análisis son teselas hexagonales de 450 m de lado, con la sección censal como origen de los datos.
 - Las fuentes de la portada se separan en oficiales, colaborativa (OpenStreetMap) y comerciales.

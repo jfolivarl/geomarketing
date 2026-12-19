@@ -48,4 +48,4 @@ Rejilla hexagonal de lado R = 450 m (`config/parametros.yaml`) en el plano local
 
 ## Referencias
 
-Snyder, J. P. (1987). *Map projections: A working manual* (U.S. Geological Survey Professional Paper 1395). U.S. Government Printing Office. [VERIFICAR DOI]
+Snyder, J. P. (1987). *Map projections: A working manual* (U.S. Geological Survey Professional Paper 1395). U.S. Government Printing Office. https://doi.org/10.3133/pp1395

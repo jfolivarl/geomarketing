@@ -44,11 +44,14 @@ Los datos se reúnen en una rejilla de hexágonos de 450 m de lado (unos 0,53 km
 | `src/geomk/` | Código del flujo: fuentes, geometría, agencias, red de calles y construcción de `datos.js` |
 | `config/parametros.yaml` | Parámetros del flujo: origen de coordenadas, lado de la tesela, fuentes y umbrales |
 | `data/manual/marcas.csv` | Oficinas físicas de las grandes cadenas, mantenidas a mano |
-| `data/raw/` · `data/processed/` | Descargas (fuera del repositorio) y registro de ejecuciones |
+| `data/raw/` · `data/processed/manifest.json` | Descargas (fuera del repositorio) y registro de la última ejecución |
 | `docs/` · `tests/` · `paper/` | Documentación técnica, pruebas y artículo |
 | `borradores/visor-peluqueria.html` | Borrador de otro sector (peluquería infantil), fuera del estudio y sin enlace |
-| `requirements.txt` | Dependencias de Python del flujo de datos |
+| `requirements.txt` · `requirements-dev.txt` | Dependencias del flujo con versiones fijas; herramientas de pruebas y estilo |
+| `pyproject.toml` | Configuración del paquete, de pytest y de ruff |
+| `Dockerfile` | Entorno reproducible para ejecutar el flujo y las pruebas |
 | `.github/workflows/datos.yml` | Tarea automática mensual de GitHub Actions |
+| `.github/workflows/ci.yml` | Comprobaciones en cada cambio: ruff, pytest, CITATION.cff y Docker |
 | `LICENSE` · `LICENSE-DATA.md` · `CITATION.cff` · `.zenodo.json` · `CHANGELOG.md` | Licencias, cita, metadatos de Zenodo y registro de cambios |
 
 Los archivos de la web están en la raíz para que sus direcciones públicas no cambien.
@@ -82,6 +85,14 @@ Si una fuente falla, el flujo sigue con las demás y lo anota; si falla la pobla
 | Encuesta de Turismo de Residentes | INE | Probabilidad de viajar por edad e ingresos |
 
 Para ejecutarlo en local: `pip install -r requirements.txt` y `python pipeline.py`. Los parámetros se cambian en `config/parametros.yaml`.
+
+## Reproducibilidad
+
+- **Versiones fijas:** `requirements.txt` fija la versión exacta de cada librería (Python 3.12).
+- **Registro de cada ejecución:** `data/processed/manifest.json` guarda la fecha, el commit, las versiones, la huella SHA-256 de los parámetros, de `marcas.csv` y de `datos.js`, y el estado de cada fuente.
+- **Docker:** `docker build -t geomarketing .` y después `docker run --rm -v "$PWD:/app" geomarketing` (flujo) o `docker run --rm geomarketing pytest` (pruebas).
+- **Pruebas:** `pip install -r requirements-dev.txt` y `pytest`. Comprueban Huff y Gi* sobre el `modelo.js` real (necesitan Node.js), el reparto dasimétrico, Dijkstra y la geometría. GitHub las ejecuta en cada cambio junto con `ruff check .`.
+- **Coordenadas:** datos de entrada en EPSG:25830, cálculos en un plano local en metros; detalle y error de escala en [docs/SISTEMA_REFERENCIA.md](docs/SISTEMA_REFERENCIA.md).
 
 ## Limitaciones conocidas
 
