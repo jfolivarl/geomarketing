@@ -80,6 +80,10 @@ Para ejecutarlo en local: `pip install -r requirements.txt` y `python pipeline.p
 - Los cortes de pelo al año por niño son supuestos orientativos.
 - El modelo de Huff usa un atractivo fijo por tipo de local; se puede calibrar con datos de ventas.
 
+## Transparencia sobre el uso de IA
+
+Parte del código y de la redacción se desarrolló con asistencia de herramientas de inteligencia artificial. El planteamiento del estudio, la elección de modelos y fuentes, los supuestos, la revisión de resultados y la validación son del autor, que asume la responsabilidad de todo el contenido.
+
 ## Licencias y atribuciones
 
 - **Código:** [MIT](LICENSE).
