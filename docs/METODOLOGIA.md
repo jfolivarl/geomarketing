@@ -122,7 +122,7 @@ Todo valor que no sale directamente de un dato publicado es un supuesto. Origen:
 | Supuesto | Valor | Dónde | Origen |
 |---|---|---|---|
 | Probabilidad de viajar por edad (16–34, 35–64, 65+, <16) | 0,788 · 0,729 · 0,533 · 0,729 | `modelo.js`, `segs.todos` | ETR, media nacional [VERIFICAR tabla y año de la ETR de origen] |
-| Probabilidad de viajar por ingreso mensual del hogar | 0,415 · 0,568 · 0,707 · 0,836 · 0,88 | `modelo.js`, `pInc` | ETR [VERIFICAR tabla y año]; el tramo de 3.500 € o más es un supuesto del autor |
+| Probabilidad de viajar por ingreso mensual del hogar | 0,415 · 0,568 · 0,707 · 0,836 · 0,88 | `modelo.js`, `pInc` | ETR, tabla 25815 (personas viajeras por ingresos del hogar), con los mismos tramos de ingresos [VERIFICAR año y valores]; el tramo de 3.500 € o más es un supuesto del autor |
 | Dispersión de la renta dentro de la tesela $\sigma$ | 0,55 | `productos.js` | autor |
 | Intensidad de la afinidad $a$ | 0,75 | `productos.js` | autor |
 | Opción de no ir a ninguna agencia | $e^{-1{,}5}$ | `productos.js` | autor |
@@ -215,13 +215,13 @@ Church, R., y ReVelle, C. (1974). The maximal covering location problem. *Papers
 
 Dijkstra, E. W. (1959). A note on two problems in connexion with graphs. *Numerische Mathematik, 1*, 269–271. https://doi.org/10.1007/BF01386390
 
-Getis, A., y Ord, J. K. (1992). The analysis of spatial association by use of distance statistics. *Geographical Analysis, 24*(3), 189–206. [VERIFICAR DOI]
+Getis, A., y Ord, J. K. (1992). The analysis of spatial association by use of distance statistics. *Geographical Analysis, 24*(3), 189–206. https://doi.org/10.1111/j.1538-4632.1992.tb00261.x
 
 Huff, D. L. (1964). Defining and estimating a trading area. *Journal of Marketing, 28*(3), 34–38. https://doi.org/10.2307/1249154
 
-Instituto Nacional de Estadística. (s. f.). *Atlas de Distribución de Renta de los Hogares* [Conjunto de datos]. [VERIFICAR URL y edición]
+Instituto Nacional de Estadística. (2024, 29 de octubre). *Atlas de Distribución de Renta de los Hogares. Año 2022* [Nota de prensa]. https://www.ine.es/dyngs/Prensa/es/ADRH2022.htm
 
-Instituto Nacional de Estadística. (s. f.). *Encuesta de Turismo de Residentes* [Conjunto de datos]. [VERIFICAR URL, tabla y año]
+Instituto Nacional de Estadística. (s. f.). *Personas viajeras por ingresos del hogar, según destino y duración del viaje* (Tabla 25815) [Conjunto de datos]. Encuesta de Turismo de Residentes. https://www.ine.es/jaxiT3/Tabla.htm?t=25815 [VERIFICAR año y valores; falta la tabla por edad]
 
 Mennis, J. (2003). Generating surface models of population using dasymetric mapping. *The Professional Geographer, 55*(1), 31–42. https://doi.org/10.1111/0033-0124.10042 [VERIFICAR volumen y páginas]
 
