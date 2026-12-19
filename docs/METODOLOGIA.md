@@ -204,3 +204,31 @@ Las agencias están en teselas con tres veces más facturación potencial que la
 8. **Escala de análisis (MAUP).** Los resultados dependen del tamaño y de la posición de la rejilla (450 m); otra rejilla podría mover la ubicación una tesela.
 9. **Población residente, no flotante.** No se tiene en cuenta dónde trabaja o compra la gente, ni el paso de peatones por la calle comercial, que en una agencia física pesa mucho.
 10. **Gi* sin corrección por comparaciones múltiples.** Con 198 teselas, algunos puntos calientes al 90 % pueden ser casuales.
+
+## Referencias
+
+Arthur, D., y Vassilvitskii, S. (2007). k-means++: The advantages of careful seeding. En *Proceedings of the Eighteenth Annual ACM-SIAM Symposium on Discrete Algorithms* (pp. 1027–1035). Society for Industrial and Applied Mathematics.
+
+Birch, C. P. D., Oom, S. P., y Beecham, J. A. (2007). Rectangular and hexagonal grids used for observation, experiment and simulation in ecology. *Ecological Modelling, 206*(3), 347–359. https://doi.org/10.1016/j.ecolmodel.2007.03.041
+
+Church, R., y ReVelle, C. (1974). The maximal covering location problem. *Papers of the Regional Science Association, 32*(1), 101–118. https://doi.org/10.1007/BF01942293
+
+Dijkstra, E. W. (1959). A note on two problems in connexion with graphs. *Numerische Mathematik, 1*, 269–271. https://doi.org/10.1007/BF01386390
+
+Getis, A., y Ord, J. K. (1992). The analysis of spatial association by use of distance statistics. *Geographical Analysis, 24*(3), 189–206. [VERIFICAR DOI]
+
+Huff, D. L. (1964). Defining and estimating a trading area. *Journal of Marketing, 28*(3), 34–38. https://doi.org/10.2307/1249154
+
+Instituto Nacional de Estadística. (s. f.). *Atlas de Distribución de Renta de los Hogares* [Conjunto de datos]. [VERIFICAR URL y edición]
+
+Instituto Nacional de Estadística. (s. f.). *Encuesta de Turismo de Residentes* [Conjunto de datos]. [VERIFICAR URL, tabla y año]
+
+Mennis, J. (2003). Generating surface models of population using dasymetric mapping. *The Professional Geographer, 55*(1), 31–42. https://doi.org/10.1111/0033-0124.10042 [VERIFICAR volumen y páginas]
+
+Ord, J. K., y Getis, A. (1995). Local spatial autocorrelation statistics: Distributional issues and an application. *Geographical Analysis, 27*, 286–306. https://doi.org/10.1111/j.1538-4632.1995.tb00912.x
+
+Saltelli, A., Ratto, M., Andres, T., Campolongo, F., Cariboni, J., Gatelli, D., Saisana, M., y Tarantola, S. (2008). *Global sensitivity analysis: The primer*. John Wiley & Sons.
+
+Snyder, J. P. (1987). *Map projections: A working manual* (U.S. Geological Survey Professional Paper 1395). U.S. Government Printing Office. https://doi.org/10.3133/pp1395
+
+La versión BibTeX está en [`paper/referencias.bib`](../paper/referencias.bib).
