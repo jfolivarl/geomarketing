@@ -70,7 +70,7 @@ const SECTORES = {
     trait:{p0:['Familias con niños', 'Paquetes familiares, parques temáticos, playa'], p1:['Jóvenes adultos', 'Escapadas, vuelos low cost, festivales'], p65:['Población mayor', 'Cruceros, circuitos culturales, balnearios'], renta:['Renta alta', 'Viajes a medida y de larga distancia'], hh:['Hogares grandes', 'Apartamentos y viajes en grupo']},
     how:{
       demanda:'Población de cada segmento × probabilidad de viajar por edad e ingresos del hogar, según la Encuesta de Turismo de Residentes del INE (media nacional). El tramo de 3.500 € o más al mes es un supuesto. Índice 100 = media de la ciudad.',
-      comp:'Distancia en línea recta desde el centro de cada tesela a la agencia más cercana; 400, 800 y 1.200 m equivalen a unos 5, 10 y 15 minutos a pie. En el repositorio se calculará por la red de calles. Agencias: registro de la Dirección General de Turismo del Gobierno de Aragón.',
+      comp:'Distancia por la red de calles (OpenStreetMap) desde el centro de cada tesela a la agencia más cercana; 400, 800 y 1.200 m equivalen a unos 5, 10 y 15 minutos a pie. Agencias: registro del Gobierno de Aragón, oficinas de las grandes cadenas y OpenStreetMap.',
       perfiles:'Agrupa los barrios que se parecen en edad, renta y tamaño del hogar en cinco tipos. Así se sabe qué producto encaja en cada uno: cruceros y circuitos donde predominan los mayores, paquetes familiares donde hay muchos niños, escapadas donde viven jóvenes. Técnica: segmentación geodemográfica con k-means.',
       fuentes:'INE (renta y turismo de residentes), Ayuntamiento de Zaragoza (padrón por sección), Gobierno de Aragón (agencias) e IGN (direcciones de CartoCiudad).'
     }
