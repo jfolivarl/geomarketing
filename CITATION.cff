@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "Si usas este estudio o su código, cítalo con estos metadatos."
+type: software
+title: "Geomarketing: estudio y visor para decidir dónde abrir una agencia de viajes en Zaragoza"
+abstract: >-
+  Estudio de geomarketing con visor cartográfico web. Reparte la demanda de
+  Zaragoza en teselas hexagonales de 450 m de lado a partir de datos oficiales
+  por sección censal, modela la cuota de mercado con el modelo de Huff por
+  producto turístico, localiza agrupaciones con Getis-Ord Gi* y elige
+  ubicaciones con un modelo de máxima cobertura (MCLP) ponderado por
+  facturación potencial. Los datos se renuevan cada mes con GitHub Actions.
+authors:
+  - family-names: "Olivar Londoño"
+    given-names: "Juan Felipe"
+    website: "https://jfolivarl.github.io/"
+repository-code: "https://github.com/jfolivarl/geomarketing"
+url: "https://jfolivarl.github.io/geomarketing/"
+license: MIT
+version: "1.0.0"
+keywords:
+  - geomarketing
+  - sistemas de información geográfica
+  - SIG
+  - modelo de Huff
+  - MCLP
+  - Getis-Ord
+  - teselas hexagonales
+  - agencias de viajes
+  - Zaragoza
