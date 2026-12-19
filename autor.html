@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sobre el autor · Geomarketing</title>
-<meta name="description" content="Juan Felipe Olivar Londoño, consultor territorial: autor del estudio de geomarketing de agencias de viajes en Zaragoza.">
+<meta name="description" content="Juan Felipe Olivar Londoño, Data & GIS Developer en Zaragoza: autor del estudio de geomarketing de agencias de viajes.">
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -26,7 +26,12 @@ a{color:var(--tturq);text-underline-offset:3px}
 .volver{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--texto);text-decoration:none;font-weight:500}
 .volver span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);font-size:20px}
 .cab{display:flex;align-items:center;gap:16px}
-.cab img{width:72px;height:72px;flex:none;border-radius:50%}
+.cab img{width:96px;height:96px;flex:none;border-radius:50%;object-fit:cover;border:2px solid var(--oro)}
+.cab .lugar{color:var(--muted);font-size:14px;margin-top:2px}
+.pilares{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px}
+.pilares li{background:var(--mar);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.pilares b{display:block;color:var(--titulo);font-weight:500}
+.pilares span{color:var(--muted);font-size:14.5px}
 .cab h1{font-size:clamp(28px,6vw,40px)}
 .cab p{color:var(--oro);font-size:15px;margin-top:6px}
 .tj{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;display:grid;gap:10px}
@@ -55,17 +60,23 @@ a{color:var(--tturq);text-underline-offset:3px}
   <a class="volver" href="index.html"><span aria-hidden="true">‹</span>Volver a los estudios</a>
 
   <header class="cab">
-    <img src="logo.png" alt="Logotipo Geomarketing" width="72" height="72">
+    <img src="autor.webp" alt="Juan Felipe Olivar Londoño" width="96" height="96">
     <div>
       <h1>Juan Felipe Olivar Londoño</h1>
-      <p>Consultor territorial</p>
+      <p>Data &amp; GIS Developer</p>
+      <p class="lugar">Zaragoza, España</p>
     </div>
   </header>
 
   <section class="tj" aria-labelledby="t-perfil">
     <span class="kick">Perfil</span>
-    <h2 id="t-perfil">Territorio, datos y decisiones</h2>
-    <p>Trabajo en sistemas de información geográfica, ordenación del territorio y consultoría medioambiental. Me interesa convertir datos abiertos en mapas y modelos que ayuden a tomar decisiones sobre el territorio.</p>
+    <h2 id="t-perfil">Datos, GIS y estándares abiertos</h2>
+    <p>Construyo visores cartográficos, aplicaciones web orientadas al dato y flujos geoespaciales sobre estándares abiertos. Multidisciplinar, doble máster en TIG y Ordenación Territorial, combinando desarrollo con catalogación e IA agéntica.</p>
+    <ul class="pilares">
+      <li><b>GIS state-of-art y teledetección</b><span>Visores interactivos, PostGIS, GDAL, Google Earth Engine, OGC API, MapLibre/Leaflet, COG/STAC y GeoParquet</span></li>
+      <li><b>Catálogos de datos, metadatos y estándares abiertos</b><span>GeoDCAT-AP, INSPIRE, ISO 19115, catálogos abiertos (CKAN, GeoNetwork, OpenMetadata) y analítica SQL/Python/R</span></li>
+      <li><b>Desarrollo de software e IA agéntica</b><span>TypeScript, SvelteKit, Python y Go sobre Google Cloud, con MCP y programación asistida</span></li>
+    </ul>
   </section>
 
   <section class="tj" aria-labelledby="t-estudio">
@@ -81,6 +92,7 @@ a{color:var(--tturq);text-underline-offset:3px}
     <ul class="enlaces">
       <li><a href="https://jfolivarl.github.io/">Portfolio <small>jfolivarl.github.io</small></a></li>
       <li><a href="https://github.com/jfolivarl">GitHub <small>github.com/jfolivarl</small></a></li>
+      <li><a href="https://www.linkedin.com/in/J-F-Olivar-Londo%C3%B1o">LinkedIn <small>J. F. Olivar Londoño</small></a></li>
       <li><a href="https://github.com/jfolivarl/geomarketing">Código y datos de este estudio <small>Repositorio</small></a></li>
       <li><a href="paper/salida/geomarketing.pdf">Artículo del estudio <small>PDF</small></a></li>
     </ul>
