@@ -19,6 +19,10 @@ Conclusiones sobre el propio método que han salido al revisar el estudio, fase 
 10. **La población del estudio es la del padrón municipal**, que cuadra con la que publica el Ayuntamiento; la cifra oficial del INE es más baja porque depura empadronamientos duplicados. → [Metodología §13](METODOLOGIA.md#13-validación-indirecta)
 11. **Gi* y los perfiles de k-means describen el territorio, pero no deciden la ubicación.** → [Metodología §8–9](METODOLOGIA.md#8-puntos-calientes-getis-ord-gi)
 
+17. **Una ubicación propuesta puede estar en una tesela ya atendida.** La máxima cobertura elige la tesela por la facturación sin agencia que cubre a su alrededor, no por la suya propia; Miralbueno (ubicación 3) está en una tesela que ya tiene agencia cerca. → [figura de ubicaciones](figuras/ubicaciones.svg)
+18. **La robustez se midió con los datos de diciembre de 2026.** La web se recalcula cada mes; el análisis de sensibilidad hay que repetirlo cuando cambien los datos (`python analisis/sensibilidad.py`). → [analisis/](../analisis)
+19. **La portada y el visor no miden la cuota de mercado sobre la misma base**: la portada la calcula sobre viajeros (1,1 %) y el visor sobre facturación potencial (1,0 %). Ambas eligen la ubicación por facturación. Pendiente de unificar. → `index.html`, `visor.js`
+
 ## Datos y coordenadas
 
 12. **El error de escala de las coordenadas locales es despreciable**: como máximo un 0,08 %, unos 3 m en 4 km y menos de medio metro en el lado de una tesela, muy por debajo de la precisión de la geocodificación. No se corrige para no cambiar los resultados. → [Sistema de referencia](SISTEMA_REFERENCIA.md#error-de-escala-medido)
