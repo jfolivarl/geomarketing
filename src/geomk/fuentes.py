@@ -155,7 +155,7 @@ def manzanas():
 def juntas():
     try:
         gj = get(URL['juntas'], timeout=300).json()
-    except Exception as e:
+    except Exception:
         aviso('Sin juntas municipales: las zonas se nombran por distrito censal.')
         return []
     out = []
