@@ -1,0 +1,5 @@
+# Herramientas de desarrollo: pruebas, estilo y validación de metadatos.
+-r requirements.txt
+pytest==9.1.1
+ruff==0.16.9
+jsonschema==4.26.0
