@@ -39,6 +39,7 @@ Los datos se reúnen en una rejilla de hexágonos de 450 m de lado (unos 0,53 km
 | `productos.js` | Productos turísticos: ticket, umbral de poder adquisitivo y alcance |
 | `datos.js` | Datos reales generados por el flujo (no se edita a mano) |
 | `logo.png` | Logotipo |
+| `apple-touch-icon.png` · `icono-192.png` · `icono-512.png` · `manifest.webmanifest` | Icono y nombre al añadir la web a la pantalla de inicio del móvil |
 | `pipeline.py` | Lanzador del flujo de datos reales |
 | `src/geomk/` | Código del flujo: fuentes, geometría, agencias, red de calles y construcción de `datos.js` |
 | `config/parametros.yaml` | Parámetros del flujo: origen de coordenadas, lado de la tesela, fuentes y umbrales |

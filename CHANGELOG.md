@@ -15,6 +15,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Nota de transparencia sobre el uso de herramientas de IA en el README.
 - `.gitignore` para Python, macOS y editores.
 
+### Corregido
+- Al añadir la web a la pantalla de inicio del móvil sale el logotipo de Geomarketing en lugar del de la web personal.
+
 ### Cambiado
 - El flujo de datos se divide en el paquete `src/geomk`, con los parámetros en `config/parametros.yaml`; `pipeline.py` queda como lanzador. Los resultados no cambian.
 - `marcas.csv` pasa a `data/manual/`.
