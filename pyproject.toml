@@ -1,0 +1,24 @@
+[project]
+name = "geomk"
+version = "1.0.0"
+description = "Flujo de datos del estudio de geomarketing de agencias de viajes en Zaragoza"
+authors = [{ name = "Juan Felipe Olivar Londoño" }]
+license = "MIT"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 160
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["borradores"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+# Estilo compacto heredado (varias instrucciones por línea, lambdas con nombre, nombres cortos):
+# no se reescribe para no tocar el cálculo.
+# B905: añadir zip(strict=True) podría cortar una ejecución que hoy funciona.
+ignore = ["E401", "E501", "E701", "E702", "E731", "E741", "B023", "B905", "I001"]

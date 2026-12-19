@@ -6,6 +6,7 @@ import numpy as np
 from .agencias import agencias_aragon, agencias_marcas, fusiona
 from .config import CFG, SALIDA, LON0, LAT0, KX, KY, R
 from .fuentes import secciones, renta, manzanas, juntas, osm, paradas, a_parada, rio
+from .manifiesto import escribe as escribe_manifiesto
 from .geometria import IndicePoligonos, dentro, centroide, hex_de, centro_hex
 from .red import red_calles, distancias_red
 from .registro import AVISOS, FUENTES, log, aviso, resumen
@@ -179,6 +180,7 @@ def main():
     txt = ('/* Generado automáticamente por pipeline.py · no editar a mano */\n'
            'window.DATOS = ' + json.dumps(datos, ensure_ascii=False, separators=(',', ':')) + ';\n')
     SALIDA.write_text(txt, encoding='utf-8')
+    escribe_manifiesto(datos, FUENTES, AVISOS)
     print(f'✓ datos.js: {len(datos["teselas"])} teselas, {sum(len(v) for v in datos["comp"].values())} negocios, {len(AVISOS)} avisos')
     resumen('Datos reales actualizados', f"{len(datos['teselas'])} teselas · {round(sum(t['pop'] for t in datos['teselas'])):,} habitantes · distancias: {datos['meta']['distancias']}".replace(',', '.'))
     return 0
