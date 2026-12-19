@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490" width="760" height="490" font-family="Roboto, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Análisis de sensibilidad: facturación cubierta por la ubicación 1</title>
+<desc id="d">Variación porcentual al mover cada supuesto un 20 % hacia abajo o hacia arriba. Base: 9,83 millones de euros al año.</desc>
+<rect width="760" height="490" fill="#ffffff"/>
+<text x="16" y="26" font-size="16" font-weight="500" fill="#172D43">¿Cuánto cambia la facturación que cubre la ubicación 1?</text>
+<text x="16" y="46" font-size="12.5" fill="#5a6b7b">Cada supuesto, un 20 % más bajo o más alto · base 9,83 M€/año · los 12 con más efecto</text>
+<line x1="250.0" y1="64" x2="250.0" y2="430" stroke="#c9d1d9" stroke-width="0.6"/>
+<text x="250.0" y="446" font-size="11.5" fill="#5a6b7b" text-anchor="middle">−50 %</text>
+<line x1="297.0" y1="64" x2="297.0" y2="430" stroke="#c9d1d9" stroke-width="0.6"/>
+<text x="297.0" y="446" font-size="11.5" fill="#5a6b7b" text-anchor="middle">−40 %</text>
+<line x1="344.0" y1="64" x2="344.0" y2="430" stroke="#c9d1d9" stroke-width="0.6"/>
+<text x="344.0" y="446" font-size="11.5" fill="#5a6b7b" text-anchor="middle">−30 %</text>
+<line x1="391.0" y1="64" x2="391.0" y2="430" stroke="#c9d1d9" stroke-width="0.6"/>
+<text x="391.0" y="446" font-size="11.5" fill="#5a6b7b" text-anchor="middle">−20 %</text>
+<line x1="438.0" y1="64" x2="438.0" y2="430" stroke="#c9d1d9" stroke-width="0.6"/>
+<text x="438.0" y="446" font-size="11.5" fill="#5a6b7b" text-anchor="middle">−10 %</text>
+<line x1="485.0" y1="64" x2="485.0" y2="430" stroke="#c9d1d9" stroke-width="1.2"/>
+<text x="485.0" y="446" font-size="11.5" fill="#5a6b7b" text-anchor="middle">0 %</text>
+<line x1="532.0" y1="64" x2="532.0" y2="430" stroke="#c9d1d9" stroke-width="0.6"/>
+<text x="532.0" y="446" font-size="11.5" fill="#5a6b7b" text-anchor="middle">+10 %</text>
+<line x1="579.0" y1="64" x2="579.0" y2="430" stroke="#c9d1d9" stroke-width="0.6"/>
+<text x="579.0" y="446" font-size="11.5" fill="#5a6b7b" text-anchor="middle">+20 %</text>
+<line x1="626.0" y1="64" x2="626.0" y2="430" stroke="#c9d1d9" stroke-width="0.6"/>
+<text x="626.0" y="446" font-size="11.5" fill="#5a6b7b" text-anchor="middle">+30 %</text>
+<line x1="673.0" y1="64" x2="673.0" y2="430" stroke="#c9d1d9" stroke-width="0.6"/>
+<text x="673.0" y="446" font-size="11.5" fill="#5a6b7b" text-anchor="middle">+40 %</text>
+<line x1="720.0" y1="64" x2="720.0" y2="430" stroke="#c9d1d9" stroke-width="0.6"/>
+<text x="720.0" y="446" font-size="11.5" fill="#5a6b7b" text-anchor="middle">+50 %</text>
+<text x="240" y="89.0" font-size="12.5" fill="#172D43" text-anchor="end">Radio de cobertura (m)</text>
+<rect x="277.7" y="75.0" width="207.3" height="9.0" rx="2" fill="#1DA0AB"><title>Radio de cobertura (m) −20 %: -44,1 %</title></rect>
+<rect x="379.5" y="86.0" width="105.5" height="9.0" rx="2" fill="#B8862B"><title>Radio de cobertura (m) +20 %: -22,4 %</title></rect>
+<text x="728" y="89.0" font-size="13" fill="#172D43">↺</text>
+<text x="240" y="119.0" font-size="12.5" fill="#172D43" text-anchor="end">Gran viaje: ticket</text>
+<rect x="450.8" y="105.0" width="34.2" height="9.0" rx="2" fill="#1DA0AB"><title>Gran viaje: ticket −20 %: -7,3 %</title></rect>
+<rect x="485.0" y="116.0" width="34.2" height="9.0" rx="2" fill="#B8862B"><title>Gran viaje: ticket +20 %: +7,3 %</title></rect>
+<text x="240" y="149.0" font-size="12.5" fill="#172D43" text-anchor="end">Gran viaje: peso base</text>
+<rect x="455.7" y="135.0" width="29.3" height="9.0" rx="2" fill="#1DA0AB"><title>Gran viaje: peso base −20 %: -6,2 %</title></rect>
+<rect x="485.0" y="146.0" width="28.6" height="9.0" rx="2" fill="#B8862B"><title>Gran viaje: peso base +20 %: +6,1 %</title></rect>
+<text x="240" y="179.0" font-size="12.5" fill="#172D43" text-anchor="end">Escapada: peso base</text>
+<rect x="485.0" y="165.0" width="27.3" height="9.0" rx="2" fill="#1DA0AB"><title>Escapada: peso base −20 %: +5,8 %</title></rect>
+<rect x="461.7" y="176.0" width="23.3" height="9.0" rx="2" fill="#B8862B"><title>Escapada: peso base +20 %: -5,0 %</title></rect>
+<text x="240" y="209.0" font-size="12.5" fill="#172D43" text-anchor="end">Crucero: ticket</text>
+<rect x="458.7" y="195.0" width="26.3" height="9.0" rx="2" fill="#1DA0AB"><title>Crucero: ticket −20 %: -5,6 %</title></rect>
+<rect x="485.0" y="206.0" width="26.3" height="9.0" rx="2" fill="#B8862B"><title>Crucero: ticket +20 %: +5,6 %</title></rect>
+<text x="240" y="239.0" font-size="12.5" fill="#172D43" text-anchor="end">Vuelo: peso base</text>
+<rect x="485.0" y="225.0" width="24.8" height="9.0" rx="2" fill="#1DA0AB"><title>Vuelo: peso base −20 %: +5,3 %</title></rect>
+<rect x="463.2" y="236.0" width="21.8" height="9.0" rx="2" fill="#B8862B"><title>Vuelo: peso base +20 %: -4,6 %</title></rect>
+<text x="240" y="269.0" font-size="12.5" fill="#172D43" text-anchor="end">Intensidad de la afinidad</text>
+<rect x="465.1" y="255.0" width="19.9" height="9.0" rx="2" fill="#1DA0AB"><title>Intensidad de la afinidad −20 %: -4,2 %</title></rect>
+<rect x="485.0" y="266.0" width="21.3" height="9.0" rx="2" fill="#B8862B"><title>Intensidad de la afinidad +20 %: +4,5 %</title></rect>
+<text x="240" y="299.0" font-size="12.5" fill="#172D43" text-anchor="end">Crucero: peso base</text>
+<rect x="470.0" y="285.0" width="15.0" height="9.0" rx="2" fill="#1DA0AB"><title>Crucero: peso base −20 %: -3,2 %</title></rect>
+<rect x="485.0" y="296.0" width="14.1" height="9.0" rx="2" fill="#B8862B"><title>Crucero: peso base +20 %: +3,0 %</title></rect>
+<text x="240" y="329.0" font-size="12.5" fill="#172D43" text-anchor="end">σ de la renta</text>
+<rect x="485.0" y="315.0" width="13.5" height="9.0" rx="2" fill="#1DA0AB"><title>σ de la renta −20 %: +2,9 %</title></rect>
+<rect x="476.5" y="326.0" width="8.5" height="9.0" rx="2" fill="#B8862B"><title>σ de la renta +20 %: -1,8 %</title></rect>
+<text x="240" y="359.0" font-size="12.5" fill="#172D43" text-anchor="end">Escapada: ticket</text>
+<rect x="473.1" y="345.0" width="11.9" height="9.0" rx="2" fill="#1DA0AB"><title>Escapada: ticket −20 %: -2,5 %</title></rect>
+<rect x="485.0" y="356.0" width="11.9" height="9.0" rx="2" fill="#B8862B"><title>Escapada: ticket +20 %: +2,5 %</title></rect>
+<text x="240" y="389.0" font-size="12.5" fill="#172D43" text-anchor="end">Disney: ticket</text>
+<rect x="473.9" y="375.0" width="11.1" height="9.0" rx="2" fill="#1DA0AB"><title>Disney: ticket −20 %: -2,4 %</title></rect>
+<rect x="485.0" y="386.0" width="11.1" height="9.0" rx="2" fill="#B8862B"><title>Disney: ticket +20 %: +2,4 %</title></rect>
+<text x="240" y="419.0" font-size="12.5" fill="#172D43" text-anchor="end">Escapada: parte online</text>
+<rect x="485.0" y="405.0" width="9.7" height="9.0" rx="2" fill="#1DA0AB"><title>Escapada: parte online −20 %: +2,1 %</title></rect>
+<rect x="475.3" y="416.0" width="9.7" height="9.0" rx="2" fill="#B8862B"><title>Escapada: parte online +20 %: -2,1 %</title></rect>
+<rect x="250" y="458" width="12" height="12" rx="3" fill="#1DA0AB"/>
+<text x="268" y="468" font-size="12" fill="#172D43">Supuesto −20 %</text>
+<rect x="390" y="458" width="12" height="12" rx="3" fill="#B8862B"/>
+<text x="408" y="468" font-size="12" fill="#172D43">Supuesto +20 %</text>
+<text x="540" y="468" font-size="12" fill="#172D43">↺ cambia la ubicación 1</text>
+</svg>

@@ -1,0 +1,549 @@
+{
+ "base": {
+  "sitios": [
+   {
+    "id": 67,
+    "zona": "Oliver - Valdefierro",
+    "cubre": 9828781.174234971
+   },
+   {
+    "id": 41,
+    "zona": "Actur - Rey Fernando",
+    "cubre": 7676220.748396229
+   },
+   {
+    "id": 61,
+    "zona": "Miralbueno",
+    "cubre": 6058799.201351926
+   }
+  ],
+  "cuota": 0.01014012586723769,
+  "fact_ciudad": 274761569.6460681
+ },
+ "un_supuesto": [
+  {
+   "clave": "radio",
+   "etiqueta": "Radio de cobertura (m)",
+   "base": 800,
+   "menos_pct": -44.097141119758945,
+   "mas_pct": -22.44858098203002,
+   "uno_menos": "Actur - Rey Fernando",
+   "uno_mas": "El Rabal",
+   "cambia_1": true,
+   "cambia_top3": true,
+   "cuota_menos": 0.01876500933436159,
+   "cuota_mas": 0.01554163001674126
+  },
+  {
+   "clave": "gran.ticket",
+   "etiqueta": "Gran viaje: ticket",
+   "base": 6000,
+   "menos_pct": -7.285366492279833,
+   "mas_pct": 7.2853664922798655,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010150579993892406,
+   "cuota_mas": 0.010130911362635685
+  },
+  {
+   "clave": "gran.base",
+   "etiqueta": "Gran viaje: peso base",
+   "base": 0.03,
+   "menos_pct": -6.24016794788772,
+   "mas_pct": 6.093585794610856,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010140656315532463,
+   "cuota_mas": 0.010140943106713525
+  },
+  {
+   "clave": "escapada.base",
+   "etiqueta": "Escapada: peso base",
+   "base": 0.35,
+   "menos_pct": 5.8119444509797,
+   "mas_pct": -4.964193254241989,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010172919996514642,
+   "cuota_mas": 0.010116263490876342
+  },
+  {
+   "clave": "crucero.ticket",
+   "etiqueta": "Crucero: ticket",
+   "base": 2500,
+   "menos_pct": -5.58578867742745,
+   "mas_pct": 5.585788677427472,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010298760047490918,
+   "cuota_mas": 0.009996464896334465
+  },
+  {
+   "clave": "vuelo.base",
+   "etiqueta": "Vuelo: peso base",
+   "base": 0.43,
+   "menos_pct": 5.271636006976843,
+   "mas_pct": -4.634861632557497,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010079498601326115,
+   "cuota_mas": 0.010192364509148078
+  },
+  {
+   "clave": "afinidad",
+   "etiqueta": "Intensidad de la afinidad",
+   "base": 0.75,
+   "menos_pct": -4.225328438240239,
+   "mas_pct": 4.540429874298746,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": true,
+   "cuota_menos": 0.010287436279495141,
+   "cuota_mas": 0.010003123608906477
+  },
+  {
+   "clave": "crucero.base",
+   "etiqueta": "Crucero: peso base",
+   "base": 0.05,
+   "menos_pct": -3.181160958403695,
+   "mas_pct": 2.9907337787432375,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010240335431970896,
+   "cuota_mas": 0.010052225969962829
+  },
+  {
+   "clave": "sigma",
+   "etiqueta": "σ de la renta",
+   "base": 0.55,
+   "menos_pct": 2.8695091282893825,
+   "mas_pct": -1.8054630158188534,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": true,
+   "cuota_menos": 0.009997695185432543,
+   "cuota_mas": 0.01022674734931068
+  },
+  {
+   "clave": "escapada.ticket",
+   "etiqueta": "Escapada: ticket",
+   "base": 300,
+   "menos_pct": -2.523829097526198,
+   "mas_pct": 2.52382909752622,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010056628692300661,
+   "cuota_mas": 0.010219791394541588
+  },
+  {
+   "clave": "disney.ticket",
+   "etiqueta": "Disney: ticket",
+   "base": 1200,
+   "menos_pct": -2.3603271794352176,
+   "mas_pct": 2.360327179435262,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.009959707161884932,
+   "cuota_mas": 0.010313578261311884
+  },
+  {
+   "clave": "escapada.on",
+   "etiqueta": "Escapada: parte online",
+   "base": 0.45,
+   "menos_pct": 2.064951079794186,
+   "mas_pct": -2.064951079794164,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010205579812484027,
+   "cuota_mas": 0.010072107402521308
+  },
+  {
+   "clave": "crucero.on",
+   "etiqueta": "Crucero: parte online",
+   "base": 0.25,
+   "menos_pct": 1.8619295591424834,
+   "mas_pct": -1.8619295591424723,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010090683276366063,
+   "cuota_mas": 0.010191228518880557
+  },
+  {
+   "clave": "gran.on",
+   "etiqueta": "Gran viaje: parte online",
+   "base": 0.2,
+   "menos_pct": 1.821341623069972,
+   "mas_pct": -1.821341623069972,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010137715040076547,
+   "cuota_mas": 0.01014261388218882
+  },
+  {
+   "clave": "escapada.umbral",
+   "etiqueta": "Escapada: umbral de renta",
+   "base": 13000,
+   "menos_pct": 1.6716769288629418,
+   "mas_pct": -1.5528448689732133,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": true,
+   "cuota_menos": 0.010095363258415225,
+   "cuota_mas": 0.010184294838495539
+  },
+  {
+   "clave": "gran.umbral",
+   "etiqueta": "Gran viaje: umbral de renta",
+   "base": 25000,
+   "menos_pct": -1.5909797821405336,
+   "mas_pct": 1.5245664089230226,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": true,
+   "cuota_menos": 0.010219185089915712,
+   "cuota_mas": 0.010078908131640607
+  },
+  {
+   "clave": "vuelo.on",
+   "etiqueta": "Vuelo: parte online",
+   "base": 0.55,
+   "menos_pct": 1.419727887061284,
+   "mas_pct": -1.4197278870612173,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010145963311653778,
+   "cuota_mas": 0.010134057040723088
+  },
+  {
+   "clave": "crucero.umbral",
+   "etiqueta": "Crucero: umbral de renta",
+   "base": 19000,
+   "menos_pct": -1.2542084276265908,
+   "mas_pct": 1.1523692080847914,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010165343980311431,
+   "cuota_mas": 0.01012146166253795
+  },
+  {
+   "clave": "vuelo.ticket",
+   "etiqueta": "Vuelo: ticket",
+   "base": 200,
+   "menos_pct": -1.161595543959193,
+   "mas_pct": 1.1615955439592263,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010135178291894188,
+   "cuota_mas": 0.010144918569775521
+  },
+  {
+   "clave": "etnico.ticket",
+   "etiqueta": "Étnico: ticket",
+   "base": 900,
+   "menos_pct": -1.083093009372027,
+   "mas_pct": 1.083093009372016,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": true,
+   "cuota_menos": 0.010245825123667696,
+   "cuota_mas": 0.010040259145094876
+  },
+  {
+   "clave": "disney.on",
+   "etiqueta": "Disney: parte online",
+   "base": 0.3,
+   "menos_pct": 1.0115687911865345,
+   "mas_pct": -1.0115687911865123,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010215291836652329,
+   "cuota_mas": 0.01006368077607959
+  },
+  {
+   "clave": "disney.base",
+   "etiqueta": "Disney: peso base",
+   "base": 0.04,
+   "menos_pct": -0.8150167713574463,
+   "mas_pct": 0.7864667805881354,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010038700220690795,
+   "cuota_mas": 0.010235293924856897
+  },
+  {
+   "clave": "etnico.on",
+   "etiqueta": "Étnico: parte online",
+   "base": 0.35,
+   "menos_pct": 0.5832039281234103,
+   "mas_pct": -0.5832039281233881,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010085657885628707,
+   "cuota_mas": 0.010196283971784795
+  },
+  {
+   "clave": "etnico.base",
+   "etiqueta": "Étnico: peso base",
+   "base": 0.1,
+   "menos_pct": -0.2407870103445564,
+   "mas_pct": 0.2335507666877179,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010175772044598212,
+   "cuota_mas": 0.010109936268178962
+  },
+  {
+   "clave": "disney.umbral",
+   "etiqueta": "Disney: umbral de renta",
+   "base": 40000,
+   "menos_pct": 0.17569307596212447,
+   "mas_pct": -0.205978450578026,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.010145419927366041,
+   "cuota_mas": 0.010130102544063576
+  },
+  {
+   "clave": "beta",
+   "etiqueta": "β de Huff",
+   "base": 2,
+   "menos_pct": 0.0,
+   "mas_pct": 0.0,
+   "uno_menos": "Oliver - Valdefierro",
+   "uno_mas": "Oliver - Valdefierro",
+   "cambia_1": false,
+   "cambia_top3": false,
+   "cuota_menos": 0.009242649137180814,
+   "cuota_mas": 0.010803309412678689
+  }
+ ],
+ "montecarlo": {
+  "semilla": 2026,
+  "demanda": {
+   "n": 1000,
+   "fijos": [
+    "radio"
+   ],
+   "rango": "resto de supuestos × U(0.8; 1.2)",
+   "prob_ubicacion_1": [
+    {
+     "id": 67,
+     "zona": "Oliver - Valdefierro",
+     "p": 1.0
+    }
+   ],
+   "prob_ubicacion_1_por_zona": {
+    "Oliver - Valdefierro": 1.0
+   },
+   "prob_entre_3": [
+    {
+     "id": 67,
+     "zona": "Oliver - Valdefierro",
+     "p": 1.0
+    },
+    {
+     "id": 41,
+     "zona": "Actur - Rey Fernando",
+     "p": 0.725
+    },
+    {
+     "id": 61,
+     "zona": "Miralbueno",
+     "p": 0.669
+    },
+    {
+     "id": 126,
+     "zona": "Sur",
+     "p": 0.33
+    },
+    {
+     "id": 38,
+     "zona": "El Rabal",
+     "p": 0.191
+    },
+    {
+     "id": 42,
+     "zona": "El Rabal",
+     "p": 0.084
+    },
+    {
+     "id": 28,
+     "zona": "Torrero - la Paz",
+     "p": 0.001
+    }
+   ],
+   "base_es_1": 1.0,
+   "cubre_1_p05_p50_p95": [
+    8475526.0,
+    9859915.0,
+    11392033.0
+   ],
+   "cuota_1_p05_p50_p95": [
+    0.00929,
+    0.01011,
+    0.01094
+   ]
+  },
+  "todo": {
+   "n": 1000,
+   "fijos": [],
+   "rango": "resto de supuestos × U(0.8; 1.2)",
+   "prob_ubicacion_1": [
+    {
+     "id": 41,
+     "zona": "Actur - Rey Fernando",
+     "p": 0.354
+    },
+    {
+     "id": 145,
+     "zona": "Torrero - la Paz",
+     "p": 0.282
+    },
+    {
+     "id": 70,
+     "zona": "Oliver - Valdefierro",
+     "p": 0.142
+    },
+    {
+     "id": 38,
+     "zona": "El Rabal",
+     "p": 0.131
+    },
+    {
+     "id": 67,
+     "zona": "Oliver - Valdefierro",
+     "p": 0.073
+    },
+    {
+     "id": 46,
+     "zona": "Actur - Rey Fernando",
+     "p": 0.011
+    },
+    {
+     "id": 65,
+     "zona": "Oliver - Valdefierro",
+     "p": 0.006
+    },
+    {
+     "id": 58,
+     "zona": "Oliver - Valdefierro",
+     "p": 0.001
+    }
+   ],
+   "prob_ubicacion_1_por_zona": {
+    "Actur - Rey Fernando": 0.365,
+    "Torrero - la Paz": 0.282,
+    "Oliver - Valdefierro": 0.22199999999999998,
+    "El Rabal": 0.131
+   },
+   "prob_entre_3": [
+    {
+     "id": 145,
+     "zona": "Torrero - la Paz",
+     "p": 0.436
+    },
+    {
+     "id": 70,
+     "zona": "Oliver - Valdefierro",
+     "p": 0.435
+    },
+    {
+     "id": 41,
+     "zona": "Actur - Rey Fernando",
+     "p": 0.415
+    },
+    {
+     "id": 63,
+     "zona": "Oliver - Valdefierro",
+     "p": 0.405
+    },
+    {
+     "id": 28,
+     "zona": "Torrero - la Paz",
+     "p": 0.401
+    },
+    {
+     "id": 43,
+     "zona": "La Almozara",
+     "p": 0.325
+    },
+    {
+     "id": 38,
+     "zona": "El Rabal",
+     "p": 0.143
+    },
+    {
+     "id": 61,
+     "zona": "Miralbueno",
+     "p": 0.123
+    }
+   ],
+   "base_es_1": 0.073,
+   "cubre_1_p05_p50_p95": [
+    4511126.0,
+    6892359.0,
+    9531941.0
+   ],
+   "cuota_1_p05_p50_p95": [
+    0.01022,
+    0.01485,
+    0.01915
+   ]
+  }
+ },
+ "validacion": {
+  "teselas_con_agencia": 44,
+  "teselas": 198,
+  "agencias": 107,
+  "fact_media_con_agencia": 4201267,
+  "fact_media_todas": 1387685,
+  "p_valor_uniforme": 9.999000099990002e-05,
+  "fact_por_hab_con_agencia": 423.4,
+  "fact_por_hab_azar_por_poblacion_media": 387.3,
+  "p_valor_por_poblacion": 0.017598240175982403,
+  "poblacion_total": 728956
+ }
+}
