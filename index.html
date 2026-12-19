@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Geomarketing · Estudios</title>
+<meta name="description" content="Estudio de geomarketing con datos abiertos: dónde abrir una agencia de viajes en Zaragoza, con teselas hexagonales, modelo de Huff y máxima cobertura.">
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -22,10 +23,10 @@
 body{margin:0;background:var(--bg);color:var(--texto);font:16px/1.55 'Roboto',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;overflow-x:clip}
 h1,h2,h3,h4{color:var(--titulo);margin:0;line-height:1.15;text-wrap:balance}
 p{margin:0}
-:focus{outline:2px solid var(--tturq);outline-offset:2px}:focus:not(:focus-visible){outline:none}
+:focus{outline:2px solid var(--tturq);outline-offset:2px}.saltar{position:absolute;left:12px;top:-60px;z-index:3000;padding:10px 16px;border-radius:999px;background:#0b1722;color:#fff;border:2px solid #3CC0CA;font-weight:500;text-decoration:none}.saltar:focus{top:12px}:focus:not(:focus-visible){outline:none}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--titulo);font:500 15px 'Roboto',Arial,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
 .pill:hover{border-color:var(--tturq)}
-.pill.pri{background:var(--acento);border-color:var(--acento);color:#fff}.pill.pri:hover{background:var(--turq);border-color:var(--turq)}
+.pill.pri{background:var(--acento);border-color:var(--acento);color:#fff}.pill.pri:hover{background:#0f6f77;border-color:var(--tturq)}
 .pill[disabled]{opacity:.6;cursor:default}
 .pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* Tablet y tele: en pantallas grandes todo crece en proporción para verse desde lejos */
@@ -66,7 +67,8 @@ p{margin:0}
 @media(max-width:760px){.tarjeta.activa{grid-template-columns:minmax(0,1fr)}.tarjeta.activa .tarjeta-ilu{border-right:0;border-bottom:1px solid var(--line);min-height:220px}}
 .pie{color:var(--muted);font-size:13px;text-align:center}
 </style>
-<main class="caja">
+<a class="saltar" href="#principal">Saltar al contenido</a>
+<main class="caja" id="principal" tabindex="-1">
   <header class="cab">
     <img src="logo.png" alt="Logotipo Geomarketing" width="84" height="84">
     <div><h1>Geomarketing</h1><p>Estudios de localización y mercado con datos abiertos y análisis espacial. El primer estudio: agencias de viajes en Zaragoza.</p></div>
