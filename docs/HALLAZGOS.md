@@ -21,7 +21,7 @@ Conclusiones sobre el propio método que han salido al revisar el estudio, fase 
 
 17. **Una ubicación propuesta puede estar en una tesela ya atendida.** La máxima cobertura elige la tesela por la facturación sin agencia que cubre a su alrededor, no por la suya propia; Miralbueno (ubicación 3) está en una tesela que ya tiene agencia cerca. → [figura de ubicaciones](figuras/ubicaciones.svg)
 18. **La robustez se midió con los datos de diciembre de 2026.** La web se recalcula cada mes; el análisis de sensibilidad hay que repetirlo cuando cambien los datos (`python analisis/sensibilidad.py`). → [analisis/](../analisis)
-19. **La portada y el visor no miden la cuota de mercado sobre la misma base**: la portada la calcula sobre viajeros (1,1 %) y el visor sobre facturación potencial (1,0 %). Ambas eligen la ubicación por facturación. Pendiente de unificar. → `index.html`, `visor.js`
+19. **La cuota de mercado se mide sobre la misma base que elige la ubicación: la facturación potencial.** La portada la calculaba sobre viajeros (1,1 %) y el visor sobre facturación (1,0 %); desde diciembre de 2026 las dos usan facturación. → `index.html`, `visor.js`
 
 ## Datos y coordenadas
 

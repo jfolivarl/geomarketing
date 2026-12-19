@@ -33,6 +33,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - `.gitignore` para Python, macOS y editores.
 
 ### Corregido
+- La portada calcula la cuota de mercado y las pérdidas de la competencia sobre facturación potencial, como el visor: la cuota de la ubicación 1 pasa del 1,1 % al 1,0 %.
 - Los textos de la ficha de competencia y del mapa conceptual ya dicen que las distancias se miden por calles desde cada tesela.
 - Al añadir la web a la pantalla de inicio del móvil sale el logotipo de Geomarketing en lugar del de la web personal.
 
