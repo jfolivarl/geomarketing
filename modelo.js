@@ -125,12 +125,12 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /* ============ Clasificación y colores ============ */
 const PAL = {
-  pob:['#223c59','#1d4f5e','#14808A','#3CC0CA','#a8e6ea'],
-  ren:['#223c59','#3a4747','#76683f','#b8924a','#ecd08a'],
-  dem:['#223c59','#1d5560','#14808A','#7fb98a','#D6AD55'],
-  zon:['#223c59','#24496a','#2f6d94','#5b9cc4','#a9d0ea'],
-  huf:['#1f3449','#3d3a52','#7a4e6b','#c2697a','#F28B82'],
-  cl:['#3CC0CA','#D6AD55','#F28B82','#a99af2','#7fd18b']
+  pob:['#123540','#07575B','#2C7873','#66A5AD','#C4DFE6'],
+  ren:['#2f3140','#505160','#68829E','#8FA05A','#AEBD38'],
+  dem:['#10302F','#004445','#2C7873','#4F9A80','#8FCCA2'],
+  zon:['#4a4850','#7d7b82','#BCBABE','#A1D6E2','#1995AD'],
+  huf:['#2a3320','#3f5a12','#5f7f14','#8aa526','#C3D66A'],
+  cl:['#66A5AD','#AEBD38','#C98B5E','#9C8FC4','#4F9A80']
 };
 const qbreaks = vals => { const s = [...vals].sort((a, b) => a - b); return [.2, .4, .6, .8].map(q => s[Math.floor(q * (s.length - 1))]); };
 const cls = (v, br) => { const i = br.findIndex(b => v <= b); return i < 0 ? br.length : i; };
@@ -141,8 +141,8 @@ const IND = {
   p0:{t:'Menores de 16', v:c => c.p0, f:pct},
   hh:{t:'Personas por hogar', v:c => c.hh, f:v => nf(v, 2)}
 };
-const COV = CFG.cov.map(([d, t], i) => [d, ['#5b9cc4', '#2f6d94', '#24496a', '#D6AD55'][i], t]);
-const GI = [[2.58, '#F28B82', 'Punto caliente (99 %)'], [1.96, '#b9646c', 'Punto caliente (95 %)'], [1.65, '#6e4556', 'Punto caliente (90 %)'], [-1.65, '#22384f', 'Sin patrón significativo'], [-1.96, '#1b5560', 'Punto frío (90 %)'], [-2.58, '#14808A', 'Punto frío (95 %)'], [-1e9, '#3CC0CA', 'Punto frío (99 %)']];
+const COV = CFG.cov.map(([d, t], i) => [d, ['#A1D6E2', '#66A5AD', '#2C7873', '#AEBD38'][i], t]);
+const GI = [[2.58, '#E3B58F', 'Punto caliente (99 %)'], [1.96, '#C98B5E', 'Punto caliente (95 %)'], [1.65, '#7D5A44', 'Punto caliente (90 %)'], [-1.65, '#26384a', 'Sin patrón significativo'], [-1.96, '#2C5F66', 'Punto frío (90 %)'], [-2.58, '#4F8F99', 'Punto frío (95 %)'], [-1e9, '#A1D6E2', 'Punto frío (99 %)']];
 const HUF = [[.1, 'Residual (menos del 10 %)'], [.25, 'Disputada (10 – 25 %)'], [.5, 'Disputada (25 – 50 %)'], [.75, 'Dominante (50 – 75 %)'], [1.01, 'Dominante (más del 75 %)']];
 
 /* ============ Segmentación geodemográfica (k-means, k = 5) ============ */

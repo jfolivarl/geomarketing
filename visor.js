@@ -113,8 +113,8 @@ const SEC = {
       CONC = {cap:after[after.length - 1], share:after[after.length - 1] / totV(), s:SITES[0]};
       S.seg = seg;
     }, sites:true, conc:true,
-    style:c => ({fillColor:c.site === 1 ? '#D6AD55' : c.site ? '#7a6635' : '#223c59', ...(c.site === 1 ? {color:'#F3DCA0', weight:1.6, opacity:1} : {})}),
-    legend:() => `<h3>Dónde abrir</h3><table><tr><td style="width:30px">${box('#D6AD55')}</td><td>Área ${T.cubreTxt} de la ubicación recomendada</td></tr><tr><td>${box('#7a6635')}</td><td>Áreas de las alternativas 2 y 3</td></tr></table>${how(`Responde a la pregunta principal del estudio. La ubicación 1 es la tesela que, con una ${T.compSg} nueva, llegaría a más ${PRODON ? 'facturación potencial' : T.uni} que hoy no tiene ninguna ${T.cubreTxt}: se elige con un modelo de máxima cobertura.${PRODON ? ' La facturación potencial suma todos los productos (gran viaje, cruceros, Disney, étnico, escapadas y billetes): viajeros de cada producto por su gasto medio, sin la parte que se compra por internet. Así pesan igual un barrio con muchos viajeros y uno con menos pero con más poder adquisitivo.' : ''} Después, el modelo de Huff estima qué parte del mercado se quedaría frente a la competencia que ya existe. Las ubicaciones 2 y 3 son las siguientes mejores, sin pisar el área de la primera.`)}`
+    style:c => ({fillColor:c.site === 1 ? '#C9A55A' : c.site ? '#5F8F96' : '#223c59', ...(c.site === 1 ? {color:'#F3DCA0', weight:1.6, opacity:1} : {})}),
+    legend:() => `<h3>Dónde abrir</h3><table><tr><td style="width:30px">${box('#C9A55A')}</td><td>Área ${T.cubreTxt} de la ubicación recomendada</td></tr><tr><td>${box('#5F8F96')}</td><td>Áreas de las alternativas 2 y 3</td></tr></table>${how(`Responde a la pregunta principal del estudio. La ubicación 1 es la tesela que, con una ${T.compSg} nueva, llegaría a más ${PRODON ? 'facturación potencial' : T.uni} que hoy no tiene ninguna ${T.cubreTxt}: se elige con un modelo de máxima cobertura.${PRODON ? ' La facturación potencial suma todos los productos (gran viaje, cruceros, Disney, étnico, escapadas y billetes): viajeros de cada producto por su gasto medio, sin la parte que se compra por internet. Así pesan igual un barrio con muchos viajeros y uno con menos pero con más poder adquisitivo.' : ''} Después, el modelo de Huff estima qué parte del mercado se quedaría frente a la competencia que ya existe. Las ubicaciones 2 y 3 son las siguientes mejores, sin pisar el área de la primera.`)}`
   },
   poblacion:{
     prep:() => { BR = qbreaks(cells.map(IND[S.ind].v)); },
@@ -170,8 +170,8 @@ const SEC = {
   },
   ubicaciones:{
     prep:() => { cells.forEach(c => { c.site = 0; }); SITES = bestSites(); BR = qbreaks(cells.map(c => c.v)); }, agPlain:true, sites:true,
-    style:c => c.site ? {fillColor:'#D6AD55', fillOpacity:.9} : c.dist <= CFG.radio ? {fillColor:'#2b4258'} : {fillColor:PAL.dem[cls(c.v, BR)]},
-    legend:() => { const unc = cells.filter(c => c.dist > CFG.radio).reduce((a, c) => a + c.v, 0), g = SITES.reduce((a, s) => a + s.gain, 0); return `${kpi([[nf(g), `${T.uni} nuevos cubiertos`], [nf(g / unc * 100) + ' %', `de la demanda sin ${T.compSg}`]])}${segPick()}<h3>Número de locales</h3><div class="seg">${[1, 2, 3, 4, 5].map(k => `<button data-k="${k}" aria-pressed="${k === S.k}">${k}</button>`).join('')}</div><h3>Ubicaciones propuestas</h3><table class="rank">${SITES.map(s => `<tr><td style="width:30px">${numIcon(s.n, 22).options.html}</td><td>${esc(zonaDe(s).name)} · celda ${s.id}</td><td class="n">${nf(s.gain)}</td></tr>`).join('')}</table><button class="btn" id="toSim">Probar la n.º 1 en el simulador</button><h3>Leyenda</h3><table><tr><td style="width:30px">${box('#D6AD55')}</td><td>Cubierto por un local propuesto</td></tr><tr><td>${box('#2b4258')}</td><td>Ya cubierto por la competencia</td></tr><tr><td>${box(PAL.dem[3])}</td><td>Demanda sin cubrir (más claro, más ${T.uni})</td></tr></table>${how(`Modelo de máxima cobertura (Church y ReVelle) resuelto con un algoritmo voraz: en cada paso elige la tesela que cubre más ${T.uni} todavía sin un local especializado ${T.cubreTxt}. Es lo que en el sector se llama análisis de espacios en blanco.`)}${DEMO}`; }
+    style:c => c.site ? {fillColor:'#C9A55A', fillOpacity:.9} : c.dist <= CFG.radio ? {fillColor:'#2b4258'} : {fillColor:PAL.dem[cls(c.v, BR)]},
+    legend:() => { const unc = cells.filter(c => c.dist > CFG.radio).reduce((a, c) => a + c.v, 0), g = SITES.reduce((a, s) => a + s.gain, 0); return `${kpi([[nf(g), `${T.uni} nuevos cubiertos`], [nf(g / unc * 100) + ' %', `de la demanda sin ${T.compSg}`]])}${segPick()}<h3>Número de locales</h3><div class="seg">${[1, 2, 3, 4, 5].map(k => `<button data-k="${k}" aria-pressed="${k === S.k}">${k}</button>`).join('')}</div><h3>Ubicaciones propuestas</h3><table class="rank">${SITES.map(s => `<tr><td style="width:30px">${numIcon(s.n, 22).options.html}</td><td>${esc(zonaDe(s).name)} · celda ${s.id}</td><td class="n">${nf(s.gain)}</td></tr>`).join('')}</table><button class="btn" id="toSim">Probar la n.º 1 en el simulador</button><h3>Leyenda</h3><table><tr><td style="width:30px">${box('#C9A55A')}</td><td>Cubierto por un local propuesto</td></tr><tr><td>${box('#2b4258')}</td><td>Ya cubierto por la competencia</td></tr><tr><td>${box(PAL.dem[3])}</td><td>Demanda sin cubrir (más claro, más ${T.uni})</td></tr></table>${how(`Modelo de máxima cobertura (Church y ReVelle) resuelto con un algoritmo voraz: en cada paso elige la tesela que cubre más ${T.uni} todavía sin un local especializado ${T.cubreTxt}. Es lo que en el sector se llama análisis de espacios en blanco.`)}${DEMO}`; }
   },
   simulador:{
     agPlain:true,
@@ -200,10 +200,10 @@ Avenida Goya 50, Zaragoza</textarea><button class="btn" id="geo">Geocodificar</b
   }
 };
 
-let active = null, OPAC = .78, CONCMIN = false, CONCFIT = false;
+let active = null, OPAC = .7, CONCMIN = false, CONCFIT = false;
 const ring = L.layerGroup();
 ['conc', 'concMin'].forEach(id => { L.DomEvent.disableClickPropagation($(id)); L.DomEvent.disableScrollPropagation($(id)); });
-function restyle(){ const sec = SEC[active]; hexes.eachLayer(l => { const o = {color:'#ffffff', weight:.6, opacity:.75, fo:1, ...sec.style(l.cell)}; o.fillOpacity = o.fo * OPAC; delete o.fo; l.setStyle(o); }); }
+function restyle(){ const sec = SEC[active]; hexes.eachLayer(l => { const o = {color:'#ffffff', weight:.6, opacity:.45, fo:1, ...sec.style(l.cell)}; o.fillOpacity = o.fo * OPAC; delete o.fo; l.setStyle(o); }); }
 function render(){
   const sec = SEC[active];
   cells.forEach(c => { c.v = viaj(c); });
@@ -221,7 +221,7 @@ function render(){
   if (newMarker) active === 'simulador' ? newMarker.addTo(map) : map.removeLayer(newMarker);
   ring.clearLayers();
   if (sec.conc && CONC){
-    const s = CONC.s; L.circle(ll(s.x, s.y), {radius:CFG.radio, color:'#D6AD55', weight:2, dashArray:'6 6', fill:false, interactive:false}).addTo(ring); ring.addTo(map);
+    const s = CONC.s; L.circle(ll(s.x, s.y), {radius:CFG.radio, color:'#C9A55A', weight:2, dashArray:'6 6', fill:false, interactive:false}).addTo(ring); ring.addTo(map);
     $('conc').innerHTML = `<div class="k">Conclusión del estudio<button id="concX" aria-label="Minimizar la conclusión">×</button></div><h2>Abrir en ${esc(zonaDe(s).name)}</h2><p>${PRODON ? `Es la ubicación con más facturación potencial sin una agencia ${T.cubreTxt}: <b>${eur(s.gain)} al año</b>, sumando todo tipo de viajes.` : `Es la ubicación con más ${T.uni} sin una ${T.compSg}${SECTOR === 'peluqueria' ? ' infantil' : ''} ${T.cubreTxt}: <b>${nf(s.gain)}</b>.`} Un local ahí se quedaría con el <b>${nf(CONC.share * 100, 1)} %</b> del mercado (la media por local es del ${nf(100 / (agencias.length + 1), 1)} %). <span class="alt"> Alternativas: ${SITES.slice(1).map(x => `${esc(zonaDe(x).name)} (celda ${x.id})`).join(' y ')}.</span>${PRODON ? (() => { const c = cells.find(x => x.id === s.id); if (!c) return ''; const top = PROD.LIST.map((p, i) => [p, c.idx[i]]).sort((a, b) => b[1] - a[1]).slice(0, 2); return ` Qué vender allí: <b>${top.map(([p, v]) => `${esc(p.tl)} (índice ${nf(v)})`).join(' y ')}</b>.`; })() : ''}</p><div class="acc"><button class="pri" id="concSim">Probar en el simulador</button><a href="#poblacion">Ver de dónde sale</a></div>`;
     if (!CONCMIN){ $('conc').hidden = false; $('concMin').hidden = true; } else { $('conc').hidden = true; $('concMin').hidden = false; }
     $('concX').onclick = () => { CONCMIN = true; $('conc').hidden = true; $('concMin').hidden = false; };

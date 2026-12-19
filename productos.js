@@ -12,12 +12,12 @@ const PROD = (() => {
   if (SECTOR !== 'agencias') return null;
 
   const LIST = [
-    {k:'gran', ticket:6000, tl:'gran viaje', t:'Gran viaje', d:'Japón, Islandia, Egipto, circuitos a medida: de 8.000 a 20.000 € por viaje', base:.03, umbral:25000, por:'ps', w:{p2:.15, p65:.1, ext:-.1}, tau:10, on:.20, col:'#D6AD55'},
-    {k:'crucero', ticket:2500, tl:'cruceros', t:'Cruceros', d:'Cruceros y circuitos organizados: de 2.000 a 5.000 € por persona', base:.05, umbral:19000, por:'ps', w:{p65:.55, p2:.2, p1:-.35}, tau:10, on:.25, col:'#5b9cc4'},
-    {k:'disney', ticket:1200, tl:'Disney y parques', t:'Disney y parques', d:'Parques temáticos y paquetes familiares: de 3.000 a 6.000 € por familia', base:.04, umbral:40000, por:'hg', w:{k012:.85, hh:.2}, tau:8, on:.30, col:'#F28B82'},
-    {k:'etnico', ticket:900, tl:'viaje étnico', t:'Viaje étnico', d:'Visitar a la familia en el país de origen', base:.10, w:{ext:1.1, renta:-.2}, tau:8, on:.35, col:'#7fd18b'},
-    {k:'vuelo', ticket:200, tl:'solo vuelo y billetes', t:'Solo vuelo y billetes', d:'Billetes de avión, tren y autobús', base:.43, w:{p1:.5, ext:.4, renta:.1}, tau:4, on:.55, col:'#a99af2'},
-    {k:'escapada', ticket:300, tl:'solo alojamiento y escapadas', t:'Solo alojamiento y escapadas', d:'Hotel, puentes y fines de semana', base:.35, umbral:13000, por:'ps', w:{p2:.3, p1:.2, k012:.1}, tau:5, on:.45, col:'#3CC0CA'}
+    {k:'gran', ticket:6000, tl:'gran viaje', t:'Gran viaje', d:'Japón, Islandia, Egipto, circuitos a medida: de 8.000 a 20.000 € por viaje', base:.03, umbral:25000, por:'ps', w:{p2:.15, p65:.1, ext:-.1}, tau:10, on:.20, col:'#C9A55A'},
+    {k:'crucero', ticket:2500, tl:'cruceros', t:'Cruceros', d:'Cruceros y circuitos organizados: de 2.000 a 5.000 € por persona', base:.05, umbral:19000, por:'ps', w:{p65:.55, p2:.2, p1:-.35}, tau:10, on:.25, col:'#66A5AD'},
+    {k:'disney', ticket:1200, tl:'Disney y parques', t:'Disney y parques', d:'Parques temáticos y paquetes familiares: de 3.000 a 6.000 € por familia', base:.04, umbral:40000, por:'hg', w:{k012:.85, hh:.2}, tau:8, on:.30, col:'#C98B5E'},
+    {k:'etnico', ticket:900, tl:'viaje étnico', t:'Viaje étnico', d:'Visitar a la familia en el país de origen', base:.10, w:{ext:1.1, renta:-.2}, tau:8, on:.35, col:'#9C8FC4'},
+    {k:'vuelo', ticket:200, tl:'solo vuelo y billetes', t:'Solo vuelo y billetes', d:'Billetes de avión, tren y autobús', base:.43, w:{p1:.5, ext:.4, renta:.1}, tau:4, on:.55, col:'#4F9A80'},
+    {k:'escapada', ticket:300, tl:'solo alojamiento y escapadas', t:'Solo alojamiento y escapadas', d:'Hotel, puentes y fines de semana', base:.35, umbral:13000, por:'ps', w:{p2:.3, p1:.2, k012:.1}, tau:5, on:.45, col:'#AEBD38'}
   ];
   LIST.forEach(p => Object.assign(p, (SUP.productos || {})[p.k]));   /* análisis de sensibilidad; en la web no cambia nada */
 
