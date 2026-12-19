@@ -11,10 +11,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Licencias de datos y textos con atribuciones obligatorias (`LICENSE-DATA.md`): `datos.js` bajo ODbL 1.0 y textos y figuras bajo CC BY 4.0.
 - Metadatos de cita (`CITATION.cff`) y de Zenodo (`.zenodo.json`).
 - Este registro de cambios.
+- Carpetas `data/`, `docs/`, `tests/` y `paper/`.
 - Nota de transparencia sobre el uso de herramientas de IA en el README.
 - `.gitignore` para Python, macOS y editores.
 
 ### Cambiado
+- El flujo de datos se divide en el paquete `src/geomk`, con los parámetros en `config/parametros.yaml`; `pipeline.py` queda como lanzador. Los resultados no cambian.
+- `marcas.csv` pasa a `data/manual/`.
 - La portada muestra un único aviso de datos: reales con su fecha o de demostración, nunca los dos.
 - La portada explica que la unidad de análisis son teselas hexagonales de 450 m de lado, con la sección censal como origen de los datos.
 - Las fuentes de la portada se separan en oficiales, colaborativa (OpenStreetMap) y comerciales.

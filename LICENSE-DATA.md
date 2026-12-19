@@ -7,7 +7,7 @@ Este repositorio combina tres tipos de contenido con licencias distintas.
 | Código | `*.html`, `*.css`, `*.js` (salvo `datos.js`), `*.py`, flujos de GitHub Actions | [MIT](LICENSE) |
 | Base de datos derivada | `datos.js` | [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Textos, memoria, figuras y mapas | Contenido de la web, `README.md` y documentación | [Creative Commons Atribución 4.0 Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.es) |
-| Lista de oficinas de cadenas | `marcas.csv` | CC BY 4.0 (recopilación propia de direcciones) |
+| Lista de oficinas de cadenas | `data/manual/marcas.csv` | CC BY 4.0 (recopilación propia de direcciones) |
 
 ## Por qué `datos.js` es ODbL
 
@@ -30,4 +30,4 @@ Cualquier reutilización de `datos.js`, de la web o de sus mapas debe mantener e
 
 ## Directorios comerciales
 
-Las direcciones de oficinas de cadenas de `marcas.csv` se han recopilado a mano a partir de Tiendeo, Páginas Amarillas y bodas.net, más dos posiciones por conocimiento local. Solo se reutilizan hechos (marca y dirección), no textos ni imágenes de esos sitios. La columna `fuente` indica el origen de cada fila.
+Las direcciones de oficinas de cadenas de `data/manual/marcas.csv` se han recopilado a mano a partir de Tiendeo, Páginas Amarillas y bodas.net, más dos posiciones por conocimiento local. Solo se reutilizan hechos (marca y dirección), no textos ni imágenes de esos sitios. La columna `fuente` indica el origen de cada fila.

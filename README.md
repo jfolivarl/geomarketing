@@ -30,24 +30,33 @@ Los datos se reúnen en una rejilla de hexágonos de 450 m de lado (unos 0,53 km
 
 ## Archivos
 
-| Archivo | Qué es |
+| Ruta | Qué es |
 |---|---|
 | `index.html` | Inicio con las fichas; memoria, metodología y conclusiones |
 | `visor.html` | Visor del estudio de agencias de viajes |
-| `borradores/visor-peluqueria.html` | Borrador de otro sector (peluquería infantil), fuera del estudio y sin enlace |
 | `visor.js` · `visor.css` | Visor compartido por todos los sectores |
-| `modelo.js` | Motor de cálculo y fichas de configuración de cada sector |
-| `pipeline.py` | Flujo de datos reales: descarga, teselas y distancias por calles |
-| `datos.js` | Datos reales generados por `pipeline.py` (no se edita a mano) |
+| `modelo.js` | Motor de cálculo (Huff, Gi*, máxima cobertura) y fichas de cada sector |
+| `productos.js` | Productos turísticos: ticket, umbral de poder adquisitivo y alcance |
+| `datos.js` | Datos reales generados por el flujo (no se edita a mano) |
+| `logo.png` | Logotipo |
+| `pipeline.py` | Lanzador del flujo de datos reales |
+| `src/geomk/` | Código del flujo: fuentes, geometría, agencias, red de calles y construcción de `datos.js` |
+| `config/parametros.yaml` | Parámetros del flujo: origen de coordenadas, lado de la tesela, fuentes y umbrales |
+| `data/manual/marcas.csv` | Oficinas físicas de las grandes cadenas, mantenidas a mano |
+| `data/raw/` · `data/processed/` | Descargas (fuera del repositorio) y registro de ejecuciones |
+| `docs/` · `tests/` · `paper/` | Documentación técnica, pruebas y artículo |
+| `borradores/visor-peluqueria.html` | Borrador de otro sector (peluquería infantil), fuera del estudio y sin enlace |
 | `requirements.txt` | Dependencias de Python del flujo de datos |
 | `.github/workflows/datos.yml` | Tarea automática mensual de GitHub Actions |
-| `logo.png` | Logotipo |
+| `LICENSE` · `LICENSE-DATA.md` · `CITATION.cff` · `.zenodo.json` · `CHANGELOG.md` | Licencias, cita, metadatos de Zenodo y registro de cambios |
+
+Los archivos de la web están en la raíz para que sus direcciones públicas no cambien.
 
 Para añadir un sector nuevo basta con escribir su ficha en `modelo.js` (clientes, demanda, competencia, radio y productos) y copiar `borradores/visor-peluqueria.html` a la raíz, quitando `../` de sus rutas y cambiando el nombre del sector.
 
 ## Datos reales: cómo se construyen
 
-`pipeline.py` se ejecuta en GitHub Actions el día 3 de cada mes (y a mano desde la pestaña **Actions → Datos reales → Run workflow**):
+El flujo (`pipeline.py`, con el código en `src/geomk`) se ejecuta en GitHub Actions el día 3 de cada mes (y a mano desde la pestaña **Actions → Datos reales → Run workflow**):
 
 1. **Descarga** las fuentes oficiales (tabla inferior).
 2. **Reparto dasimétrico**: la población de cada sección censal se reparte entre sus manzanas según los residentes de cada una, y las manzanas se agrupan en teselas hexagonales de 450 m de lado. Así no se asigna población a parques, polígonos o al río.
@@ -67,11 +76,11 @@ Si una fuente falla, el flujo sigue con las demás y lo anota; si falla la pobla
 | Agencias de viaje registradas | Gobierno de Aragón (Aragón Open Data) | Competencia |
 | CartoCiudad | Instituto Geográfico Nacional | Geocodificación |
 | Paradas de bus y tranvía | OpenStreetMap | Tiempo en transporte público |
-| Oficinas de cadenas (`marcas.csv`) | Webs de las marcas y directorios (Tiendeo, Páginas Amarillas) | Competencia: El Corte Inglés, Halcón, B the travel brand, Carrefour… |
+| Oficinas de cadenas (`data/manual/marcas.csv`) | Webs de las marcas y directorios (Tiendeo, Páginas Amarillas) | Competencia: El Corte Inglés, Halcón, B the travel brand, Carrefour… |
 | Negocios, río Ebro y calles | OpenStreetMap (Overpass) | Competencia, cartografía y distancias |
 | Encuesta de Turismo de Residentes | INE | Probabilidad de viajar por edad e ingresos |
 
-Para ejecutarlo en local: `pip install -r requirements.txt` y `python pipeline.py`.
+Para ejecutarlo en local: `pip install -r requirements.txt` y `python pipeline.py`. Los parámetros se cambian en `config/parametros.yaml`.
 
 ## Limitaciones conocidas
 
