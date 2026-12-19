@@ -24,6 +24,7 @@ Cifras de la ejecución de diciembre de 2026; la web se recalcula con cada actua
 | **Metodología técnica** | [docs/METODOLOGIA.md](docs/METODOLOGIA.md) |
 | **Hallazgos metodológicos** | [docs/HALLAZGOS.md](docs/HALLAZGOS.md) |
 | **Diccionario de datos** | [docs/DATA.md](docs/DATA.md) |
+| **Pendientes** | [docs/PENDIENTES.md](docs/PENDIENTES.md) |
 | **Autor** | [Sobre el autor](https://jfolivarl.github.io/geomarketing/autor.html) |
 
 ## Cómo citar

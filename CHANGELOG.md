@@ -8,7 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [1.0.0] - 2026-12-19
 
-Primera versión publicada del estudio de agencias de viajes en Zaragoza, con DOI en Zenodo.
+Primera versión publicada del estudio de agencias de viajes en Zaragoza. El DOI de Zenodo queda pendiente (ver [docs/PENDIENTES.md](docs/PENDIENTES.md)).
 
 ### Añadido
 - Licencia MIT para el código (`LICENSE`).
