@@ -68,7 +68,7 @@ Es el criterio de «¿Dónde abrir?»: abarca todo el espectro de viajes, desde 
 
 Se usa el problema de máxima cobertura (MCLP; Church y ReVelle, 1974) resuelto con un algoritmo voraz:
 
-1. Una tesela está **cubierta** si tiene una agencia a menos de $r = 800$ m por calles (unos 10 minutos a pie), con la distancia de `datos.js`.
+1. Una tesela está **cubierta** si tiene una agencia a menos de $r = 800$ m por calles (unos 10 minutos a pie). Esa distancia la calcula el flujo de datos con el algoritmo de Dijkstra (1959) sobre la red de calles de OpenStreetMap, desde todas las agencias a la vez.
 2. Para cada tesela candidata $j$, se suma la facturación de las teselas no cubiertas a menos de $r$ en línea recta: $G_j = \sum_{c\,\notin\,\text{cubiertas},\ d(j,c) \le r} F(c)$.
 3. Se elige la candidata con mayor $G_j$, sus teselas pasan a cubiertas y se repite hasta tener $k = 3$ ubicaciones.
 
@@ -146,7 +146,7 @@ Todo valor que no sale directamente de un dato publicado es un supuesto. Origen:
 
 ## 11. Análisis de sensibilidad
 
-**Cómo se hace.** `analisis/sensibilidad.py` ejecuta el mismo `modelo.js` y `productos.js` que la web, con Node.js y los datos reales. Mueve cada supuesto un 20 % hacia abajo y hacia arriba, uno cada vez, y mide dos cosas: la facturación que cubre la ubicación 1 y si cambian las tres ubicaciones. Se analizan 26 supuestos: el radio de cobertura, β, σ, la intensidad de la afinidad y, para cada producto, el gasto medio, la parte online, el peso base y el umbral de renta. La paciencia $\tau_i$, la opción de no ir y el tiempo de viaje no entran, porque no intervienen en la elección de ubicaciones (apartado 6).
+**Cómo se hace.** `analisis/sensibilidad.py` ejecuta el mismo `modelo.js` y `productos.js` que la web, con Node.js y los datos reales. Mueve cada supuesto un 20 % hacia abajo y hacia arriba, uno cada vez (análisis local; Saltelli et al., 2008), y mide dos cosas: la facturación que cubre la ubicación 1 y si cambian las tres ubicaciones. Se analizan 26 supuestos: el radio de cobertura, β, σ, la intensidad de la afinidad y, para cada producto, el gasto medio, la parte online, el peso base y el umbral de renta. La paciencia $\tau_i$, la opción de no ir y el tiempo de viaje no entran, porque no intervienen en la elección de ubicaciones (apartado 6).
 
 **Situación de partida.** Ubicación 1 en Oliver - Valdefierro (tesela 67), con 9,83 M€/año de facturación potencial cubierta; después Actur - Rey Fernando y Miralbueno.
 
@@ -166,7 +166,7 @@ Todo valor que no sale directamente de un dato publicado es un supuesto. Origen:
 | | Radio fijo en 800 m | Radio también variable (640–960 m) |
 |---|---|---|
 | Ubicación 1 en Oliver - Valdefierro | **100 %** de las combinaciones (siempre la tesela 67) | 22 % (tesela 67: 7 %) |
-| Otras ubicaciones 1 | — | Actur - Rey Fernando 37 % · Torrero - La Paz 28 % · El Rabal 13 % |
+| Otras ubicaciones 1 | — | Actur - Rey Fernando 37 % · Torrero - la Paz 28 % · El Rabal 13 % |
 | Facturación cubierta por la ubicación 1 (P5 – P50 – P95) | 8,48 – 9,86 – 11,39 M€/año | 4,51 – 6,89 – 9,53 M€/año |
 | Cuota de mercado de la ubicación 1 (P5 – P50 – P95) | 0,93 – 1,01 – 1,09 % | 1,02 – 1,49 – 1,92 % |
 | Entre las tres primeras, con radio fijo | Oliver - Valdefierro 100 % · Actur - Rey Fernando 73 % · Miralbueno 67 % · Sur 33 % · El Rabal 19 % | |
@@ -189,3 +189,18 @@ No hay datos de ventas de agencias por local, así que el modelo no se puede val
 | Facturación potencial por habitante | 423 € | 387 € (teselas al azar elegidas en proporción a su población) | 0,018 |
 
 Las agencias están en teselas con tres veces más facturación potencial que la media. La primera comparación está muy influida por la población: las agencias están donde vive más gente. La segunda controla ese efecto y la diferencia sigue siendo significativa, aunque menor (+9 %): las agencias están, además, en barrios con más gasto por habitante según el modelo. Es coherente con el modelo, pero no lo valida: las agencias también se concentran en el centro por el paso de gente y el comercio, que el modelo no tiene en cuenta.
+
+---
+
+## 14. Limitaciones
+
+1. **Sin datos de ventas.** Gastos medios, partes online, pesos base y afinidades son supuestos del autor sin calibrar. El modelo ordena zonas por potencial; las cifras en euros son orientativas, no una previsión de ventas.
+2. **El área de influencia decide el resultado.** La ubicación recomendada depende del radio de cobertura (apartado 12), que no se ha estimado con datos de clientes.
+3. **Fechas distintas.** El padrón es de 2025, la renta de 2022 (última del Atlas de Distribución de Renta por sección) y las manzanas y juntas de 2024. Los barrios que han cambiado mucho desde 2022 pueden tener la renta desfasada.
+4. **Probabilidad de viajar con media nacional.** Los coeficientes de la ETR son de toda España, no de Zaragoza.
+5. **Competencia incompleta y sin tamaño.** OpenStreetMap no recoge todas las agencias; el registro autonómico no distingue oficinas abiertas al público de sedes sin atención presencial, y algunas direcciones no se pudieron geocodificar (6 de 77). Todas las agencias tienen el mismo atractivo, sea una gran cadena o un local pequeño. La venta online solo entra como una parte fija por producto.
+6. **Algoritmo voraz.** La máxima cobertura se resuelve paso a paso; no se garantiza el mejor trío posible.
+7. **Distancias mezcladas.** La cobertura de la competencia usa distancia por calles, pero el área del local nuevo y Huff usan línea recta entre centros de tesela.
+8. **Escala de análisis (MAUP).** Los resultados dependen del tamaño y de la posición de la rejilla (450 m); otra rejilla podría mover la ubicación una tesela.
+9. **Población residente, no flotante.** No se tiene en cuenta dónde trabaja o compra la gente, ni el paso de peatones por la calle comercial, que en una agencia física pesa mucho.
+10. **Gi* sin corrección por comparaciones múltiples.** Con 198 teselas, algunos puntos calientes al 90 % pueden ser casuales.
