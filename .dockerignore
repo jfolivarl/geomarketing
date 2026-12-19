@@ -1,0 +1,10 @@
+.git
+.github
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+data/raw
+borradores
+*.png
+!logo.png
